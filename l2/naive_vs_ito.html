@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>伊藤補正の効き ― 同じ乱数で2本</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+  :root{
+    --paper:#ffffff; --page-bg:#f5f4f1; --subtle:#f7f6f3;
+    --ink:#2b2a28; --ink-soft:#494843; --ink-faint:#74736e;
+    --line:#e8e7e3; --line-2:#dedcd6;
+    --navy:#1f3f63; --navy-deep:#143150; --navy-mid:#2f5d8e;
+    --navy-tint:#eef2f8; --navy-tint-bd:#d4dfee;
+    --warm:#b45309; --radius:8px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--page-bg); font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,sans-serif; color:var(--ink); font-weight:500; line-height:1.75; font-feature-settings:"palt" 1;}
+  .page{max-width:780px; margin:28px auto; background:var(--paper); border:1px solid var(--line); border-radius:14px; box-shadow:0 1px 3px rgba(20,30,45,.05), 0 8px 28px rgba(20,30,45,.05); padding:48px 56px 44px;}
+  .kicker{font-size:13px; color:var(--ink-soft); margin-bottom:14px; display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+  .badge{display:inline-block; background:var(--navy-tint); border:1px solid var(--navy-tint-bd); color:var(--navy); font-size:12px; font-weight:500; padding:3px 11px; border-radius:6px; letter-spacing:.02em}
+  h1{font-size:30px; font-weight:700; color:var(--navy-deep); line-height:1.32; letter-spacing:-.01em; margin:0 0 12px}
+  .lead{font-size:16px; color:var(--ink-soft); margin:0 0 18px}
+  h2{font-size:19px; font-weight:700; color:var(--navy-deep); margin:34px 0 14px; display:flex; align-items:center; gap:10px}
+  h2 .bar{width:4px; height:18px; border-radius:2px; background:var(--navy); flex:none}
+  p{margin:10px 0}
+  details{border:1px solid var(--line-2); border-radius:var(--radius); background:#fff; margin:16px 0}
+  summary{list-style:none; cursor:pointer; padding:12px 16px; font-weight:500; color:var(--navy-deep); display:flex; align-items:center; gap:10px; user-select:none}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:""; width:0; height:0; border-left:6px solid var(--ink-faint); border-top:5px solid transparent; border-bottom:5px solid transparent; transition:transform .15s; flex:none}
+  details[open] summary::before{transform:rotate(90deg)}
+  summary:hover{background:var(--subtle); border-radius:var(--radius)}
+  .d-body{padding:4px 18px 16px 32px; border-top:1px solid var(--line); color:var(--ink)}
+  .callout{display:flex; gap:13px; background:var(--subtle); border:1px solid var(--line); border-radius:var(--radius); padding:14px 16px}
+  .callout.navy{background:var(--navy-tint); border-color:var(--navy-tint-bd)}
+  .callout .ico{flex:none; color:var(--navy); margin-top:2px; display:flex}
+  .callout .ttl{font-weight:700; color:var(--navy-deep); margin:0 0 3px; font-size:15px}
+  .callout p{margin:0}
+  .intro{align-items:center; flex-wrap:wrap}
+  .btn-primary{background:var(--navy); color:#fff; border:none; border-radius:8px; padding:9px 17px; font-family:inherit; font-size:14px; font-weight:500; cursor:pointer; white-space:nowrap; transition:.13s; display:inline-flex; align-items:center; gap:7px}
+  .btn-primary:hover{background:var(--navy-deep)}
+  .btn-primary svg{width:16px; height:16px}
+  .fbox{background:var(--subtle); border:1px solid var(--line); border-radius:var(--radius); padding:8px 18px}
+  .frow{display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:11px 0}
+  .frow + .frow{border-top:1px dashed var(--line-2)}
+  .flab{font-size:13px; color:var(--ink-soft); min-width:104px; font-weight:500}
+  .fmath{font-size:17px; color:var(--ink)}
+  .cpy{margin-left:auto; display:inline-flex; align-items:center; gap:5px; border:1px solid var(--line-2); background:#fff; color:var(--ink-soft); border-radius:6px; padding:3px 9px; font-family:inherit; font-size:11.5px; cursor:pointer; transition:.12s; white-space:nowrap}
+  .cpy:hover{background:var(--subtle); border-color:var(--navy-mid); color:var(--navy)}
+  .cpy.done{background:var(--navy-tint); border-color:var(--navy-tint-bd); color:var(--navy)}
+  .cpy svg{width:13px; height:13px}
+  /* admin mode: LaTeX copy buttons are hidden by default (clean for presentation);
+     the top-right toggle reveals them for slide-making. */
+  body:not(.admin) .cpy{display:none !important}
+  .admin-toggle{position:fixed; top:14px; right:16px; z-index:900; display:inline-flex; align-items:center; gap:7px; background:#fff; color:var(--ink-faint); border:1px solid var(--line-2); border-radius:999px; padding:6px 13px 6px 11px; font-family:inherit; font-size:12px; font-weight:700; letter-spacing:.02em; cursor:pointer; box-shadow:0 1px 3px rgba(20,30,45,.07); transition:.14s}
+  .admin-toggle:hover{color:var(--navy); border-color:var(--navy-mid)}
+  .admin-toggle svg{width:14px; height:14px}
+  .admin-toggle .dot{width:7px; height:7px; border-radius:50%; background:#cfcdc7; transition:.14s; flex:none}
+  body.admin .admin-toggle{background:var(--navy); color:#fff; border-color:var(--navy); box-shadow:0 2px 8px rgba(20,30,45,.18)}
+  body.admin .admin-toggle .dot{background:#fff}
+  @media print{ .admin-toggle{display:none} }
+  .panel{border:1px solid var(--line-2); border-radius:10px; padding:18px 20px; background:#fff}
+  .ctl-row{display:flex; align-items:center; gap:14px; margin-bottom:14px}
+  .ctl-row label.sl{font-size:14px; color:var(--ink-soft); white-space:nowrap; font-weight:500}
+  input[type=range]{flex:1; accent-color:var(--navy); height:22px}
+  .sl-out{font-size:16px; font-weight:700; color:var(--navy-deep); min-width:38px; text-align:right; font-feature-settings:"tnum"}
+  .qrow{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:6px}
+  .qcap{font-size:12px; color:var(--ink-faint); margin-right:2px}
+  .qbtn{font-size:13.5px; padding:5px 14px; border-radius:7px; border:1px solid var(--line-2); background:#fff; color:var(--ink); cursor:pointer; font-family:inherit; transition:.12s}
+  .qbtn:hover{background:var(--subtle); border-color:var(--navy-mid)}
+  .qbtn.active{background:var(--navy); color:#fff; border-color:var(--navy)}
+  .switches{display:flex; flex-wrap:wrap; gap:22px; margin-top:16px; padding-top:15px; border-top:1px solid var(--line)}
+  .sw{position:relative; display:inline-flex; align-items:center; gap:10px; cursor:pointer; font-size:14px; color:var(--ink)}
+  .sw input{position:absolute; opacity:0; width:0; height:0}
+  .sw .track{width:38px; height:22px; border-radius:999px; background:#d6d5cf; transition:.18s; position:relative; flex:none}
+  .sw .track::after{content:""; position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%; background:#fff; transition:.18s; box-shadow:0 1px 2px rgba(0,0,0,.22)}
+  .sw input:checked + .track{background:var(--navy)}
+  .sw input:checked + .track::after{transform:translateX(16px)}
+  .sw input:focus-visible + .track{box-shadow:0 0 0 3px var(--navy-tint)}
+  .metrics{display:grid; grid-template-columns:repeat(auto-fit,minmax(132px,1fr)); gap:12px; margin:18px 0}
+  .mcard{background:var(--subtle); border:1px solid var(--line); border-radius:var(--radius); padding:12px 14px}
+  .mcard.hl{background:var(--navy-tint); border-color:var(--navy-tint-bd)}
+  .mlab{font-size:12px; color:var(--ink-soft); margin:0 0 5px}
+  .mval{font-size:23px; font-weight:700; color:var(--navy-deep); margin:0; font-feature-settings:"tnum"}
+  .mcard.hl .mval{color:var(--navy)}
+  .legend{display:flex; flex-wrap:wrap; gap:18px; margin:6px 0 8px; font-size:12.5px; color:var(--ink-soft)}
+  .legend span{display:flex; align-items:center; gap:6px}
+  .sw-key{width:11px; height:11px; border-radius:3px; flex:none}
+  .chart-wrap{position:relative; width:100%; height:330px}
+  .cap{font-size:12.5px; color:var(--ink-soft); margin:10px 0 0; line-height:1.6}
+  code{background:var(--subtle); border:1px solid var(--line); border-radius:4px; padding:1px 6px; font-size:.9em; font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  hr.div{border:none; border-top:1px solid var(--line); margin:30px 0}
+  .foot{font-size:12px; color:var(--ink-faint); text-align:center; margin-top:6px}
+  .overlay{position:fixed; inset:0; background:rgba(20,30,45,.5); display:flex; align-items:flex-start; justify-content:center; padding:32px 16px; z-index:1000; opacity:0; visibility:hidden; transition:opacity .18s}
+  .overlay.open{opacity:1; visibility:visible}
+  .modal{background:var(--paper); border-radius:14px; max-width:720px; width:100%; max-height:calc(100vh - 64px); overflow-y:auto; box-shadow:0 16px 56px rgba(0,0,0,.28); transform:translateY(10px); transition:transform .18s}
+  .overlay.open .modal{transform:translateY(0)}
+  .modal-head{position:sticky; top:0; background:var(--paper); display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:20px 28px 14px; border-bottom:1px solid var(--line); z-index:2}
+  .modal-head .mh-k{font-size:12px; color:var(--navy); font-weight:500; letter-spacing:.04em; margin:0 0 2px}
+  .modal-head h2{margin:0; font-size:21px; display:block}
+  .modal-close{flex:none; border:1px solid var(--line-2); background:#fff; border-radius:8px; width:34px; height:34px; cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--ink-soft)}
+  .modal-close:hover{background:var(--subtle); color:var(--navy)}
+  .modal-close svg{width:18px; height:18px}
+  .modal-body{padding:18px 28px 30px}
+  .modal-body h3{font-size:16px; font-weight:700; color:var(--navy-deep); margin:26px 0 8px}
+  .modal-body h3:first-child{margin-top:6px}
+  .modal-body p{margin:8px 0; font-size:15px}
+  .mf{display:flex; align-items:center; gap:12px; background:var(--subtle); border:1px solid var(--line); border-radius:var(--radius); padding:11px 14px; margin:12px 0}
+  .mf-math{font-size:16px; flex:1; color:var(--ink)}
+  .mnote{font-size:13px; color:var(--ink-soft); background:var(--navy-tint); border-left:3px solid var(--navy-mid); border-radius:0 6px 6px 0; padding:8px 12px; margin:10px 0}
+  @media (max-width:600px){
+    .page{padding:30px 20px 28px; margin:14px; border-radius:12px}
+    h1{font-size:25px}
+    .fmath,.mf-math{font-size:16px}
+    .modal-body,.modal-head{padding-left:18px; padding-right:18px}
+  }
+  /* --- figure expand (zoom) mode --- */
+  .figbox{position:relative}
+  .zoomrow{display:flex; justify-content:flex-end; margin-bottom:6px}
+  .fig-zoom{display:inline-flex; align-items:center; gap:6px; background:#fff; border:1px solid var(--line-2); color:var(--ink-soft); border-radius:8px; padding:5px 11px; font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer; box-shadow:0 1px 3px rgba(20,30,45,.06); transition:.13s}
+  .fig-zoom:hover{color:var(--navy); border-color:var(--navy-mid)}
+  .fig-zoom svg{width:14px; height:14px}
+  .zoom-ov{position:fixed; inset:0; background:rgba(20,30,45,.62); display:none; align-items:center; justify-content:center; z-index:1200; padding:16px}
+  .zoom-ov.open{display:flex}
+  .zoom-stage{background:var(--paper); border-radius:14px; box-shadow:0 18px 60px rgba(0,0,0,.34); max-width:97vw; max-height:96vh; overflow:auto; padding:18px 22px 22px; position:relative}
+  .zoom-close{position:absolute; top:12px; right:14px; z-index:3; display:inline-flex; align-items:center; gap:6px; background:var(--navy); color:#fff; border:none; border-radius:8px; padding:7px 13px; font-family:inherit; font-size:13px; font-weight:700; cursor:pointer}
+  .zoom-close:hover{background:var(--navy-deep)}
+  #zoom-host{margin-top:6px}
+  .figbox.zoomed .zoomrow{display:none}
+  .figbox.zoomed .chart-wrap{max-width:min(84vw,64vh) !important}
+  .figbox.zoomed .panel, .figbox.zoomed .metrics, .figbox.zoomed .legend{max-width:min(84vw,64vh); margin-left:auto; margin-right:auto}
+  /* 通常表示: 操作パネル(左)＋動的グラフ(右)を横並びで一画面に */
+  .split2d{display:block}
+  @media(min-width:760px){
+    .split2d{display:grid; grid-template-columns:1fr 360px; gap:22px; align-items:center}
+    .split2d .metrics{grid-template-columns:1fr 1fr; margin:16px 0 0}
+    .split2d .legend{margin:0 0 8px}
+    .split2d .zfig{max-width:360px; margin:0}
+    .split2d .panel{padding:14px 16px}
+  }
+  /* 拡大表示(収録用): 同じ横並びで、グラフを大きく一画面に収める */
+  .figbox.zoomed .split2d{ display:grid; grid-template-columns:330px 1fr; gap:26px; align-items:center; }
+  .figbox.zoomed .split2d .panel, .figbox.zoomed .split2d .metrics, .figbox.zoomed .split2d .legend{ max-width:none; margin-left:0; margin-right:0; }
+  .figbox.zoomed .split2d .metrics{ grid-template-columns:1fr 1fr; margin:14px 0 0; }
+  .figbox.zoomed .split2d .zfig{ max-width:min(84vh,56vw) !important; margin:0 auto; }
+  /* 拡大時は文字・数値を大きく（図が大きくなるぶん相対的に小さく見えるのを防ぐ）。
+     canvas 内の軸フォント・線幅・矢じりは MATERIAL CODE の ZOOM 係数で別途拡大する。 */
+  .figbox.zoomed .mval{font-size:32px}
+  .figbox.zoomed .mlab{font-size:14px}
+  .figbox.zoomed .legend{font-size:15px}
+  .figbox.zoomed .cap{font-size:14.5px; line-height:1.7}
+  .figbox.zoomed .ctl-row label.sl, .figbox.zoomed .sl-out{font-size:17px}
+  .figbox.zoomed .qbtn{font-size:15px} .figbox.zoomed .qcap{font-size:13.5px} .figbox.zoomed .sw{font-size:15px}
+  /* --- hosoku (補足) chip + focused pop-out, kit-native navy --- */
+  .hk-chip{display:inline-flex; align-items:center; gap:5px; vertical-align:baseline; background:var(--navy-tint); border:1px solid var(--navy-tint-bd); color:var(--navy); border-radius:6px; padding:1px 9px 2px; font-family:inherit; font-size:.9em; font-weight:500; cursor:pointer; transition:.12s; line-height:1.55}
+  .hk-chip:hover{background:#e3ecf8; border-color:var(--navy-mid); color:var(--navy-deep)}
+  .hk-chip svg{width:12px; height:12px; flex:none}
+  .hk-ov{position:fixed; inset:0; background:rgba(20,30,45,.5); display:none; align-items:flex-start; justify-content:center; padding:30px 16px; z-index:1100; opacity:0; transition:opacity .16s}
+  .hk-ov.open{display:flex; opacity:1}
+  .hk-card{background:var(--paper); border-radius:14px; max-width:540px; width:100%; max-height:calc(100vh - 60px); overflow-y:auto; box-shadow:0 16px 56px rgba(0,0,0,.30); transform:translateY(8px); transition:transform .16s}
+  .hk-ov.open .hk-card{transform:translateY(0)}
+  .hk-head{position:sticky; top:0; background:var(--paper); display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:16px 22px 12px; border-bottom:1px solid var(--line); z-index:2}
+  .hk-head .hk-k{font-size:11.5px; color:var(--navy); font-weight:500; letter-spacing:.04em; margin:0 0 2px}
+  .hk-head h4{margin:0; font-size:18px; font-weight:700; color:var(--navy-deep); line-height:1.34}
+  .hk-close{flex:none; border:1px solid var(--line-2); background:#fff; border-radius:8px; width:32px; height:32px; cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--ink-soft)}
+  .hk-close:hover{background:var(--subtle); color:var(--navy)}
+  .hk-close svg{width:17px; height:17px}
+  .hk-body{padding:15px 22px 22px}
+  .hk-body p{margin:8px 0; font-size:14.5px; line-height:1.7}
+  .hk-figwrap{margin:13px auto 4px; max-width:380px}
+  .hk-figwrap canvas{display:block; width:100%}
+  .hk-ctl{display:flex; align-items:center; gap:12px; margin:8px 0 2px}
+  .hk-ctl label{font-size:13px; color:var(--ink-soft); white-space:nowrap; font-weight:500}
+  .hk-ctl input[type=range]{flex:1; accent-color:var(--navy); height:22px}
+  .hk-ctl .hk-out{font-size:15px; font-weight:700; color:var(--navy-deep); min-width:46px; text-align:right; font-feature-settings:"tnum"}
+  .hk-qrow{display:flex; flex-wrap:wrap; gap:7px; margin:6px 0 2px}
+  .hk-qbtn{font-size:13px; padding:4px 12px; border-radius:7px; border:1px solid var(--line-2); background:#fff; color:var(--ink); cursor:pointer; font-family:inherit; transition:.12s}
+  .hk-qbtn:hover{background:var(--subtle); border-color:var(--navy-mid)}
+  .hk-qbtn.active{background:var(--navy); color:#fff; border-color:var(--navy)}
+  .hk-num{background:var(--subtle); border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin:11px 0; font-size:14px; color:var(--ink); line-height:1.65; font-feature-settings:"tnum"}
+  .hk-key{display:flex; gap:9px; background:var(--navy-tint); border:1px solid var(--navy-tint-bd); border-radius:8px; padding:10px 13px; margin:11px 0; font-size:14px; color:var(--navy-deep); line-height:1.6}
+  .hk-key .hk-ico{flex:none; color:var(--navy); margin-top:1px}
+  .hk-key b{color:var(--navy-deep)}
+  /* --- hosoku P-scan: prose の <b>/<strong> に紺の下マーカー。開いている間に P で左→右へ再走査 --- */
+  .hk-body p b, .hk-body p strong{position:relative; z-index:0; font-weight:700; color:var(--navy-deep)}
+  .hk-body p b::after, .hk-body p strong::after{content:""; position:absolute; left:-.04em; right:-.04em; bottom:.04em; height:.34em; z-index:-1; background:var(--navy-tint); transform:scaleX(1); transform-origin:left center}
+  .hk-body p b.hk-pop::after, .hk-body p strong.hk-pop::after{animation:hk-sweep .5s cubic-bezier(.22,1,.36,1) both; animation-delay:var(--d,0s)}
+  @keyframes hk-sweep{from{transform:scaleX(0)} to{transform:scaleX(1)}}
+  @media (prefers-reduced-motion:reduce){ .hk-body p b.hk-pop::after, .hk-body p strong.hk-pop::after{animation:none} }
+  /* --- シリーズのページ送りナビ --- */
+  .sernav{display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:10px; margin:26px 0 2px; padding-top:18px; border-top:1px solid var(--line); font-size:13.5px}
+  .sernav a{display:inline-flex; align-items:center; gap:7px; text-decoration:none; color:var(--ink-soft); border:1px solid var(--line-2); border-radius:8px; padding:8px 13px; background:#fff; transition:.13s; line-height:1.4}
+  .sernav a:hover{color:var(--navy); border-color:var(--navy-mid); background:var(--subtle)}
+  .sernav .sn-prev{justify-self:start} .sernav .sn-up{justify-self:center; font-weight:700} .sernav .sn-next{justify-self:end}
+  .sernav svg{width:15px; height:15px; flex:none}
+  @media(max-width:600px){ .sernav{grid-template-columns:1fr 1fr; gap:8px} .sernav .sn-up{grid-column:1 / -1; order:3} }
+</style>
+
+</head>
+<body>
+<!-- ============================================================================
+  TEMPLATE-SERIES — シリーズ（講義連動）用の教材ページ雛形。これは完全に動く作例
+  （スペクトル定理）で、そのまま scaffold を兼ねる。新規ページの作り方:
+    1) cp template-series.html dist/<シリーズ>/<name>.html
+    2) ページ内容（kicker→foot）・Script 2（MATERIAL CODE）・Script 3 の HK={} を差し替える
+    3) <style>・Script 1（Edu lib）・補足エンジン（helpers/open/close/P-scan/wiring）・
+       modal/zoom/admin の chrome は KEEP VERBATIM。nav の prev/next を直す。
+  数式 span は data-latex（単一 \）。コピーは data-from="<id>"。行列は bmatrix を setMath で充填。
+  単発（非シリーズ・統計など）の教材は template.html を使う。詳細は reference/series-orchestration.md。
+  ============================================================================ -->
+<!-- admin toggle: reveal/hide the LaTeX copy buttons (hidden by default for presentation) -->
+<button id="admin-toggle" class="admin-toggle" aria-pressed="false" title="管理者モード：数式の LaTeX コピーボタンを表示／非表示（スライド作成用）">
+  <span class="dot"></span>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 8-4 4 4 4M15 8l4 4-4 4"/></svg>
+  <span>LaTeX</span>
+</button>
+<main class="page">
+  <div class="kicker"><span class="badge">夏期講習 第2回 ・ 2-6</span> 確率微分方程式への道</div>
+  <h1>伊藤補正の効き ― 同じ乱数で2本</h1>
+  <p class="lead">伊藤補正 −½σ² を落とした naive な解と、補正を入れた正しい解を、同じ乱数で 2 本重ねる。2 本は揺れがそっくり同じで、正しい解のほうがつねに少し下を通る。その比は e^(−½σ²t) で、σ を大きくすると差が開く。ところが正しい解の平均 E[Sₜ]＝S₀e^(μt) は σ によらず変わらない。補正が下げるのは典型の経路（中央値）であって、平均ではない。</p>
+
+  <div class="callout navy intro">
+    <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></span>
+    <div style="flex:1; min-width:200px"><p class="ttl">伊藤補正 −½σ² は何を動かすか</p><p>同じ乱数でも、補正を落とすと解は e^(½σ²t) 倍だけ上振れする。なぜ 2 本の比が e^(−½σ²t) になり、それでも平均 S₀e^(μt) は保たれるのか。指数関数の平均と中央値の違いから、基礎から説明する。</p></div>
+    <button class="btn-primary" id="open-basics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>基礎解説をひらく</button>
+  </div>
+
+  <details>
+    <summary>問題</summary>
+    <div class="d-body">
+      <p>S₀=100、μ=0.1 とし、σ を動かせるとする。伊藤補正 −½σ² を落とした naive な解 S_t^naive と、補正を入れた正しい解 S_t を、同じブラウン運動 W_t で作る。比 S_t ÷ S_t^naive を t と σ で表せ。また正しい解の平均 E[S_t] を求め、σ を大きくしたとき平均が下がるかどうかを答えよ。</p>
+      <div class="mf"><span class="mf-math" id="q-x" data-latex=""></span><button class="cpy" data-from="q-x" aria-label="LaTeXをコピー"></button></div>
+      <p style="color:var(--ink-soft)">ヒント：2 本の指数の肩を引き算する。揺れ σW_t は共通なので消え、残るのは −½σ²t だけ。平均は E[e^(σW_t)]＝e^(½σ²t) を使う。</p>
+    </div>
+  </details>
+
+  <h2><span class="bar"></span>考え方</h2>
+  <div class="fbox">
+    <div class="frow"><span class="flab">正しい解</span><span class="fmath" id="f-correct" data-latex=""></span><button class="cpy" data-from="f-correct" aria-label="LaTeXをコピー"></button></div>
+    <div class="frow"><span class="flab">naive な解</span><span class="fmath" id="f-naive" data-latex=""></span><button class="cpy" data-from="f-naive" aria-label="LaTeXをコピー"></button></div>
+    <div class="frow"><span class="flab">比（正÷naive）</span><span class="fmath" id="f-ratio" data-latex=""></span><button class="cpy" data-from="f-ratio" aria-label="LaTeXをコピー"></button></div>
+    <div class="frow"><span class="flab">平均（σ に依らず一定）</span><span class="fmath" id="f-mean" data-latex=""></span><button class="cpy" data-from="f-mean" aria-label="LaTeXをコピー"></button></div>
+    <div class="frow"><span class="flab">いまの値</span><span class="fmath" id="f-live" data-latex=""></span><button class="cpy" data-from="f-live" aria-label="LaTeXをコピー"></button></div>
+  </div>
+
+  <div class="callout navy" style="margin-top:16px">
+    <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M13 5l7 7-7 7"/></svg></span>
+    <div><p class="ttl">高校から大学へ</p><p>高校では、指数関数 eˣ が下に凸で、値の平均（算術平均）が指数を平均して戻した値（相乗平均）より大きいことを、相加平均・相乗平均の関係で習う。大学ではこれをドリフト補正と呼ぶ。揺れ e^(σW) の平均が e^(½σ²t) だけ持ち上がるので、正しい解の平均は S₀e^(μt) に保たれ、一方で典型の経路（中央値）は e^(−½σ²t) だけ沈む。</p></div>
+  </div>
+
+  <h2><span class="bar"></span>インタラクティブ図</h2>
+  <p>同じ乱数から 2 本の経路を作る。青の破線が補正を落とした naive な解、紺の実線が正しい解。σ を動かすと、2 本の差（帯）が e^(−½σ²t) にしたがって開く。ベージュの破線は理論平均 E[Sₜ]＝S₀e^(μt) で、σ を変えても動かない。</p>
+  <div class="figbox" id="fig2d">
+  <div class="zoomrow"><button class="fig-zoom" data-fig="fig2d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>拡大して見る</button></div>
+  <div class="panel">
+    <div class="ctl-row">
+      <label class="sl">ボラティリティ σ</label>
+      <input type="range" id="ssl" min="0.1" max="0.6" step="0.05" value="0.35" aria-label="ボラティリティ σ。大きくすると 2 本の差が開く">
+      <span class="sl-out" id="out">0.35</span>
+    </div>
+    <div class="qrow">
+      <span class="qcap">例：</span>
+      <button class="qbtn qa" data-s="0.2">0.20</button>
+      <button class="qbtn qa active" data-s="0.35">0.35</button>
+      <button class="qbtn qa" data-s="0.5">0.50</button>
+      <button class="qbtn qa" data-s="0.6">0.60</button>
+    </div>
+    <div class="switches">
+      <label class="sw"><input type="checkbox" id="t-band" checked><span class="track"></span><span>2 本の差を帯で示す</span></label>
+      <label class="sw"><input type="checkbox" id="t-mean" checked><span class="track"></span><span>理論平均の線 E[Sₜ]</span></label>
+    </div>
+  </div>
+
+  <div class="metrics">
+    <div class="mcard"><p class="mlab">ボラティリティ σ</p><p class="mval" id="m-sig">0.35</p></div>
+    <div class="mcard hl"><p class="mlab">正しい解 ÷ naive（t=1）</p><p class="mval" id="m-ratio">0.941</p></div>
+    <div class="mcard"><p class="mlab">理論平均 E[S₁]（σ に依らず一定）</p><p class="mval" id="m-mean">110.5</p></div>
+  </div>
+
+  <div class="legend">
+    <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><line x1="1" y1="6" x2="21" y2="6" stroke="#143150" stroke-width="2.8"/></svg>正しい解（紺・実線）</span>
+    <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><line x1="1" y1="6" x2="21" y2="6" stroke="#2f5d8e" stroke-width="2.4" stroke-dasharray="6 3"/></svg>naive な解（青・破線・補正なし）</span>
+    <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><line x1="1" y1="6" x2="21" y2="6" stroke="#9a8f7e" stroke-width="2.2" stroke-dasharray="3 3"/></svg>理論平均 E[Sₜ]（σ で動かない）</span>
+    <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><rect x="2" y="2" width="18" height="8" rx="2" fill="rgba(31,63,99,0.16)"/></svg>2 本の差（帯・e^(−½σ²t)）</span>
+  </div>
+  <div class="chart-wrap" style="height:360px"><canvas id="chart" role="img" aria-label="横軸は時刻 t（0 から 1 年）、縦軸は株価 S。同じ乱数から作った 2 本の経路で、青の破線が補正を落とした naive な解、紺の実線が正しい解。正しい解は naive の e^(−½σ²t) 倍で、つねに少し下を通り、時間とともに 2 本の差（帯）が開く。ベージュの破線は理論平均 E[Sₜ]＝S₀e^(μt) で、σ を変えても動かない。">同じ乱数で作った naive な解（青）と正しい解（紺）の 2 本。差は e^(−½σ²t)。平均線は σ で動かない。</canvas></div>
+  <p class="cap">2 本は同じ乱数から作るので、揺れの形はそっくり同じ。違いは指数の肩の −½σ²t だけで、正しい解（紺）は naive（青）の e^(−½σ²t) 倍、つねに少し下を通る。σ を大きくすると差（帯）が開く。破線の理論平均 E[Sₜ]＝S₀e^(μt) は σ を変えても動かない。補正が下げるのは典型の経路であって、平均ではない。</p>
+  </div>
+
+  <details>
+    <summary>答え・解説</summary>
+    <div class="d-body">
+      <div class="callout navy">
+        <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+        <div><p class="ttl">比は e^(−½σ²t)。正しい解は naive より下にあり、σ で差が開く。だが平均は E[Sₜ]＝S₀e^(μt) のまま σ で動かない。補正 −½σ² が下げるのは中央値（典型の経路）で、平均は持ち上げ E[e^(σW)]＝e^(½σ²t) がちょうど相殺して保たれる。</p>
+        <p>2 本の差がなぜ e^(−½σ²t) になるのか。揺れ σW_t は 2 本で共通だから、比には指数の肩の差 −½σ²t だけが残る。 <button class="hk-chip" data-hk="why_gap"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>差 e^(−½σ²t) はどこから？</button></p></div>
+      </div>
+      <p>補正で解が下がるのに、平均が下がらないのはなぜか。まれな大きい上昇が平均を持ち上げ、指数の肩の −½σ²t をちょうど相殺する。 <button class="hk-chip" data-hk="why_mean"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>なぜ平均は下がらない？</button></p>
+      <p>その持ち上げ E[e^(σW_t)]＝e^(½σ²t) は、eˣ が下に凸であることから出る。±σ√t の 2 点で近似すると腑に落ちる。 <button class="hk-chip" data-hk="mgf_role"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>e^(σW) の平均の正体は？</button></p>
+      <p>平均が保たれる一方で、σ が大きいほど中央値は沈む。だから「よくある結果（典型）」は、平均よりずっと低くなる。 <button class="hk-chip" data-hk="median_sink"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>σ で中央値が沈む？</button></p>
+    </div>
+  </details>
+
+  <div class="zoom-ov" id="zoom" role="dialog" aria-modal="true" aria-label="図の拡大表示">
+    <div class="zoom-stage">
+      <button class="zoom-close" id="zoom-close" aria-label="拡大を閉じる"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>閉じる</button>
+      <div id="zoom-host"></div>
+    </div>
+  </div>
+
+  <hr class="div">
+  <p class="foot">次は、この正しい解 Sₜ の分布そのものを見る。log をとると正規分布になり、Sₜ は対数正規分布で負にならない。</p>
+
+  <nav class="sernav" aria-label="ページ送り">
+    <a class="sn-prev" href="solve_gbm.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>前：GBM を解く（log S に伊藤）</a>
+    <a class="sn-up" href="index.html">一覧へ</a>
+    <a class="sn-next" href="lognormal.html">次：対数正規分布（log をとると正規）<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </nav>
+</main>
+
+<!-- pop-out fundamentals. REQUIRED. Each section: prose + formula(s) + copy + (>=1 chart). -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <div class="modal-head">
+      <div><p class="mh-k">基礎解説</p><h2 id="modal-title">伊藤補正 −½σ² の効き方</h2></div>
+      <button class="modal-close" id="modal-close" aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <h3>1. 補正の有無で、指数の肩が違う</h3>
+      <p>前ページで、正しい解の指数の肩は (μ−½σ²)t＋σW_t だと分かった。伊藤補正 −½σ² を落とすと、肩は μt＋σW_t になる。揺れ σW_t は同じでも、肩の t の係数だけが ½σ² だけ違う。だから 2 本は、同じ乱数を使うかぎり、この肩の差ぶんだけ上下にずれる。</p>
+      <div class="mf"><span class="mf-math" id="fm-1" data-latex=""></span><button class="cpy" data-from="fm-1" aria-label="LaTeXをコピー"></button></div>
+      <div class="mnote">揺れの部分 σW_t は 2 本で共通。違いは、時間に比例する肩の −½σ²t だけ。</div>
+
+      <h3>2. 比は e^(−½σ²t)（σ で開く）</h3>
+      <p>正しい解を naive な解で割ると、共通の σW_t が消え、指数の肩の差 −½σ²t だけが残る。だから比は e^(−½σ²t) で、乱数によらず必ずこの値になる。σ が大きいほど、また t が進むほど、比は 1 から下へ離れる。下の図は、比を時刻 t の関数として σ 別に描いたもの。</p>
+      <div class="mf"><span class="mf-math" id="fm-2" data-latex=""></span><button class="cpy" data-from="fm-2" aria-label="LaTeXをコピー"></button></div>
+      <div class="legend" style="margin-top:2px">
+        <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><line x1="1" y1="6" x2="21" y2="6" stroke="#2f5d8e" stroke-width="2.6"/></svg>σ=0.2</span>
+        <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><line x1="1" y1="6" x2="21" y2="6" stroke="#1f3f63" stroke-width="2.6" stroke-dasharray="7 4"/></svg>σ=0.4</span>
+        <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><line x1="1" y1="6" x2="21" y2="6" stroke="#143150" stroke-width="2.6" stroke-dasharray="2 3"/></svg>σ=0.6</span>
+      </div>
+      <div class="chart-wrap" style="height:auto; max-width:360px; margin:2px auto 0"><canvas id="m-chart" role="img" aria-label="横軸は時刻 t（0 から 1 年）、縦軸は正しい解を naive な解で割った比。t=0 で 1 から始まり、右へ向かって 1 より下へ下がる。σ=0.2 の線はゆるやかに、σ=0.6 の線は急に下がる。">比 e^(−½σ²t) を σ 別に時刻 t で描いた 3 本。σ が大きいほど急に 1 から離れる。</canvas></div>
+      <div class="mnote">t=0 では 2 本は一致（比 1）。時間が進むほど、また σ が大きいほど、正しい解は naive の下へ離れる。</div>
+
+      <h3>3. 平均は不変（持ち上げがちょうど相殺）</h3>
+      <p>正しい解の肩には −½σ²t があるので、一見すると平均も下がりそうに見える。ところが揺れの平均 E[e^(σW_t)] は 1 ではなく e^(½σ²t) に持ち上がる（eˣ が下に凸だから、揺れると平均は上振れする）。この持ち上げが肩の −½σ²t をちょうど打ち消し、平均は S₀e^(μt) に戻る。σ をどれだけ大きくしても、この平均は動かない。</p>
+      <div class="mf"><span class="mf-math" id="fm-3" data-latex=""></span><button class="cpy" data-from="fm-3" aria-label="LaTeXをコピー"></button></div>
+      <div class="mnote">下げる（肩の −½σ²t）と持ち上げる（E[e^(σW)]＝e^(½σ²t)）が同じ大きさ。だから平均だけは σ に動かされない。</div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+
+<script>
+/* ============================ Edu lib — KEEP VERBATIM ============================
+   data-latex rendering + copy buttons, modal, math + chart helpers, theme.
+   Material code (next <script>) uses window.Edu.* and window.setMath().
+   ================================================================================ */
+(function(){
+  var gpid=0;
+  function renderMath(el){ if(!el) return; var s=el.getAttribute('data-latex')||''; if(window.katex){ katex.render(s,el,{throwOnError:false}); } else { el.textContent=s; } }
+  function renderAllMath(root){ (root||document).querySelectorAll('[data-latex]').forEach(renderMath); }
+  function setMath(id,latex){ var el=document.getElementById(id); if(!el) return; el.setAttribute('data-latex',latex); renderMath(el); }
+
+  var ICO_COPY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
+  var ICO_OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+  var DEF=ICO_COPY+'<span>LaTeX</span>', OK=ICO_OK+'<span>コピー</span>';
+  function initCopy(){ document.querySelectorAll('.cpy').forEach(function(b){ b.innerHTML=DEF; }); }
+  function copyText(t){
+    if(navigator.clipboard&&navigator.clipboard.writeText){ return navigator.clipboard.writeText(t); }
+    return new Promise(function(res,rej){ var ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.focus(); ta.select(); try{ document.execCommand('copy'); res(); }catch(e){ rej(e); } document.body.removeChild(ta); });
+  }
+  function flash(b){ b.classList.add('done'); b.innerHTML=OK; setTimeout(function(){ b.classList.remove('done'); b.innerHTML=DEF; },1200); }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('.cpy'); if(!b) return;
+    var t=b.getAttribute('data-latex');
+    if(!t&&b.getAttribute('data-from')){ var src=document.getElementById(b.getAttribute('data-from')); t=src?src.getAttribute('data-latex'):''; }
+    copyText(t||'').then(function(){ flash(b); }).catch(function(){ flash(b); });
+  });
+
+  function EduModal(overlayId,onFirstOpen){
+    var ov=document.getElementById(overlayId); var opened=false;
+    function open(){ ov.classList.add('open'); document.body.style.overflow='hidden'; if(!opened){ opened=true; if(onFirstOpen) onFirstOpen(); } }
+    function close(){ ov.classList.remove('open'); document.body.style.overflow=''; }
+    ov.addEventListener('click',function(e){ if(e.target===ov) close(); });
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&ov.classList.contains('open')) close(); });
+    return { open:open, close:close, overlay:ov };
+  }
+
+  function round1(x){ var r=Math.round(x*10)/10; return (r%1===0)?r.toFixed(0):r.toFixed(1); }
+  function poissonPMF(lam,kMax){ var a=new Array(kMax+1); var p=Math.exp(-lam); a[0]=p; for(var k=1;k<=kMax;k++){ p=p*lam/k; a[k]=p; } return a; }
+  function factorial(n){ var f=1; for(var i=2;i<=n;i++) f*=i; return f; }
+  function binomPMF(n,p){ var a=new Array(n+1); var q=Math.pow(1-p,n); a[0]=q; for(var k=1;k<=n;k++){ q=q*((n-k+1)/k)*(p/(1-p)); a[k]=q; } return a; }
+
+  function pxForK(c,v){ var ar=c.chartArea,n=c.data.labels.length,k0=c.data.labels[0],idx=v-k0; if(idx<-0.5||idx>n-0.5) return null; var slot=(ar.right-ar.left)/n; return ar.left+(idx+0.5)*slot; }
+  function makeGuidePlugin(getGuides,isHidden){
+    return { id:'guides'+(gpid++), afterDatasetsDraw:function(c){
+      if(isHidden&&isHidden()) return; var ctx=c.ctx,ar=c.chartArea;
+      getGuides().forEach(function(g){ var px=pxForK(c,g.value); if(px==null) return;
+        ctx.save(); ctx.beginPath(); ctx.setLineDash([5,4]); ctx.lineWidth=1.5; ctx.strokeStyle=g.color;
+        ctx.moveTo(px,ar.top); ctx.lineTo(px,ar.bottom); ctx.stroke(); ctx.setLineDash([]);
+        if(g.label){ ctx.font='700 12px "Zen Kaku Gothic New",sans-serif'; ctx.fillStyle=g.color; ctx.textAlign='center'; ctx.textBaseline='top'; ctx.fillText(g.label,px,ar.top+3); }
+        ctx.restore();
+      });
+    }};
+  }
+  function makeStemsPlugin(thr){ thr=(thr==null)?0.001:thr;
+    return { id:'stems'+(gpid++), beforeDatasetsDraw:function(c){
+      var ctx=c.ctx,y0=c.scales.y.getPixelForValue(0);
+      c.data.datasets.forEach(function(ds,i){ var meta=c.getDatasetMeta(i); if(meta.hidden) return;
+        ctx.save(); ctx.strokeStyle=ds.borderColor; ctx.globalAlpha=0.5; ctx.lineWidth=1.4;
+        meta.data.forEach(function(pt,j){ if(ds.data[j]<thr) return; ctx.beginPath(); ctx.moveTo(pt.x,y0); ctx.lineTo(pt.x,pt.y); ctx.stroke(); });
+        ctx.restore();
+      });
+    }};
+  }
+
+  /* Drag-handles on a Chart.js scatter (mouse + touch). getHandles() returns the
+     grabbable tips [{x,y,id},…] in data space; onMove(id,x,y) fires during a drag
+     with clamped data coords, and the material redraws from its own state. Wire the
+     drag once, after the chart is built. Proven in dist/内積空間/{gram_schmidt,
+     orthonormal_basis}. opts: {radius=18, clampX:[min,max], clampY:[min,max]}. */
+  function makeDraggable(chart, getHandles, onMove, opts){
+    opts=opts||{}; var R=opts.radius||18, cv=chart.canvas, drag=null, cx=opts.clampX, cy=opts.clampY;
+    cv.style.touchAction='none';
+    function at(e){ var r=cv.getBoundingClientRect(); return [e.clientX-r.left, e.clientY-r.top]; }
+    function cl(v,b){ return !b?v:(v<b[0]?b[0]:(v>b[1]?b[1]:v)); }
+    function near(p){ var hs=getHandles(), id=null, bd=R, i, h, d;
+      for(i=0;i<hs.length;i++){ h=hs[i];
+        d=Math.hypot(chart.scales.x.getPixelForValue(h.x)-p[0], chart.scales.y.getPixelForValue(h.y)-p[1]);
+        if(d<=bd){ bd=d; id=h.id; } }
+      return id; }
+    cv.addEventListener('pointermove',function(e){ var p=at(e);
+      if(drag){ onMove(drag, cl(chart.scales.x.getValueForPixel(p[0]),cx), cl(chart.scales.y.getValueForPixel(p[1]),cy)); }
+      else { cv.style.cursor = near(p)?'grab':'default'; } });
+    cv.addEventListener('pointerdown',function(e){ var id=near(at(e)); if(!id) return; drag=id;
+      try{ cv.setPointerCapture(e.pointerId); }catch(_){} cv.style.cursor='grabbing'; e.preventDefault(); });
+    function end(){ drag=null; cv.style.cursor='default'; }
+    cv.addEventListener('pointerup',end); cv.addEventListener('pointercancel',end);
+    return { dragging:function(){ return !!drag; } };
+  }
+
+  var THEME={ NORMAL:'#2f5d8e', ANOM:'#c2641f', MEAN:'#143150', SIG:'#b45309', grid:'rgba(20,30,45,0.06)', tick:'#6b6a66' };
+
+  window.setMath=setMath;
+  window.Edu={ renderMath:renderMath, renderAllMath:renderAllMath, setMath:setMath, EduModal:EduModal,
+    MathLib:{ round1:round1, poissonPMF:poissonPMF, factorial:factorial, binomPMF:binomPMF },
+    pxForK:pxForK, makeGuidePlugin:makeGuidePlugin, makeStemsPlugin:makeStemsPlugin, makeDraggable:makeDraggable, THEME:THEME };
+
+  function initAdmin(){ var t=document.getElementById('admin-toggle'); if(!t) return;
+    t.addEventListener('click',function(){ var on=document.body.classList.toggle('admin'); t.setAttribute('aria-pressed', on?'true':'false'); }); }
+
+  initCopy();
+  renderAllMath();
+  initAdmin();
+})();
+</script>
+
+<script>
+/* ===================== MATERIAL CODE（FILL）— 06 伊藤補正の効き（同じ乱数で2本）========
+   主図(Chart.js line): 同じ決定的乱数(LCG+Box–Muller)で作った BM 経路 W_t から、naive な解
+     S0·exp(μt+σW) と 正しい解 S0·exp((μ−½σ²)t+σW) を2本描く。σ スライダで差 e^{-σ²t/2} が開く
+     (正しい解が下)。帯プラグインで2本の差を塗り、右端に比を表示。理論平均線 E[S_t]=S0·exp(μt)
+     は σ で動かない(トグル)。決定的(Math.random 不使用・LCG 固定シード)。
+   基礎解説2(#m-chart, line): 比 e^{-σ²t/2} を時刻 t 軸で σ=0.2/0.4/0.6 の3本。1 から下へ開く。
+   静的数式は init で setMath()（HTML 属性に \\ を残さない・KaTeX に CJK を入れない）。
+   ============================================================================== */
+(function(){
+  var L=Edu.MathLib, r1=L.round1;
+  var GRAY='#8d8c87', NAVY='#143150', NAVY2='#1f3f63', BLUE='#2f5d8e', TAN='#9a8f7e', TICK='#5b5a54';
+  var S0=100, MU=0.1, T=1, N=140;
+
+  /* 決定的ブラウン運動 W_t（σ に依存しない・LCG + Box–Muller の標準正規増分を積む） */
+  var TS=[0], W=[0];
+  (function(){ var s=(20260718)>>>0;
+    function rnd(){ s=(Math.imul(s,1103515245)+12345)>>>0; return ((s>>>8)&0xffff)/0x10000; }
+    var dt=T/N, sdt=Math.sqrt(dt), w=0;
+    for(var i=1;i<=N;i++){ var u1=Math.max(rnd(),1e-6),u2=rnd();
+      var z=Math.sqrt(-2*Math.log(u1))*Math.cos(6.28318530718*u2);
+      w+=z*sdt; TS.push(i*dt); W.push(w); }
+  })();
+
+  function plate(c,tx,x,y,col,b){ b=b||12; c.save(); c.font='700 '+b+'px "Zen Kaku Gothic New",sans-serif'; var w=c.measureText(tx).width,p=b*0.42,ph=b+6;
+    var rx=x-w/2-p,ry=y-ph/2,rw=w+2*p,rh=ph,rr=6;
+    c.fillStyle='rgba(255,255,255,0.95)'; c.beginPath(); c.moveTo(rx+rr,ry); c.arcTo(rx+rw,ry,rx+rw,ry+rh,rr); c.arcTo(rx+rw,ry+rh,rx,ry+rh,rr); c.arcTo(rx,ry+rh,rx,ry,rr); c.arcTo(rx,ry,rx+rw,ry,rr); c.closePath(); c.fill(); c.strokeStyle='rgba(20,30,45,0.08)'; c.lineWidth=1; c.stroke();
+    c.fillStyle=col; c.textAlign='center'; c.textBaseline='middle'; c.fillText(tx,x,y); c.restore(); }
+
+  var state={ sig:0.35, band:true, mean:true };
+  var chart=null, ZOOM=1;
+
+  function correctAt(i,sig){ return S0*Math.exp((MU-0.5*sig*sig)*TS[i]+sig*W[i]); }
+  function naiveAt(i,sig){ return S0*Math.exp(MU*TS[i]+sig*W[i]); }
+
+  function pts(fn){ var sig=state.sig, a=[]; for(var i=0;i<TS.length;i++){ a.push({x:TS[i], y:fn(i,sig)}); } return a; }
+  function meanPts(){ var a=[]; for(var i=0;i<TS.length;i++){ a.push({x:TS[i], y:S0*Math.exp(MU*TS[i])}); } return a; }
+
+  function yRange(){ var sig=state.sig, lo=1e9, hi=-1e9, i,v;
+    for(i=0;i<TS.length;i++){ v=correctAt(i,sig); if(v<lo)lo=v; v=naiveAt(i,sig); if(v>hi)hi=v; }
+    if(state.mean){ var mx=S0*Math.exp(MU*T); if(mx>hi)hi=mx; if(S0<lo)lo=S0; }
+    var pad=(hi-lo)*0.09;
+    return { min:Math.max(0,Math.floor((lo-pad)/10)*10), max:Math.ceil((hi+pad)/10)*10 }; }
+
+  function datasets(){ var z=ZOOM;
+    return [
+      { label:'正しい解', data:pts(correctAt), borderColor:NAVY, borderWidth:2.8*z, pointRadius:0, tension:0, fill:false, order:2 },
+      { label:'naive な解', data:pts(naiveAt), borderColor:BLUE, borderWidth:2.3*z, borderDash:[6,3], pointRadius:0, tension:0, fill:false, order:3 },
+      { label:'平均', data:meanPts(), borderColor:TAN, borderWidth:2.1*z, borderDash:[3,3], pointRadius:0, tension:0, fill:false, hidden:!state.mean, order:1 }
+    ]; }
+
+  /* 帯: naive(上)と正しい解(下)の間を塗る（決定的・自前ポリゴン） */
+  var bandDeco={ id:'bandDeco', beforeDatasetsDraw:function(c){
+    if(!state.band) return; var xs=c.scales.x, ys=c.scales.y, sig=state.sig, ctx=c.ctx, i;
+    ctx.save(); ctx.beginPath();
+    for(i=0;i<TS.length;i++){ var x=xs.getPixelForValue(TS[i]), y=ys.getPixelForValue(naiveAt(i,sig)); if(i===0)ctx.moveTo(x,y); else ctx.lineTo(x,y); }
+    for(i=TS.length-1;i>=0;i--){ ctx.lineTo(xs.getPixelForValue(TS[i]), ys.getPixelForValue(correctAt(i,sig))); }
+    ctx.closePath(); ctx.fillStyle='rgba(31,63,99,0.11)'; ctx.fill(); ctx.restore(); } };
+
+  /* 右端に 2 本の差（比）を出す */
+  var gapDeco={ id:'gapDeco', afterDatasetsDraw:function(c){
+    var xs=c.scales.x, ys=c.scales.y, sig=state.sig, z=ZOOM, ctx=c.ctx, n=TS.length-1;
+    var yN=ys.getPixelForValue(naiveAt(n,sig)), yC=ys.getPixelForValue(correctAt(n,sig)), x=xs.getPixelForValue(T)-3*z;
+    if(Math.abs(yN-yC)<16) return;
+    ctx.save(); ctx.strokeStyle=TAN; ctx.lineWidth=1.8*z; ctx.setLineDash([4,3]); ctx.beginPath(); ctx.moveTo(x,yN); ctx.lineTo(x,yC); ctx.stroke(); ctx.setLineDash([]); ctx.restore();
+    plate(ctx, '×'+Math.exp(-0.5*sig*sig*T).toFixed(3), x-1, (yN+yC)/2, NAVY, 11.5*z); } };
+
+  function readouts(){ var sig=state.sig, ratio=Math.exp(-0.5*sig*sig*T), mean=S0*Math.exp(MU*T);
+    document.getElementById('out').textContent=sig.toFixed(2);
+    document.getElementById('m-sig').textContent=sig.toFixed(2);
+    document.getElementById('m-ratio').textContent=ratio.toFixed(3);
+    document.getElementById('m-mean').textContent=mean.toFixed(1);
+    Edu.setMath('f-live', '\\sigma='+sig.toFixed(2)+'\\ \\Rightarrow\\ \\dfrac{S_1}{S_1^{\\mathrm{naive}}}=e^{-\\sigma^2/2}\\approx '+ratio.toFixed(3)+',\\quad \\mathbb{E}[S_1]=S_0e^{\\mu}\\approx '+mean.toFixed(1)); }
+
+  function initStatics(){
+    Edu.setMath('q-x', '\\dfrac{S_t}{S_t^{\\mathrm{naive}}}=e^{-\\frac12\\sigma^2 t},\\qquad \\mathbb{E}[S_t]=S_0\\,e^{\\mu t}');
+    Edu.setMath('f-correct', 'S_t=S_0\\,e^{(\\mu-\\frac12\\sigma^2)t+\\sigma W_t}');
+    Edu.setMath('f-naive', 'S_t^{\\mathrm{naive}}=S_0\\,e^{\\mu t+\\sigma W_t}');
+    Edu.setMath('f-ratio', '\\dfrac{S_t}{S_t^{\\mathrm{naive}}}=e^{-\\sigma^2 t/2}\\ \\le 1');
+    Edu.setMath('f-mean', '\\mathbb{E}[S_t]=S_0\\,e^{\\mu t}');
+    Edu.setMath('fm-1', 'S_t^{\\mathrm{naive}}=S_0e^{\\,\\mu t+\\sigma W_t},\\qquad S_t=S_0e^{\\,(\\mu-\\frac12\\sigma^2)t+\\sigma W_t}');
+    Edu.setMath('fm-2', '\\dfrac{S_t}{S_t^{\\mathrm{naive}}}=e^{-\\frac12\\sigma^2 t}\\ \\le\\ 1');
+    Edu.setMath('fm-3', '\\mathbb{E}[S_t]=S_0e^{(\\mu-\\frac12\\sigma^2)t}\\cdot\\underbrace{\\mathbb{E}\\!\\left[e^{\\sigma W_t}\\right]}_{=\\,e^{\\sigma^2 t/2}}=S_0e^{\\mu t}');
+    readouts();
+  }
+  initStatics();
+
+  function rebuild(){ readouts(); if(typeof Chart==='undefined') return; var rng=yRange();
+    if(!chart){ chart=new Chart(document.getElementById('chart'),{ type:'line', data:{ datasets:datasets() }, plugins:[bandDeco,gapDeco],
+      options:{ responsive:true, maintainAspectRatio:false, animation:false,
+        plugins:{ legend:{display:false}, tooltip:{enabled:false} },
+        scales:{ x:{ type:'linear', min:0, max:T, grid:{color:'rgba(20,30,45,0.06)'}, ticks:{color:TICK,font:{size:12},stepSize:0.25,callback:function(v){return (Math.round(v*100)/100).toFixed(2);}}, title:{display:true,text:'時刻 t（年）',color:TICK,font:{size:12}} },
+                  y:{ min:rng.min, max:rng.max, grid:{color:'rgba(20,30,45,0.06)'}, ticks:{color:TICK,font:{size:12}}, title:{display:true,text:'株価 S',color:TICK,font:{size:12}} } } } });
+    } else { chart.data.datasets=datasets(); chart.options.scales.y.min=rng.min; chart.options.scales.y.max=rng.max; chart.update('none'); } }
+
+  var ssl=document.getElementById('ssl');
+  ssl.addEventListener('input',function(){ state.sig=parseFloat(this.value); syncQA(); rebuild(); });
+  function syncQA(){ document.querySelectorAll('.qa').forEach(function(b){ b.classList.toggle('active', Math.abs(parseFloat(b.dataset.s)-state.sig)<1e-9); }); }
+  document.querySelectorAll('.qa').forEach(function(b){ b.addEventListener('click',function(){ state.sig=parseFloat(this.dataset.s); ssl.value=state.sig; syncQA(); rebuild(); }); });
+  document.getElementById('t-band').addEventListener('change',function(){ state.band=this.checked; rebuild(); });
+  document.getElementById('t-mean').addEventListener('change',function(){ state.mean=this.checked; rebuild(); });
+  rebuild();
+
+  /* zoom */
+  var zoomOv=document.getElementById('zoom'), zhost=document.getElementById('zoom-host'), curFig=null, phn=null;
+  function redrawZoom(){ if(!chart) return; var z=ZOOM, S=chart.options.scales;
+    S.x.ticks.font.size=Math.round(12*z); S.x.title.font.size=Math.round(12*z); S.y.ticks.font.size=Math.round(12*z); S.y.title.font.size=Math.round(12*z);
+    chart.data.datasets=datasets(); chart.resize(); chart.update('none'); }
+  function openZoom(id){ var fig=document.getElementById(id); if(!fig)return; curFig=fig; phn=document.createElement('div'); fig.parentNode.insertBefore(phn,fig);
+    zhost.appendChild(fig); fig.classList.add('zoomed'); zoomOv.classList.add('open'); document.body.style.overflow='hidden'; ZOOM=1.8; setTimeout(redrawZoom,40); }
+  function closeZoom(){ if(!curFig)return; curFig.classList.remove('zoomed'); phn.parentNode.insertBefore(curFig,phn); phn.remove(); zoomOv.classList.remove('open'); document.body.style.overflow=''; curFig=null; phn=null; ZOOM=1; setTimeout(redrawZoom,40); }
+  document.querySelectorAll('.fig-zoom').forEach(function(b){ b.addEventListener('click',function(){ openZoom(this.dataset.fig); }); });
+  var zc=document.getElementById('zoom-close'); if(zc) zc.addEventListener('click', closeZoom);
+  if(zoomOv) zoomOv.addEventListener('click',function(e){ if(e.target===zoomOv) closeZoom(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&zoomOv&&zoomOv.classList.contains('open')) closeZoom(); });
+
+  /* modal fig: 比 e^{-½σ²t} を σ 別に時刻 t で 3 本 */
+  var mchart=null;
+  function ratioPts(sig){ var a=[]; for(var t=0;t<=1.0001;t+=0.02){ a.push({x:t,y:Math.exp(-0.5*sig*sig*t)}); } return a; }
+  function buildModalChart(){ if(mchart||typeof Chart==='undefined') return;
+    mchart=new Chart(document.getElementById('m-chart'),{ type:'line',
+      data:{ datasets:[
+        { label:'σ=0.2', data:ratioPts(0.2), borderColor:BLUE, borderWidth:2.6, pointRadius:0, tension:0 },
+        { label:'σ=0.4', data:ratioPts(0.4), borderColor:NAVY2, borderWidth:2.6, borderDash:[7,4], pointRadius:0, tension:0 },
+        { label:'σ=0.6', data:ratioPts(0.6), borderColor:NAVY, borderWidth:2.6, borderDash:[2,3], pointRadius:0, tension:0 } ] },
+      options:{ responsive:true, maintainAspectRatio:false, animation:false,
+        plugins:{legend:{display:false},tooltip:{enabled:false}},
+        scales:{ x:{ type:'linear', min:0, max:1, grid:{color:'rgba(20,30,45,0.06)'}, ticks:{color:TICK,font:{size:11},stepSize:0.25,callback:function(v){return (Math.round(v*100)/100).toFixed(2);}}, title:{display:true,text:'時刻 t（年）',color:TICK,font:{size:11.5}} },
+                 y:{ min:0.6, max:1.02, grid:{color:function(c){return Math.abs(c.tick.value-1)<1e-9?'#c9c7c1':'rgba(20,30,45,0.06)';}}, ticks:{color:TICK,font:{size:11}}, title:{display:true,text:'正しい解 ÷ naive',color:TICK,font:{size:11.5}} } } } }); }
+
+  var modal=Edu.EduModal('overlay', function(){ buildModalChart(); setTimeout(function(){ if(mchart) mchart.resize(); },80); });
+  document.getElementById('open-basics').addEventListener('click', modal.open);
+  document.getElementById('modal-close').addEventListener('click', modal.close);
+})();
+</script>
+<div class="hk-ov" id="hk-ov" role="dialog" aria-modal="true" aria-label="補足">
+  <div class="hk-card">
+    <div class="hk-head"><div><p class="hk-k">補足</p><h4>—</h4></div>
+      <button class="hk-close" aria-label="補足を閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div class="hk-body"></div>
+  </div>
+</div>
+<script>
+/* ===================== HOSOKU（補足）— kit-native pop-outs（紺アカデミックに翻案した /hosoku 層）====
+   この <script> = 補足レイヤーのエンジン本体。helpers（rrect/plate/arrow/fit/para）と A バンドル、
+   open/close/P-scan/チップ配線は KEEP VERBATIM。差し替えるのは下の HK={...} の中身だけ（FILL）。
+   各エントリ: { k:小ラベル, title:大見出し, html:本文（prose+検算 hk-num+目から鱗 hk-key+図枠 FW()）,
+   fig:function(cv,A){ …動く canvas… } }。チップは本文中に <button class="hk-chip" data-hk="KEY">。
+   開いている間 P で本文 <b>/<strong> のマーカーが左→右に走る。詳細は reference/hosoku-layer.md。
+   ================================================================================================ */
+(function(){
+  if(!window.Edu) return;
+  var DEG=Math.PI/180, R2=Math.SQRT1_2;
+  var NAVY='#143150', BLUE='#2f5d8e', TAN='#9a8f7e', GRAY='#8d8c87', GREEN='#1f6f4f', SLATE='#8a8f9c';
+  function rrect(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+  function plate(c,t,x,y,col,b){ b=b||12.5; c.save(); c.font='700 '+b+'px "Zen Kaku Gothic New",sans-serif'; var w=c.measureText(t).width,p=b*0.42,ph=b+6;
+    c.fillStyle='rgba(255,255,255,0.95)'; rrect(c,x-w/2-p,y-ph/2,w+2*p,ph,6); c.fill(); c.strokeStyle='rgba(20,30,45,0.08)'; c.lineWidth=1; rrect(c,x-w/2-p,y-ph/2,w+2*p,ph,6); c.stroke();
+    c.fillStyle=col; c.textAlign='center'; c.textBaseline='middle'; c.fillText(t,x,y); c.restore(); }
+  function arrow(c,x1,y1,x2,y2,col,w,dash){ var a=Math.atan2(y2-y1,x2-x1),L=Math.hypot(x2-x1,y2-y1),h=Math.min(11,Math.max(6,L*0.26)),s=0.4,bx=x2-h*0.86*Math.cos(a),by=y2-h*0.86*Math.sin(a);
+    c.save(); c.strokeStyle=col; c.fillStyle=col; c.lineWidth=w; c.lineCap='round'; c.lineJoin='round'; c.setLineDash(dash||[]); c.beginPath(); c.moveTo(x1,y1); c.lineTo(bx,by); c.stroke(); c.setLineDash([]);
+    c.beginPath(); c.moveTo(x2,y2); c.lineTo(x2-h*Math.cos(a-s),y2-h*Math.sin(a-s)); c.lineTo(x2-h*Math.cos(a+s),y2-h*Math.sin(a+s)); c.closePath(); c.fill(); c.restore(); }
+  function fit(cv){ var wrap=cv.parentNode, w=wrap.clientWidth||340, W=Math.max(260,Math.min(w,380)), H=Math.round(W*0.72), dpr=window.devicePixelRatio||1;
+    cv.style.width=W+'px'; cv.style.height=H+'px'; cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); var c=cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0); return {ctx:c,W:W,H:H}; }
+  function para(c,W,H,fn,roots,curX){ var L0=-1,L1=6,pad=26;
+    function X(l){ return pad+(l-L0)/(L1-L0)*(W-2*pad); }
+    var ymin=1e9,ymax=-1e9,l,y; for(l=L0;l<=L1;l+=0.1){ y=fn(l); if(y<ymin)ymin=y; if(y>ymax)ymax=y; } ymin=Math.min(ymin,-0.8); ymax=Math.max(ymax,0.8); var yr=(ymax-ymin)||1;
+    function Y(y){ return H-pad-(y-ymin)/yr*(H-2*pad); }
+    c.clearRect(0,0,W,H);
+    c.strokeStyle='#c9c7c1'; c.lineWidth=1.3; c.beginPath(); c.moveTo(pad,Y(0)); c.lineTo(W-pad,Y(0)); c.stroke();
+    c.fillStyle='#74726b'; c.font='700 11px "Zen Kaku Gothic New",sans-serif'; c.textAlign='center'; c.textBaseline='middle';
+    for(l=0;l<=6;l++){ c.fillText(''+l, X(l), Y(0)+13); }
+    c.strokeStyle='#143150'; c.lineWidth=2.6; c.beginPath(); var f=true; for(l=L0;l<=L1+1e-9;l+=0.08){ y=fn(l); if(f){ c.moveTo(X(l),Y(y)); f=false; } else c.lineTo(X(l),Y(y)); } c.stroke();
+    (roots||[]).forEach(function(r){ c.fillStyle='#143150'; c.beginPath(); c.arc(X(r),Y(0),5,0,7); c.fill(); plate(c,'λ='+r,X(r),Y(0)+16,'#143150',11); });
+    if(curX!=null){ c.strokeStyle='#9a8f7e'; c.lineWidth=2; c.setLineDash([5,4]); c.beginPath(); c.moveTo(X(curX),pad-4); c.lineTo(X(curX),H-pad+4); c.stroke(); c.setLineDash([]); }
+    return {X:X,Y:Y}; }
+  var ov=document.getElementById('hk-ov'); if(!ov) return;
+  var elK=ov.querySelector('.hk-k'), elT=ov.querySelector('h4'), elBody=ov.querySelector('.hk-body'), running=false;
+  var A={ plate:plate, arrow:arrow, fit:fit, DEG:DEG, R2:R2, NAVY:NAVY, BLUE:BLUE, TAN:TAN, GRAY:GRAY, GREEN:GREEN, SLATE:SLATE,
+    raf:function(fn){ running=true; (function loop(){ if(!running) return; fn(); requestAnimationFrame(loop); })(); }, para:para };
+  var BULB='<span class="hk-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1h6c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg></span>';
+  function FW(label){ return '<div class="hk-figwrap"><canvas class="hk-fig" role="img" aria-label="'+label+'">補足の図</canvas></div>'; }
+
+  var HK={
+    why_gap:{ k:'補足 ・ 差の出どころ', title:'差 e^(−½σ²t) はどこから来るのか',
+      html:'<p>naive な解と正しい解は、揺れ σW_t が<b>まったく同じ</b>（同じ乱数）。違うのは指数の肩の、時間に比例する部分だけ。naive は μt、正しい解は (μ−½σ²)t。引き算すると <b>肩の差は −½σ²t</b> になり、揺れは消える。だから比は乱数によらず必ず e^(−½σ²t)。</p>'
+        +'<div class="hk-ctl"><label>ボラティリティ σ</label><input class="hk-st" type="range" min="0.1" max="0.7" step="0.05" value="0.4" aria-label="ボラティリティ σ"><span class="hk-out">0.40</span></div>'
+        +FW('時刻 t を横軸に、naive の肩 μt（青）と正しい肩 (μ−½σ²)t（紺）の 2 直線を描く。t=1 での縦の差が ½σ²t で、σ を大きくすると差が開く図')
+        +'<div class="hk-num">t=1 のとき 肩の差 = ½σ²。σ=0.4 → ½·0.16 = 0.08 → 比 e^(−0.08) = 0.923。σ=0.6 → 0.18 → 比 e^(−0.18) = 0.835。揺れ σW_t は差し引きで消える。</div>'
+        +'<div class="hk-key">'+BULB+'<div>同じ乱数だから<b>揺れは打ち消し合う</b>。残るのは指数の肩の差 <b>−½σ²t</b> だけ。だから 2 本の比は e^(−½σ²t) に必ず落ちつく。</div></div>',
+      fig:function(cv,A){ var d=A.fit(cv),c=d.ctx,W=d.W,H=d.H; var root=cv.closest('.hk-card'), sl=root.querySelector('.hk-st'), out=root.querySelector('.hk-out'); var MU=0.1;
+        function draw(){ var sig=parseFloat(sl.value); out.textContent=sig.toFixed(2); c.clearRect(0,0,W,H);
+          var pad=36, x0=pad, x1=W-pad, yb=H-28, yt=pad+8, cs=MU-0.5*sig*sig;
+          var top=MU+0.03, bot=Math.min(cs,0)-0.03;
+          function X(t){ return x0+t*(x1-x0); } function Y(v){ return yb-(v-bot)/(top-bot)*(yb-yt); }
+          c.strokeStyle='#c9c7c1'; c.lineWidth=1.2; c.beginPath(); c.moveTo(x0,Y(0)); c.lineTo(x1,Y(0)); c.moveTo(x0,yt); c.lineTo(x0,yb); c.stroke();
+          c.fillStyle='#74726b'; c.font='700 10.5px "Zen Kaku Gothic New",sans-serif'; c.textAlign='center'; c.textBaseline='top'; c.fillText('t=0',x0,Y(0)+4); c.fillText('t=1',x1,Y(0)+4);
+          c.strokeStyle=A.BLUE; c.lineWidth=2.6; c.setLineDash([6,3]); c.beginPath(); c.moveTo(X(0),Y(0)); c.lineTo(X(1),Y(MU)); c.stroke(); c.setLineDash([]);
+          c.strokeStyle=A.NAVY; c.lineWidth=2.8; c.beginPath(); c.moveTo(X(0),Y(0)); c.lineTo(X(1),Y(cs)); c.stroke();
+          var xg=X(1)-1; c.strokeStyle=A.TAN; c.lineWidth=2; c.setLineDash([4,3]); c.beginPath(); c.moveTo(xg,Y(MU)); c.lineTo(xg,Y(cs)); c.stroke(); c.setLineDash([]);
+          A.plate(c,'naive の肩 μt',X(0.44),Y(MU*0.44)-13,A.BLUE,11);
+          A.plate(c,'正しい肩 (μ−½σ²)t',X(0.5),Y(cs*0.5)+14,A.NAVY,11);
+          A.plate(c,'差 ½σ²t = '+(0.5*sig*sig).toFixed(3),X(0.72),Y((MU+cs)/2),'#8a7c63',11.5);
+          A.plate(c,'揺れ σW は 2 本で共通',W/2,yt-3,'#5b6675',11.5); }
+        sl.addEventListener('input',draw); draw(); } },
+
+    why_mean:{ k:'補足 ・ 平均は不変', title:'なぜ補正しても平均は下がらないのか',
+      html:'<p>正しい解の肩には −½σ²t があるので、典型の経路（中央値）は S₀e^((μ−½σ²)t) まで沈む。ところが<b>平均は別</b>。まれに起きる大きな上昇が平均を e^(½σ²t) 倍だけ持ち上げ、この持ち上げが肩の −½σ²t をちょうど打ち消す。だから <b>中央値 × 持ち上げ = 平均 S₀e^(μt)</b> となり、平均は σ で動かない。</p>'
+        +'<div class="hk-ctl"><label>ボラティリティ σ</label><input class="hk-st" type="range" min="0.1" max="0.7" step="0.05" value="0.4" aria-label="ボラティリティ σ"><span class="hk-out">0.40</span></div>'
+        +FW('株価の数直線上に、中央値（紺）と平均（ベージュ）の点を打ち、中央値から平均へ「× e^(½σ²t)」の持ち上げ矢印を描く。σ を大きくすると中央値は左へ沈むが、平均は動かない図')
+        +'<div class="hk-num">t=1。σ=0.4 → 中央値 = 100·e^(0.02) = 102.0、持ち上げ e^(0.08) = 1.083、積 = 102.0 × 1.083 = 110.5 = 平均。σ=0.6 → 中央値 92.3 × 1.197 = 110.5。平均はいつも 110.5。</div>'
+        +'<div class="hk-key">'+BULB+'<div>補正が下げるのは<b>中央値（典型）</b>。平均は<b>右の裾（まれに起きる大きな上昇）</b>にちょうど e^(½σ²t) だけ持ち上げられ、S₀e^(μt) に戻る。下げと持ち上げが同じ大きさ。</div></div>',
+      fig:function(cv,A){ var d=A.fit(cv),c=d.ctx,W=d.W,H=d.H; var root=cv.closest('.hk-card'), sl=root.querySelector('.hk-st'), out=root.querySelector('.hk-out'); var S0=100, MU=0.1;
+        function draw(){ var sig=parseFloat(sl.value); out.textContent=sig.toFixed(2); c.clearRect(0,0,W,H);
+          var lo=78, hi=132, pad=34, x0=pad, x1=W-pad, yl=H*0.60;
+          function X(v){ return x0+(v-lo)/(hi-lo)*(x1-x0); }
+          var median=S0*Math.exp(MU-0.5*sig*sig), mean=S0*Math.exp(MU);
+          c.strokeStyle='#c9c7c1'; c.lineWidth=1.4; c.beginPath(); c.moveTo(x0,yl); c.lineTo(x1,yl); c.stroke();
+          c.fillStyle='#74726b'; c.font='700 10.5px "Zen Kaku Gothic New",sans-serif'; c.textAlign='center'; c.textBaseline='top';
+          [80,100,120].forEach(function(v){ c.strokeStyle='#e0ded8'; c.beginPath(); c.moveTo(X(v),yl-4); c.lineTo(X(v),yl+4); c.stroke(); c.fillStyle='#74726b'; c.fillText(''+v,X(v),yl+7); });
+          A.arrow(c,X(median),yl-24,X(mean),yl-24,A.TAN,2.4,[]);
+          A.plate(c,'× e^(½σ²t) の持ち上げ',(X(median)+X(mean))/2,yl-36,'#8a7c63',11);
+          c.fillStyle=A.NAVY; c.beginPath(); c.arc(X(median),yl,6,0,7); c.fill();
+          c.fillStyle=A.TAN; c.beginPath(); c.arc(X(mean),yl,6,0,7); c.fill();
+          A.plate(c,'中央値 '+median.toFixed(1),X(median),yl+24,A.NAVY,11.5);
+          A.plate(c,'平均 '+mean.toFixed(1),X(mean),yl+42,'#8a7c63',11.5);
+          A.plate(c,'中央値は沈むが平均は動かない',W/2,pad-4,'#5b6675',11.5); }
+        sl.addEventListener('input',draw); draw(); } },
+
+    mgf_role:{ k:'補足 ・ 持ち上げの正体', title:'E[e^(σW)] = e^(½σ²t) が効く理由',
+      html:'<p>揺れの平均 E[e^(σW_t)] は、なぜ 1 より大きいのか。W_t を <b>±σ√t の 2 点</b>で近似してみる（半々の確率）。e^x は<b>下に凸</b>なので、上がる側 e^(+) が下がる側 e^(−) より強く効く。2 点の平均は、真ん中の値 e^0=1 より上に来る。この上振れが積もって e^(½σ²t) になる。</p>'
+        +'<div class="hk-ctl"><label>ボラティリティ σ</label><input class="hk-st" type="range" min="0.1" max="1" step="0.05" value="0.5" aria-label="ボラティリティ σ"><span class="hk-out">0.50</span></div>'
+        +FW('曲線 y=e^(σx) を描き、x=−1 と x=+1 の 2 点を結ぶ弦を引く。弦の中点（x=0 での平均）が、曲線上の e^0=1 より上にある。凸性で平均が持ち上がる図')
+        +'<div class="hk-num">√t=1 で 2 点近似。σ=0.4 → e^(−0.4)=0.670、e^(0.4)=1.492、平均 = 1.081。正確な E[e^(σW₁)] = e^(σ²/2) = e^(0.08) = 1.083。ほぼ一致。</div>'
+        +'<div class="hk-key">'+BULB+'<div>これは<b>相加平均 ≥ 相乗平均</b>の言いかえ。下に凸な e^x を両側に揺らすと、平均は必ず 1 より上へ。揺れが大きいほど持ち上げも大きく、e^(½σ²t) になる。</div></div>',
+      fig:function(cv,A){ var d=A.fit(cv),c=d.ctx,W=d.W,H=d.H; var root=cv.closest('.hk-card'), sl=root.querySelector('.hk-st'), out=root.querySelector('.hk-out');
+        function draw(){ var sig=parseFloat(sl.value); out.textContent=sig.toFixed(2); c.clearRect(0,0,W,H);
+          var pad=34, x0=pad, x1=W-pad, yb=H-30, yt=pad+10, XR=1.5, ymax=Math.exp(sig*XR)*1.06;
+          function X(x){ return x0+(x+XR)/(2*XR)*(x1-x0); } function Y(y){ return yb-(y/ymax)*(yb-yt); }
+          c.strokeStyle='#c9c7c1'; c.lineWidth=1.2; c.beginPath(); c.moveTo(x0,yb); c.lineTo(x1,yb); c.moveTo(X(0),yt); c.lineTo(X(0),yb); c.stroke();
+          c.fillStyle='#74726b'; c.font='700 10.5px "Zen Kaku Gothic New",sans-serif'; c.textAlign='center'; c.textBaseline='top'; c.fillText('−σ√t',X(-1),yb+4); c.fillText('0',X(0),yb+4); c.fillText('+σ√t',X(1),yb+4);
+          c.strokeStyle=A.NAVY; c.lineWidth=2.6; c.beginPath(); var f=true; for(var x=-XR;x<=XR+1e-9;x+=0.04){ var y=Math.exp(sig*x); if(f){c.moveTo(X(x),Y(y));f=false;} else c.lineTo(X(x),Y(y)); } c.stroke();
+          var yl=Math.exp(-sig), yr=Math.exp(sig), ymid=(yl+yr)/2;
+          c.strokeStyle=A.BLUE; c.lineWidth=1.8; c.setLineDash([5,4]); c.beginPath(); c.moveTo(X(-1),Y(yl)); c.lineTo(X(1),Y(yr)); c.stroke(); c.setLineDash([]);
+          c.fillStyle=A.BLUE; c.beginPath(); c.arc(X(-1),Y(yl),5,0,7); c.fill(); c.beginPath(); c.arc(X(1),Y(yr),5,0,7); c.fill();
+          c.strokeStyle=A.TAN; c.lineWidth=1.6; c.setLineDash([3,3]); c.beginPath(); c.moveTo(X(0),Y(1)); c.lineTo(X(0),Y(ymid)); c.stroke(); c.setLineDash([]);
+          c.fillStyle='#8d8c87'; c.beginPath(); c.arc(X(0),Y(1),4.5,0,7); c.fill();
+          c.fillStyle=A.NAVY; c.beginPath(); c.arc(X(0),Y(ymid),6,0,7); c.fill();
+          A.plate(c,'平均 = '+ymid.toFixed(3),X(0),Y(ymid)-13,A.NAVY,11.5);
+          A.plate(c,'e⁰ = 1',X(0)+2,Y(1)+13,'#74726b',11);
+          A.plate(c,'e^(σx) は下に凸',W*0.5,yt-4,'#5b6675',11.5); }
+        sl.addEventListener('input',draw); draw(); } },
+
+    median_sink:{ k:'補足 ・ 中央値の沈み', title:'σ が大きいほど中央値が沈む',
+      html:'<p>1 年後の株価 S₁ の分布は<b>対数正規分布</b>で、右に長い裾をもつ。平均は S₀e^(μt) に固定される一方、中央値（山の位置に近い典型値）は <b>平均 × e^(−½σ²t)</b> で、σ が大きいほど左へ沈む。だから「よくある結果」は平均よりかなり低い。平均は、まれに起きる大きな上昇（右の裾）に引っ張られて高いところにある。</p>'
+        +'<div class="hk-ctl"><label>ボラティリティ σ</label><input class="hk-st" type="range" min="0.1" max="0.7" step="0.05" value="0.4" aria-label="ボラティリティ σ"><span class="hk-out">0.40</span></div>'
+        +FW('1 年後の株価の対数正規分布の山を描く。ベージュの縦線が平均（固定）、紺の縦線が中央値。σ を大きくすると山は右へ広がり、中央値の線は左へ沈むが、平均の線は動かない図')
+        +'<div class="hk-num">平均 = 100·e^(0.1) = 110.5（固定）。σ=0.2 → 中央値 108.3（平均との差 2.2）。σ=0.6 → 中央値 92.3（差 18.2、S₀=100 も下回る）。中央値 = 平均 × e^(−½σ²t)。</div>'
+        +'<div class="hk-key">'+BULB+'<div>平均は動かないのに、<b>典型（中央値）は σ とともに沈む</b>。ふつうに起きる結果は平均より下。平均が高いのは、右の裾にあるまれで大きな上昇が押し上げているからで、そこが 幾何平均 と 算術平均 のズレ。</div></div>',
+      fig:function(cv,A){ var d=A.fit(cv),c=d.ctx,W=d.W,H=d.H; var root=cv.closest('.hk-card'), sl=root.querySelector('.hk-st'), out=root.querySelector('.hk-out'); var S0=100, MU=0.1;
+        function draw(){ var sig=parseFloat(sl.value); out.textContent=sig.toFixed(2); c.clearRect(0,0,W,H);
+          var lo=40, hi=210, pad=30, x0=pad, x1=W-pad, yb=H-26, yt=pad+8, m=MU-0.5*sig*sig;
+          function X(s){ return x0+(s-lo)/(hi-lo)*(x1-x0); }
+          function pdf(x){ if(x<=0) return 0; var z=(Math.log(x/S0)-m)/sig; return Math.exp(-0.5*z*z)/(x*sig*Math.sqrt(6.28318530718)); }
+          var pmax=1e-9,xx; for(xx=lo;xx<=hi;xx+=1){ var p=pdf(xx); if(p>pmax)pmax=p; }
+          function Y(p){ return yb-(p/pmax)*(yb-yt); }
+          c.strokeStyle='#c9c7c1'; c.lineWidth=1.2; c.beginPath(); c.moveTo(x0,yb); c.lineTo(x1,yb); c.stroke();
+          c.fillStyle='#74726b'; c.font='700 10px "Zen Kaku Gothic New",sans-serif'; c.textAlign='center'; c.textBaseline='top';
+          [60,100,140,180].forEach(function(v){ c.fillText(''+v,X(v),yb+4); });
+          c.beginPath(); c.moveTo(X(lo),yb); for(xx=lo;xx<=hi;xx+=1){ c.lineTo(X(xx),Y(pdf(xx))); } c.lineTo(X(hi),yb); c.closePath(); c.fillStyle='rgba(31,63,99,0.12)'; c.fill();
+          c.strokeStyle=A.NAVY; c.lineWidth=2.4; c.beginPath(); var f=true; for(xx=lo;xx<=hi;xx+=1){ if(f){c.moveTo(X(xx),Y(pdf(xx)));f=false;} else c.lineTo(X(xx),Y(pdf(xx))); } c.stroke();
+          var median=S0*Math.exp(m), mean=S0*Math.exp(MU);
+          c.strokeStyle=A.NAVY; c.lineWidth=2; c.setLineDash([5,4]); c.beginPath(); c.moveTo(X(median),yb); c.lineTo(X(median),yt+2); c.stroke(); c.setLineDash([]);
+          c.strokeStyle=A.TAN; c.lineWidth=2.4; c.setLineDash([3,4]); c.beginPath(); c.moveTo(X(mean),yb); c.lineTo(X(mean),yt+2); c.stroke(); c.setLineDash([]);
+          A.plate(c,'中央値 '+median.toFixed(1),X(median),yt+1,A.NAVY,11);
+          A.plate(c,'平均 '+mean.toFixed(1),X(mean),yt+17,'#8a7c63',11);
+          A.plate(c,'右に長い裾（大きな上昇）',W*0.62,Y(pmax*0.34),'#8a7c63',10.5); }
+        sl.addEventListener('input',draw); draw(); } }
+  };
+
+  function open(key){ var e=HK[key]; if(!e) return; running=false;
+    elK.textContent=e.k||'補足'; elT.textContent=e.title; elBody.innerHTML=e.html; Edu.renderAllMath(elBody);
+    var cv=elBody.querySelector('canvas.hk-fig'); if(cv&&e.fig){ setTimeout(function(){ e.fig(cv,A); },20); }
+    ov.classList.add('open'); document.body.style.overflow='hidden'; }
+  function close(){ running=false; ov.classList.remove('open'); document.body.style.overflow=''; }
+  // P-scan: 本文 prose の <b>/<strong> の紺マーカーを左→右へ再走査する
+  function sweep(){ var bs=elBody.querySelectorAll('p b, p strong');
+    bs.forEach(function(b){ b.classList.remove('hk-pop'); b.style.removeProperty('--d'); });
+    void elBody.offsetWidth;
+    bs.forEach(function(b,k){ b.style.setProperty('--d',(k*0.08)+'s'); b.classList.add('hk-pop'); }); }
+  ov.addEventListener('click',function(e){ if(e.target===ov) close(); });
+  ov.querySelector('.hk-close').addEventListener('click', close);
+  document.addEventListener('keydown',function(e){ if(!ov.classList.contains('open')) return;
+    if(e.key==='Escape'){ close(); return; }
+    if(e.key==='p'||e.key==='P'){ e.preventDefault(); sweep(); } });
+  document.querySelectorAll('.hk-chip').forEach(function(c){ c.addEventListener('click',function(){ open(c.getAttribute('data-hk')); }); });
+})();
+
+</script>
+</body>
+</html>

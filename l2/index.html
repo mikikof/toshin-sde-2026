@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>伊藤の公式とブラック=ショールズ ― 偶然の揺れから値段へ（解説ツール一覧）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#ffffff; --page-bg:#f5f4f1; --subtle:#f7f6f3;
+    --ink:#2b2a28; --ink-soft:#494843; --ink-faint:#74736e;
+    --line:#e8e7e3; --line-2:#dedcd6;
+    --navy:#1f3f63; --navy-deep:#143150; --navy-mid:#2f5d8e;
+    --navy-tint:#eef2f8; --navy-tint-bd:#d4dfee; --radius:8px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--page-bg); font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,sans-serif; color:var(--ink); font-weight:500; line-height:1.75; font-feature-settings:"palt" 1;}
+  .page{max-width:780px; margin:28px auto; background:var(--paper); border:1px solid var(--line); border-radius:14px; box-shadow:0 1px 3px rgba(20,30,45,.05), 0 8px 28px rgba(20,30,45,.05); padding:48px 56px 40px;}
+  .kicker{font-size:13px; color:var(--ink-soft); margin-bottom:14px; display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+  .badge{display:inline-block; background:var(--navy-tint); border:1px solid var(--navy-tint-bd); color:var(--navy); font-size:12px; font-weight:500; padding:3px 11px; border-radius:6px; letter-spacing:.02em}
+  h1{font-size:30px; font-weight:700; color:var(--navy-deep); line-height:1.32; letter-spacing:-.01em; margin:0 0 12px}
+  .lead{font-size:16px; color:var(--ink-soft); margin:0 0 26px}
+  .list{display:flex; flex-direction:column; gap:16px}
+  a.card{display:flex; gap:18px; align-items:flex-start; text-decoration:none; color:inherit; background:#fff; border:1px solid var(--line-2); border-radius:12px; padding:20px 22px; transition:.14s}
+  a.card:hover{border-color:var(--navy-mid); box-shadow:0 2px 10px rgba(20,30,45,.07); transform:translateY(-1px)}
+  .num{flex:none; width:46px; height:46px; border-radius:10px; background:var(--navy-tint); border:1px solid var(--navy-tint-bd); color:var(--navy-deep); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:15px}
+  .body{flex:1; min-width:0}
+  .ct{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:4px}
+  .ctt{font-size:18px; font-weight:700; color:var(--navy-deep)}
+  .tag{font-size:11.5px; color:var(--navy); background:var(--navy-tint); border:1px solid var(--navy-tint-bd); border-radius:5px; padding:2px 8px; font-weight:500}
+  .cd{font-size:14px; color:var(--ink-soft); margin:0}
+  .topics{margin-top:9px; display:flex; flex-wrap:wrap; gap:7px}
+  .topics span{font-size:12px; color:var(--ink-faint); background:var(--subtle); border:1px solid var(--line); border-radius:5px; padding:2px 8px}
+  .go{flex:none; align-self:center; color:var(--ink-faint); display:flex}
+  a.card:hover .go{color:var(--navy)}
+  .go svg{width:20px; height:20px}
+  .chap{font-size:12px; font-weight:700; color:var(--navy); letter-spacing:.04em; margin:22px 0 2px; display:flex; align-items:center; gap:8px}
+  .chap::before{content:""; width:14px; height:3px; border-radius:2px; background:var(--navy-mid)}
+  .chap:first-of-type{margin-top:4px}
+  hr.div{border:none; border-top:1px solid var(--line); margin:28px 0 14px}
+  .foot{font-size:12px; color:var(--ink-faint); line-height:1.7}
+  @media (max-width:600px){ .page{padding:30px 20px 26px; margin:14px; border-radius:12px} h1{font-size:24px} a.card{padding:16px} }
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="kicker"><span class="badge">夏期講習 第2回</span> 確率微分方程式への道</div>
+  <h1>伊藤の公式とブラック=ショールズ ― 偶然の揺れから、値段へ</h1>
+  <p class="lead">第1回の (dW)²=dt を出発点に、伊藤の公式を立て、株価の方程式（幾何ブラウン運動）を解き、オプションの値段（ブラック=ショールズ）まで、動く図と数式でたどる。高校の微積分・指数・正規分布を土台に、大学で学ぶ確率解析・数理ファイナンスの入口までを橋渡しする 10 のツール。各ページは「問題 → 考え方 → 動く図 → 高校と大学のつなぎ」で読む。</p>
+
+  <div class="list">
+
+    <div class="chap">第1部 ・ 伊藤の公式（次数の規則から）</div>
+
+    <a class="card" href="order_sieve.html">
+      <div class="num">01</div>
+      <div class="body">
+        <div class="ct"><span class="ctt">次数の仕分け ― どの項が残るか</span><span class="tag">2-1</span></div>
+        <p class="cd">dW は √dt の大きさをもつ。項を「dt 何乗ぶんか」で仕分けると、1 次より高い項は消え、二乗 (dW)²=dt だけが dt と同じ大きさで残る。これが伊藤の掛け算表になる。</p>
+        <div class="topics"><span>dW∼√dt</span><span>(dW)²=dt</span><span>dt·dW=0</span><span>伊藤の掛け算表</span></div>
+      </div>
+      <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+    <a class="card" href="ito_formula.html">
+      <div class="num">02</div>
+      <div class="body">
+        <div class="ct"><span class="ctt">伊藤の公式 ― テイラー2次＋(dW)²=dt</span><span class="tag">2-2</span></div>
+        <p class="cd">f(W) をテイラー展開で 2 次まで書き、(dW)²=dt を代入する。すると通常の微分にない ½f″dt が現れる。これが伊藤の公式で、確率版の連鎖律である。</p>
+        <div class="topics"><span>df=f′dW+½f″dt</span><span>テイラー2次</span><span>伊藤補正 ½f″dt</span><span>一般形 dX=a dt+b dW</span></div>
+      </div>
+      <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+    <a class="card" href="ito_examples.html">
+      <div class="num">03</div>
+      <div class="body">
+        <div class="ct"><span class="ctt">使ってみる ― d(W²) と検算 E[W²]=t</span><span class="tag">2-3</span></div>
+        <p class="cd">f(W)=W² に伊藤の公式を当てると d(W²)=2W dW+dt。両辺の平均をとると E[Wₜ²]=t。第 1 回で定義したブラウン運動の分散が、公式から出てくる。</p>
+        <div class="topics"><span>d(W²)=2W dW+dt</span><span>E[Wₜ²]=t</span><span>d(W³)</span><span>平均で dW が消える</span></div>
+      </div>
+      <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+
+    <div class="chap">第2部 ・ 株価の方程式を解く（幾何ブラウン運動）</div>
+
+    <a class="card" href="gbm_sde.html">
+      <div class="num">04</div>
+      <div class="body">
+        <div class="ct"><span class="ctt">株価のモデル ― dS=μS dt+σS dW</span><span class="tag">2-4</span></div>
+        <p class="cd">株価は「何％動くか」で揺れる。収益率を ΔS/S=μΔt+σΔW とおくと dS=μS dt+σS dW。これが幾何ブラウン運動、すなわち株価の確率微分方程式である。</p>
+        <div class="topics"><span>dS=μS dt+σS dW</span><span>ΔS/S</span><span>a=μS, b=σS</span><span>負にならない</span></div>
+      </div>
+      <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+    <a class="card" href="solve_gbm.html">
+      <div class="num">05</div>
+      <div class="body">
+        <div class="ct"><span class="ctt">GBM を解く ― log S に伊藤</span><span class="tag">2-5</span></div>
+        <p class="cd">f=log S に伊藤の公式を当てると d log S=(μ−½σ²)dt+σdW。積分して Sₜ=S₀·exp{(μ−½σ²)t+σWₜ}。ドリフトに −½σ² の補正が出るのが要である。</p>
+        <div class="topics"><span>d log S=(μ−½σ²)dt+σdW</span><span>Sₜ=S₀exp{…}</span><span>−½σ² 補正</span><span>d log S≠dS/S</span></div>
+      </div>
+      <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+    <a class="card" href="naive_vs_ito.html">
+      <div class="num">06</div>
+      <div class="body">
+        <div class="ct"><span class="ctt">伊藤補正の効き ― 同じ乱数で2本</span><span class="tag">2-6</span></div>
+        <p class="cd">補正 −½σ² を落とした naive な解と正しい解を、同じ乱数で重ねる。差は exp(−σ²t/2) 倍。ただし平均 E[Sₜ]=S₀·exp(μt) は正しい解でも保たれる。</p>
+        <div class="topics"><span>比 exp(−σ²t/2)</span><span>E[Sₜ]=S₀exp(μt)</span><span>中央値が沈む</span><span>E[exp(σW)]=exp(σ²t/2)</span></div>
+      </div>
+      <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+    <a class="card" href="lognormal.html">
+      <div class="num">07</div>
+      <div class="body">
+        <div class="ct"><span class="ctt">対数正規分布 ― log をとると正規</span><span class="tag">2-7</span></div>
+        <p class="cd">log Sₜ は正規 N((μ−½σ²)t, σ²t) に従う。だから Sₜ は対数正規で、負にならない。平均 S₀·exp(μt) と中央値 S₀·exp((μ−½σ²)t) がずれるのが特徴である。</p>
+        <div class="topics"><span>log S∼N((μ−½σ²)t, σ²t)</span><span>平均＞中央値</span><span>P(S&gt;K)=Φ(…)</span><span>物理確率 ℙ</span></div>
+      </div>
+      <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+
+    <div class="chap">第3部 ・ オプションの値段へ（ブラック=ショールズ）</div>
+
+    <a class="card" href="option_payoff.html">
+      <div class="num">08</div>
+      <div class="body">
+        <div class="ct"><span class="ctt">権利の値段 ― コールのペイオフ</span><span class="tag">2-8</span></div>
+        <p class="cd">いま 100 円の株を、1 年後に 100 円で買える権利（コール）。満期の受け取りは max(S−K, 0)。上がれば差額をもらい、下がれば捨てればよい。このいまの適正な値段はいくらか。</p>
+        <div class="topics"><span>max(S−K, 0)</span><span>行使価格 K</span><span>コール</span><span>いまの値段への問い</span></div>
+      </div>
+      <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+    <a class="card" href="delta_hedge.html">
+      <div class="num">09</div>
+      <div class="body">
+        <div class="ct"><span class="ctt">ヘッジで μ が消える ― 複製の考え</span><span class="tag">2-9</span></div>
+        <p class="cd">C(S) 曲線に接する直線（傾き Δ）を引き、Δ 株を持てば、局所の揺れが相殺される。残るのは確実な利回りで、無裁定なら r に一致する。ここで μ が消える。</p>
+        <div class="topics"><span>Δ=∂C/∂S</span><span>σ の項が相殺</span><span>無裁定で r</span><span>μ は複製で消える</span></div>
+      </div>
+      <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+    <a class="card" href="black_scholes.html">
+      <div class="num">10</div>
+      <div class="body">
+        <div class="ct"><span class="ctt">ブラック=ショールズの公式</span><span class="tag">2-10</span></div>
+        <p class="cd">複製から、値段が一つに決まる。C=SΦ(d₁)−K·exp(−rτ)Φ(d₂)。Φ(d₂) はリスク中立での行使確率、Φ(d₁) はデルタ（ヘッジ比率）である。S=K=100, σ=0.2, r=0.05, τ=1 で C=10.45 円。</p>
+        <div class="topics"><span>C=SΦ(d₁)−K exp(−rτ)Φ(d₂)</span><span>Φ(d₂)=行使確率</span><span>Φ(d₁)=デルタ</span><span>C=10.45</span></div>
+      </div>
+      <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+  </div>
+
+  <hr class="div">
+  <p class="foot">夏期講習 第2回「伊藤の公式とブラック=ショールズ」対応の解説ツール集。第1回「ランダムウォークとブラウン運動」の続きで、(dW)²=dt から出発する。高校数学（微積分・指数・正規分布）と大学数学（確率解析・数理ファイナンス）のブリッジとして作成。各ページは単一 HTML で、右上の LaTeX トグルを押すと数式のコピーボタンが出る（スライド作成用）。</p>
+</main>
+</body>
+</html>

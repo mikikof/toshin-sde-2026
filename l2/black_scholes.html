@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ブラック=ショールズの公式 ― C=SΦ(d₁)−Ke^{−rτ}Φ(d₂)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+  :root{
+    --paper:#ffffff; --page-bg:#f5f4f1; --subtle:#f7f6f3;
+    --ink:#2b2a28; --ink-soft:#494843; --ink-faint:#74736e;
+    --line:#e8e7e3; --line-2:#dedcd6;
+    --navy:#1f3f63; --navy-deep:#143150; --navy-mid:#2f5d8e;
+    --navy-tint:#eef2f8; --navy-tint-bd:#d4dfee;
+    --warm:#b45309; --radius:8px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--page-bg); font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,sans-serif; color:var(--ink); font-weight:500; line-height:1.75; font-feature-settings:"palt" 1;}
+  .page{max-width:780px; margin:28px auto; background:var(--paper); border:1px solid var(--line); border-radius:14px; box-shadow:0 1px 3px rgba(20,30,45,.05), 0 8px 28px rgba(20,30,45,.05); padding:48px 56px 44px;}
+  .kicker{font-size:13px; color:var(--ink-soft); margin-bottom:14px; display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+  .badge{display:inline-block; background:var(--navy-tint); border:1px solid var(--navy-tint-bd); color:var(--navy); font-size:12px; font-weight:500; padding:3px 11px; border-radius:6px; letter-spacing:.02em}
+  h1{font-size:30px; font-weight:700; color:var(--navy-deep); line-height:1.32; letter-spacing:-.01em; margin:0 0 12px}
+  .lead{font-size:16px; color:var(--ink-soft); margin:0 0 18px}
+  h2{font-size:19px; font-weight:700; color:var(--navy-deep); margin:34px 0 14px; display:flex; align-items:center; gap:10px}
+  h2 .bar{width:4px; height:18px; border-radius:2px; background:var(--navy); flex:none}
+  p{margin:10px 0}
+  details{border:1px solid var(--line-2); border-radius:var(--radius); background:#fff; margin:16px 0}
+  summary{list-style:none; cursor:pointer; padding:12px 16px; font-weight:500; color:var(--navy-deep); display:flex; align-items:center; gap:10px; user-select:none}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:""; width:0; height:0; border-left:6px solid var(--ink-faint); border-top:5px solid transparent; border-bottom:5px solid transparent; transition:transform .15s; flex:none}
+  details[open] summary::before{transform:rotate(90deg)}
+  summary:hover{background:var(--subtle); border-radius:var(--radius)}
+  .d-body{padding:4px 18px 16px 32px; border-top:1px solid var(--line); color:var(--ink)}
+  .callout{display:flex; gap:13px; background:var(--subtle); border:1px solid var(--line); border-radius:var(--radius); padding:14px 16px}
+  .callout.navy{background:var(--navy-tint); border-color:var(--navy-tint-bd)}
+  .callout .ico{flex:none; color:var(--navy); margin-top:2px; display:flex}
+  .callout .ttl{font-weight:700; color:var(--navy-deep); margin:0 0 3px; font-size:15px}
+  .callout p{margin:0}
+  .intro{align-items:center; flex-wrap:wrap}
+  .btn-primary{background:var(--navy); color:#fff; border:none; border-radius:8px; padding:9px 17px; font-family:inherit; font-size:14px; font-weight:500; cursor:pointer; white-space:nowrap; transition:.13s; display:inline-flex; align-items:center; gap:7px}
+  .btn-primary:hover{background:var(--navy-deep)}
+  .btn-primary svg{width:16px; height:16px}
+  .fbox{background:var(--subtle); border:1px solid var(--line); border-radius:var(--radius); padding:8px 18px}
+  .frow{display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:11px 0}
+  .frow + .frow{border-top:1px dashed var(--line-2)}
+  .flab{font-size:13px; color:var(--ink-soft); min-width:104px; font-weight:500}
+  .fmath{font-size:17px; color:var(--ink)}
+  .cpy{margin-left:auto; display:inline-flex; align-items:center; gap:5px; border:1px solid var(--line-2); background:#fff; color:var(--ink-soft); border-radius:6px; padding:3px 9px; font-family:inherit; font-size:11.5px; cursor:pointer; transition:.12s; white-space:nowrap}
+  .cpy:hover{background:var(--subtle); border-color:var(--navy-mid); color:var(--navy)}
+  .cpy.done{background:var(--navy-tint); border-color:var(--navy-tint-bd); color:var(--navy)}
+  .cpy svg{width:13px; height:13px}
+  /* admin mode: LaTeX copy buttons are hidden by default (clean for presentation);
+     the top-right toggle reveals them for slide-making. */
+  body:not(.admin) .cpy{display:none !important}
+  .admin-toggle{position:fixed; top:14px; right:16px; z-index:900; display:inline-flex; align-items:center; gap:7px; background:#fff; color:var(--ink-faint); border:1px solid var(--line-2); border-radius:999px; padding:6px 13px 6px 11px; font-family:inherit; font-size:12px; font-weight:700; letter-spacing:.02em; cursor:pointer; box-shadow:0 1px 3px rgba(20,30,45,.07); transition:.14s}
+  .admin-toggle:hover{color:var(--navy); border-color:var(--navy-mid)}
+  .admin-toggle svg{width:14px; height:14px}
+  .admin-toggle .dot{width:7px; height:7px; border-radius:50%; background:#cfcdc7; transition:.14s; flex:none}
+  body.admin .admin-toggle{background:var(--navy); color:#fff; border-color:var(--navy); box-shadow:0 2px 8px rgba(20,30,45,.18)}
+  body.admin .admin-toggle .dot{background:#fff}
+  @media print{ .admin-toggle{display:none} }
+  .panel{border:1px solid var(--line-2); border-radius:10px; padding:18px 20px; background:#fff}
+  .ctl-row{display:flex; align-items:center; gap:14px; margin-bottom:14px}
+  .ctl-row label.sl{font-size:14px; color:var(--ink-soft); white-space:nowrap; font-weight:500}
+  input[type=range]{flex:1; accent-color:var(--navy); height:22px}
+  .sl-out{font-size:16px; font-weight:700; color:var(--navy-deep); min-width:38px; text-align:right; font-feature-settings:"tnum"}
+  .qrow{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:6px}
+  .qcap{font-size:12px; color:var(--ink-faint); margin-right:2px}
+  .qbtn{font-size:13.5px; padding:5px 14px; border-radius:7px; border:1px solid var(--line-2); background:#fff; color:var(--ink); cursor:pointer; font-family:inherit; transition:.12s}
+  .qbtn:hover{background:var(--subtle); border-color:var(--navy-mid)}
+  .qbtn.active{background:var(--navy); color:#fff; border-color:var(--navy)}
+  .switches{display:flex; flex-wrap:wrap; gap:22px; margin-top:16px; padding-top:15px; border-top:1px solid var(--line)}
+  .sw{position:relative; display:inline-flex; align-items:center; gap:10px; cursor:pointer; font-size:14px; color:var(--ink)}
+  .sw input{position:absolute; opacity:0; width:0; height:0}
+  .sw .track{width:38px; height:22px; border-radius:999px; background:#d6d5cf; transition:.18s; position:relative; flex:none}
+  .sw .track::after{content:""; position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%; background:#fff; transition:.18s; box-shadow:0 1px 2px rgba(0,0,0,.22)}
+  .sw input:checked + .track{background:var(--navy)}
+  .sw input:checked + .track::after{transform:translateX(16px)}
+  .sw input:focus-visible + .track{box-shadow:0 0 0 3px var(--navy-tint)}
+  .metrics{display:grid; grid-template-columns:repeat(auto-fit,minmax(132px,1fr)); gap:12px; margin:18px 0}
+  .mcard{background:var(--subtle); border:1px solid var(--line); border-radius:var(--radius); padding:12px 14px}
+  .mcard.hl{background:var(--navy-tint); border-color:var(--navy-tint-bd)}
+  .mlab{font-size:12px; color:var(--ink-soft); margin:0 0 5px}
+  .mval{font-size:23px; font-weight:700; color:var(--navy-deep); margin:0; font-feature-settings:"tnum"}
+  .mcard.hl .mval{color:var(--navy)}
+  .legend{display:flex; flex-wrap:wrap; gap:18px; margin:6px 0 8px; font-size:12.5px; color:var(--ink-soft)}
+  .legend span{display:flex; align-items:center; gap:6px}
+  .sw-key{width:11px; height:11px; border-radius:3px; flex:none}
+  .chart-wrap{position:relative; width:100%; height:330px}
+  .cap{font-size:12.5px; color:var(--ink-soft); margin:10px 0 0; line-height:1.6}
+  code{background:var(--subtle); border:1px solid var(--line); border-radius:4px; padding:1px 6px; font-size:.9em; font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  hr.div{border:none; border-top:1px solid var(--line); margin:30px 0}
+  .foot{font-size:12px; color:var(--ink-faint); text-align:center; margin-top:6px}
+  .overlay{position:fixed; inset:0; background:rgba(20,30,45,.5); display:flex; align-items:flex-start; justify-content:center; padding:32px 16px; z-index:1000; opacity:0; visibility:hidden; transition:opacity .18s}
+  .overlay.open{opacity:1; visibility:visible}
+  .modal{background:var(--paper); border-radius:14px; max-width:720px; width:100%; max-height:calc(100vh - 64px); overflow-y:auto; box-shadow:0 16px 56px rgba(0,0,0,.28); transform:translateY(10px); transition:transform .18s}
+  .overlay.open .modal{transform:translateY(0)}
+  .modal-head{position:sticky; top:0; background:var(--paper); display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:20px 28px 14px; border-bottom:1px solid var(--line); z-index:2}
+  .modal-head .mh-k{font-size:12px; color:var(--navy); font-weight:500; letter-spacing:.04em; margin:0 0 2px}
+  .modal-head h2{margin:0; font-size:21px; display:block}
+  .modal-close{flex:none; border:1px solid var(--line-2); background:#fff; border-radius:8px; width:34px; height:34px; cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--ink-soft)}
+  .modal-close:hover{background:var(--subtle); color:var(--navy)}
+  .modal-close svg{width:18px; height:18px}
+  .modal-body{padding:18px 28px 30px}
+  .modal-body h3{font-size:16px; font-weight:700; color:var(--navy-deep); margin:26px 0 8px}
+  .modal-body h3:first-child{margin-top:6px}
+  .modal-body p{margin:8px 0; font-size:15px}
+  .mf{display:flex; align-items:center; gap:12px; background:var(--subtle); border:1px solid var(--line); border-radius:var(--radius); padding:11px 14px; margin:12px 0}
+  .mf-math{font-size:16px; flex:1; color:var(--ink)}
+  .mnote{font-size:13px; color:var(--ink-soft); background:var(--navy-tint); border-left:3px solid var(--navy-mid); border-radius:0 6px 6px 0; padding:8px 12px; margin:10px 0}
+  @media (max-width:600px){
+    .page{padding:30px 20px 28px; margin:14px; border-radius:12px}
+    h1{font-size:25px}
+    .fmath,.mf-math{font-size:16px}
+    .modal-body,.modal-head{padding-left:18px; padding-right:18px}
+  }
+  /* --- figure expand (zoom) mode --- */
+  .figbox{position:relative}
+  .zoomrow{display:flex; justify-content:flex-end; margin-bottom:6px}
+  .fig-zoom{display:inline-flex; align-items:center; gap:6px; background:#fff; border:1px solid var(--line-2); color:var(--ink-soft); border-radius:8px; padding:5px 11px; font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer; box-shadow:0 1px 3px rgba(20,30,45,.06); transition:.13s}
+  .fig-zoom:hover{color:var(--navy); border-color:var(--navy-mid)}
+  .fig-zoom svg{width:14px; height:14px}
+  .zoom-ov{position:fixed; inset:0; background:rgba(20,30,45,.62); display:none; align-items:center; justify-content:center; z-index:1200; padding:16px}
+  .zoom-ov.open{display:flex}
+  .zoom-stage{background:var(--paper); border-radius:14px; box-shadow:0 18px 60px rgba(0,0,0,.34); max-width:97vw; max-height:96vh; overflow:auto; padding:18px 22px 22px; position:relative}
+  .zoom-close{position:absolute; top:12px; right:14px; z-index:3; display:inline-flex; align-items:center; gap:6px; background:var(--navy); color:#fff; border:none; border-radius:8px; padding:7px 13px; font-family:inherit; font-size:13px; font-weight:700; cursor:pointer}
+  .zoom-close:hover{background:var(--navy-deep)}
+  #zoom-host{margin-top:6px}
+  .figbox.zoomed .zoomrow{display:none}
+  .figbox.zoomed .chart-wrap{max-width:min(84vw,64vh) !important}
+  .figbox.zoomed .panel, .figbox.zoomed .metrics, .figbox.zoomed .legend{max-width:min(84vw,64vh); margin-left:auto; margin-right:auto}
+  /* 通常表示: 操作パネル(左)＋動的グラフ(右)を横並びで一画面に */
+  .split2d{display:block}
+  @media(min-width:760px){
+    .split2d{display:grid; grid-template-columns:1fr 360px; gap:22px; align-items:center}
+    .split2d .metrics{grid-template-columns:1fr 1fr; margin:16px 0 0}
+    .split2d .legend{margin:0 0 8px}
+    .split2d .zfig{max-width:360px; margin:0}
+    .split2d .panel{padding:14px 16px}
+  }
+  /* 拡大表示(収録用): 同じ横並びで、グラフを大きく一画面に収める */
+  .figbox.zoomed .split2d{ display:grid; grid-template-columns:330px 1fr; gap:26px; align-items:center; }
+  .figbox.zoomed .split2d .panel, .figbox.zoomed .split2d .metrics, .figbox.zoomed .split2d .legend{ max-width:none; margin-left:0; margin-right:0; }
+  .figbox.zoomed .split2d .metrics{ grid-template-columns:1fr 1fr; margin:14px 0 0; }
+  .figbox.zoomed .split2d .zfig{ max-width:min(84vh,56vw) !important; margin:0 auto; }
+  /* 拡大時は文字・数値を大きく（図が大きくなるぶん相対的に小さく見えるのを防ぐ）。
+     canvas 内の軸フォント・線幅・矢じりは MATERIAL CODE の ZOOM 係数で別途拡大する。 */
+  .figbox.zoomed .mval{font-size:32px}
+  .figbox.zoomed .mlab{font-size:14px}
+  .figbox.zoomed .legend{font-size:15px}
+  .figbox.zoomed .cap{font-size:14.5px; line-height:1.7}
+  .figbox.zoomed .ctl-row label.sl, .figbox.zoomed .sl-out{font-size:17px}
+  .figbox.zoomed .qbtn{font-size:15px} .figbox.zoomed .qcap{font-size:13.5px} .figbox.zoomed .sw{font-size:15px}
+  /* --- hosoku (補足) chip + focused pop-out, kit-native navy --- */
+  .hk-chip{display:inline-flex; align-items:center; gap:5px; vertical-align:baseline; background:var(--navy-tint); border:1px solid var(--navy-tint-bd); color:var(--navy); border-radius:6px; padding:1px 9px 2px; font-family:inherit; font-size:.9em; font-weight:500; cursor:pointer; transition:.12s; line-height:1.55}
+  .hk-chip:hover{background:#e3ecf8; border-color:var(--navy-mid); color:var(--navy-deep)}
+  .hk-chip svg{width:12px; height:12px; flex:none}
+  .hk-ov{position:fixed; inset:0; background:rgba(20,30,45,.5); display:none; align-items:flex-start; justify-content:center; padding:30px 16px; z-index:1100; opacity:0; transition:opacity .16s}
+  .hk-ov.open{display:flex; opacity:1}
+  .hk-card{background:var(--paper); border-radius:14px; max-width:540px; width:100%; max-height:calc(100vh - 60px); overflow-y:auto; box-shadow:0 16px 56px rgba(0,0,0,.30); transform:translateY(8px); transition:transform .16s}
+  .hk-ov.open .hk-card{transform:translateY(0)}
+  .hk-head{position:sticky; top:0; background:var(--paper); display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:16px 22px 12px; border-bottom:1px solid var(--line); z-index:2}
+  .hk-head .hk-k{font-size:11.5px; color:var(--navy); font-weight:500; letter-spacing:.04em; margin:0 0 2px}
+  .hk-head h4{margin:0; font-size:18px; font-weight:700; color:var(--navy-deep); line-height:1.34}
+  .hk-close{flex:none; border:1px solid var(--line-2); background:#fff; border-radius:8px; width:32px; height:32px; cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--ink-soft)}
+  .hk-close:hover{background:var(--subtle); color:var(--navy)}
+  .hk-close svg{width:17px; height:17px}
+  .hk-body{padding:15px 22px 22px}
+  .hk-body p{margin:8px 0; font-size:14.5px; line-height:1.7}
+  .hk-figwrap{margin:13px auto 4px; max-width:380px}
+  .hk-figwrap canvas{display:block; width:100%}
+  .hk-ctl{display:flex; align-items:center; gap:12px; margin:8px 0 2px}
+  .hk-ctl label{font-size:13px; color:var(--ink-soft); white-space:nowrap; font-weight:500}
+  .hk-ctl input[type=range]{flex:1; accent-color:var(--navy); height:22px}
+  .hk-ctl .hk-out{font-size:15px; font-weight:700; color:var(--navy-deep); min-width:46px; text-align:right; font-feature-settings:"tnum"}
+  .hk-qrow{display:flex; flex-wrap:wrap; gap:7px; margin:6px 0 2px}
+  .hk-qbtn{font-size:13px; padding:4px 12px; border-radius:7px; border:1px solid var(--line-2); background:#fff; color:var(--ink); cursor:pointer; font-family:inherit; transition:.12s}
+  .hk-qbtn:hover{background:var(--subtle); border-color:var(--navy-mid)}
+  .hk-qbtn.active{background:var(--navy); color:#fff; border-color:var(--navy)}
+  .hk-num{background:var(--subtle); border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin:11px 0; font-size:14px; color:var(--ink); line-height:1.65; font-feature-settings:"tnum"}
+  .hk-key{display:flex; gap:9px; background:var(--navy-tint); border:1px solid var(--navy-tint-bd); border-radius:8px; padding:10px 13px; margin:11px 0; font-size:14px; color:var(--navy-deep); line-height:1.6}
+  .hk-key .hk-ico{flex:none; color:var(--navy); margin-top:1px}
+  .hk-key b{color:var(--navy-deep)}
+  /* --- hosoku P-scan: prose の <b>/<strong> に紺の下マーカー。開いている間に P で左→右へ再走査 --- */
+  .hk-body p b, .hk-body p strong{position:relative; z-index:0; font-weight:700; color:var(--navy-deep)}
+  .hk-body p b::after, .hk-body p strong::after{content:""; position:absolute; left:-.04em; right:-.04em; bottom:.04em; height:.34em; z-index:-1; background:var(--navy-tint); transform:scaleX(1); transform-origin:left center}
+  .hk-body p b.hk-pop::after, .hk-body p strong.hk-pop::after{animation:hk-sweep .5s cubic-bezier(.22,1,.36,1) both; animation-delay:var(--d,0s)}
+  @keyframes hk-sweep{from{transform:scaleX(0)} to{transform:scaleX(1)}}
+  @media (prefers-reduced-motion:reduce){ .hk-body p b.hk-pop::after, .hk-body p strong.hk-pop::after{animation:none} }
+  /* --- シリーズのページ送りナビ --- */
+  .sernav{display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:10px; margin:26px 0 2px; padding-top:18px; border-top:1px solid var(--line); font-size:13.5px}
+  .sernav a{display:inline-flex; align-items:center; gap:7px; text-decoration:none; color:var(--ink-soft); border:1px solid var(--line-2); border-radius:8px; padding:8px 13px; background:#fff; transition:.13s; line-height:1.4}
+  .sernav a:hover{color:var(--navy); border-color:var(--navy-mid); background:var(--subtle)}
+  .sernav .sn-prev{justify-self:start} .sernav .sn-up{justify-self:center; font-weight:700} .sernav .sn-next{justify-self:end}
+  .sernav svg{width:15px; height:15px; flex:none}
+  @media(max-width:600px){ .sernav{grid-template-columns:1fr 1fr; gap:8px} .sernav .sn-up{grid-column:1 / -1; order:3} }
+</style>
+
+</head>
+<body>
+<!-- ============================================================================
+  TEMPLATE-SERIES — シリーズ（講義連動）用の教材ページ雛形。これは完全に動く作例
+  （スペクトル定理）で、そのまま scaffold を兼ねる。新規ページの作り方:
+    1) cp template-series.html dist/<シリーズ>/<name>.html
+    2) ページ内容（kicker→foot）・Script 2（MATERIAL CODE）・Script 3 の HK={} を差し替える
+    3) <style>・Script 1（Edu lib）・補足エンジン（helpers/open/close/P-scan/wiring）・
+       modal/zoom/admin の chrome は KEEP VERBATIM。nav の prev/next を直す。
+  数式 span は data-latex（単一 \）。コピーは data-from="<id>"。行列は bmatrix を setMath で充填。
+  単発（非シリーズ・統計など）の教材は template.html を使う。詳細は reference/series-orchestration.md。
+  ============================================================================ -->
+<!-- admin toggle: reveal/hide the LaTeX copy buttons (hidden by default for presentation) -->
+<button id="admin-toggle" class="admin-toggle" aria-pressed="false" title="管理者モード：数式の LaTeX コピーボタンを表示／非表示（スライド作成用）">
+  <span class="dot"></span>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 8-4 4 4 4M15 8l4 4-4 4"/></svg>
+  <span>LaTeX</span>
+</button>
+<main class="page">
+  <div class="kicker"><span class="badge">夏期講習 第2回 ・ 2-10</span> 確率微分方程式への道</div>
+  <h1>ブラック=ショールズの公式 ― <span style="white-space:nowrap">コールの値段が決まる</span></h1>
+  <p class="lead">複製から、コールの値段が一つに決まる。式は C=SΦ(d₁)−Ke^(−rτ)Φ(d₂)。「資産の価値」から「支払いの現在価値」を引いた形で、Φ(d₂) はリスク中立での行使確率、Φ(d₁) はデルタ（ヘッジ比率）である。S=K=100・σ=0.2・r=0.05・τ=1 なら C=10.45 円になる。</p>
+
+  <div class="callout navy intro">
+    <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></span>
+    <div style="flex:1; min-width:200px"><p class="ttl">ブラック=ショールズの公式を読む</p><p>なぜコールの値段が一つに決まるのか、二つの部品はそれぞれ何を表すのか、Φ(d₂) と Φ(d₁) はどう違うのか。導出はせず、結論の式を読むことに徹して、基礎から説明する。</p></div>
+    <button class="btn-primary" id="open-basics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>基礎解説をひらく</button>
+  </div>
+
+  <details>
+    <summary>問題</summary>
+    <div class="d-body">
+      <p>満期 τ、行使価格 K のヨーロッパ型コールの値段は、ブラック=ショールズの公式 C=SΦ(d₁)−Ke^(−rτ)Φ(d₂) で与えられる。この式の二つの部品はそれぞれ何を表すか。また Φ(d₂) と Φ(d₁) の意味の違いを述べよ。さらに S=K=100・σ=0.2・r=0.05・τ=1 のとき、C はいくらか（円）。導出はしなくてよい ― 式を読むだけでよい。</p>
+      <div class="mf"><span class="mf-math" id="q-x" data-latex=""></span><button class="cpy" data-from="q-x" aria-label="LaTeXをコピー"></button></div>
+      <p style="color:var(--ink-soft)">ヒント：Φ は標準正規分布の累積（面積）。S=K のとき log(S/K)=0 なので d₁=(r+½σ²)τ/(σ√τ)、d₂=d₁−σ√τ。Φ(d₂) は行使確率、Φ(d₁) はデルタ。</p>
+    </div>
+  </details>
+
+  <style>/* KaTeX の \boxed は内部要素に class "fbox" を付け、キットの .fbox 数式コンテナと衝突して中身が消える。.katex 内の .fbox だけリセットして KaTeX 本来の囲み枠を描かせる。 */
+    .katex .fbox{ background:none; border-radius:0; padding:0 }</style>
+  <h2><span class="bar"></span>考え方</h2>
+  <div class="fbox">
+    <div class="frow"><span class="flab">公式（読むだけ）</span><span class="fmath" id="f-formula" data-latex=""></span><button class="cpy" data-from="f-formula" aria-label="LaTeXをコピー"></button></div>
+    <div class="frow"><span class="flab">d₁（対数マネーネス）</span><span class="fmath" id="f-d1" data-latex=""></span><button class="cpy" data-from="f-d1" aria-label="LaTeXをコピー"></button></div>
+    <div class="frow"><span class="flab">d₂＝d₁−σ√τ</span><span class="fmath" id="f-d2" data-latex=""></span><button class="cpy" data-from="f-d2" aria-label="LaTeXをコピー"></button></div>
+    <div class="frow"><span class="flab">Φ(d₂)＝行使確率（ℚ）</span><span class="fmath" id="f-exer" data-latex=""></span><button class="cpy" data-from="f-exer" aria-label="LaTeXをコピー"></button></div>
+    <div class="frow"><span class="flab">Φ(d₁)＝デルタ</span><span class="fmath" id="f-delta" data-latex=""></span><button class="cpy" data-from="f-delta" aria-label="LaTeXをコピー"></button></div>
+    <div class="frow"><span class="flab">いまの検算（実測）</span><span class="fmath" id="f-live" data-latex=""></span><button class="cpy" data-from="f-live" aria-label="LaTeXをコピー"></button></div>
+  </div>
+
+  <div class="callout navy" style="margin-top:16px">
+    <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M13 5l7 7-7 7"/></svg></span>
+    <div><p class="ttl">高校から大学へ</p><p>高校では、正規分布表を引いて Φ（標準正規分布の累積・面積）を読む。大学では、その同じ Φ が、株価の対数正規分布とリスク中立の期待値を通って、コールの値段 SΦ(d₁)−Ke^(−rτ)Φ(d₂) に組み上がる。高校で覚えた正規分布の面積が、そのままオプション価格の部品になる。ここが数理ファイナンスの入口である。</p></div>
+  </div>
+
+  <h2><span class="bar"></span>インタラクティブ図</h2>
+  <p>コールの値段は、資産の価値 SΦ(d₁) から支払いの現在価値 Ke^(−rτ)Φ(d₂) を引いた残りである。棒はこの引き算を表し、下が支払い、上に残るのがコール C。σ と τ を動かすと二つの部品が変わり、差である C も動く。σ=0.2・τ=1 では 63.68−53.23=10.45 円で、検算どおりになる。</p>
+  <div class="figbox" id="figbs">
+  <div class="zoomrow"><button class="fig-zoom" data-fig="figbs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>拡大して見る</button></div>
+  <div class="panel">
+    <div class="ctl-row">
+      <label class="sl">ボラティリティ σ</label>
+      <input type="range" id="sig" min="0.05" max="0.5" step="0.01" value="0.2" aria-label="ボラティリティ σ。大きいほどコールの値段は上がる">
+      <span class="sl-out" id="out-sig">0.20</span>
+    </div>
+    <div class="ctl-row">
+      <label class="sl">残存期間 τ（年）</label>
+      <input type="range" id="tau" min="0.25" max="2" step="0.05" value="1" aria-label="残存期間 τ（年）。長いほどコールの値段は上がる">
+      <span class="sl-out" id="out-tau">1.00</span>
+    </div>
+    <div class="qrow">
+      <span class="qcap">例：</span>
+      <button class="qbtn qp active" data-sig="0.2" data-tau="1">検算 σ=.2, τ=1</button>
+      <button class="qbtn qp" data-sig="0.1" data-tau="1">低ボラ σ=.1</button>
+      <button class="qbtn qp" data-sig="0.4" data-tau="1">高ボラ σ=.4</button>
+      <button class="qbtn qp" data-sig="0.2" data-tau="0.25">短期 τ=.25</button>
+    </div>
+  </div>
+
+  <div class="metrics">
+    <div class="mcard hl"><p class="mlab">コール価格 C（円）</p><p class="mval" id="m-C">10.45</p></div>
+    <div class="mcard"><p class="mlab">d₁</p><p class="mval" id="m-d1">0.350</p></div>
+    <div class="mcard"><p class="mlab">d₂</p><p class="mval" id="m-d2">0.150</p></div>
+    <div class="mcard"><p class="mlab">Δ ＝ Φ(d₁)</p><p class="mval" id="m-delta">0.637</p></div>
+  </div>
+
+  <div class="legend">
+    <span><svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><rect x="4" y="1.5" width="14" height="7" rx="2" fill="rgba(20,49,80,0.18)" stroke="#143150" stroke-width="1.8"/></svg>コール C（資産−支払い・上の段）</span>
+    <span><svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><rect x="4" y="5" width="14" height="7" rx="2" fill="rgba(47,93,142,0.16)" stroke="#2f5d8e" stroke-width="1.8"/></svg>支払いの現在価値 Ke^(−rτ)Φ(d₂)（下の段）</span>
+    <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><rect x="2" y="4" width="14" height="5" rx="2.5" fill="#143150"/><rect x="16" y="4" width="4" height="5" rx="2.5" fill="#eceef0" stroke="#dedcd6"/></svg>Φ（正規分布の面積・0〜1）</span>
+  </div>
+  <div class="chart-wrap" style="height:380px"><canvas id="chart" role="img" aria-label="左に、高さ 80 までの値の軸をとった積み上げ棒。棒の下の段は支払いの現在価値 Ke^(−rτ)Φ(d₂)＝53.23、上の段はコールの値段 C＝10.45 で、二つを足した棒全体の高さが資産の価値 SΦ(d₁)＝63.68。つまり C は資産の価値から支払いの現在価値を引いた残り。右には、Φ(d₁)＝0.637（デルタ）と Φ(d₂)＝0.560（行使確率）を 0 から 1 のゲージで示し、d₁＝0.350・d₂＝0.150 と、検算一致 C＝10.45 円を表示する。σ と τ のスライダを動かすと各段の高さとゲージが変わる。">コールの値段を、資産の価値から支払いの現在価値を引いた形で示す積み上げ棒と、Φ(d₁)・Φ(d₂) のゲージ。</canvas></div>
+  <p class="cap">棒全体＝資産の価値 SΦ(d₁)、下の段＝支払いの現在価値 Ke^(−rτ)Φ(d₂)、上に残る段＝コール C。σ を上げると揺れが大きいぶん C は増え、τ を長くしても C は増える。Φ(d₁) はデルタ（ヘッジ比率）、Φ(d₂) は行使確率（リスク中立）で、同じ Φ でも役割が違う。</p>
+  </div>
+
+  <details>
+    <summary>答え・解説</summary>
+    <div class="d-body">
+      <div class="callout navy">
+        <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+        <div><p class="ttl">C=SΦ(d₁)−Ke^(−rτ)Φ(d₂)。資産の価値から支払いの現在価値を引いた形。S=K=100・σ=0.2・r=0.05・τ=1 で C=10.45 円。</p><p>第一の部品 SΦ(d₁) は資産の価値、第二の部品 Ke^(−rτ)Φ(d₂) は支払いの現在価値。その差がコールの値段になる。 <button class="hk-chip" data-hk="two_parts"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>二つの部品とは？</button></p></div>
+      </div>
+      <p>Φ(d₂) は、リスク中立 ℚ の下で満期に株価が K を超える確率、すなわち行使確率である。ここでのドリフトは実際の期待収益率 μ ではなく、無リスク金利 r で測る。 <button class="hk-chip" data-hk="exercise_prob"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>Φ(d₂)＝行使確率？</button></p>
+      <p>Φ(d₁) はデルタ（∂C/∂S）、複製に必要なヘッジ比率で、第9講で引いた C(S) 曲線の接線の傾きにあたる。SΦ(d₁) の Φ(d₁) は確率ではなくヘッジ比率である。 <button class="hk-chip" data-hk="delta_link"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>Φ(d₁)＝デルタ？</button></p>
+      <p>数値を入れて確かめる。d₁=0.350、d₂=0.150、Φ(d₁)=0.637、Φ(d₂)=0.560 から、63.68−53.23=10.45。10 円 45 銭が、この条件でのコールの適正な値段になる。 <button class="hk-chip" data-hk="checksum"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>10 円 45 銭の検算？</button></p>
+    </div>
+  </details>
+
+  <div class="zoom-ov" id="zoom" role="dialog" aria-modal="true" aria-label="図の拡大表示">
+    <div class="zoom-stage">
+      <button class="zoom-close" id="zoom-close" aria-label="拡大を閉じる"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>閉じる</button>
+      <div id="zoom-host"></div>
+    </div>
+  </div>
+
+  <style>
+    .journey{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:8px 0 2px}
+    .jnode{display:inline-flex; align-items:center; gap:9px; background:#fff; border:1px solid var(--line-2); border-radius:9px; padding:8px 13px 8px 9px; font-size:13px; line-height:1.35}
+    .jnode .jn{flex:none; width:24px; height:24px; border-radius:7px; background:var(--navy-tint); border:1px solid var(--navy-tint-bd); color:var(--navy-deep); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12px}
+    .jnode .jt{font-weight:500; color:var(--navy-deep)}
+    .jnode.here{background:var(--navy-tint); border-color:var(--navy-tint-bd)}
+    .jnode.here .jn{background:var(--navy); color:#fff; border-color:var(--navy)}
+    .jarrow{display:flex; align-items:center; color:var(--ink-faint)}
+    .jarrow svg{width:15px; height:15px}
+  </style>
+  <h2><span class="bar"></span>ここまでの道のり</h2>
+  <p>第2回は、次数の規則から出発して三つの部で進んだ。第1部で伊藤の公式をつくり、第2部で株価の方程式（幾何ブラウン運動）を解き、第3部でオプションの値段にたどり着いた。その到達点が、このブラック=ショールズの公式である。</p>
+  <div class="journey">
+    <span class="jnode"><span class="jn">1</span><span class="jt">伊藤の公式</span></span>
+    <span class="jarrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    <span class="jnode"><span class="jn">2</span><span class="jt">幾何ブラウン運動を解く</span></span>
+    <span class="jarrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    <span class="jnode here"><span class="jn">3</span><span class="jt">ブラック=ショールズの公式</span></span>
+  </div>
+
+  <hr class="div">
+  <p class="foot">第2回の到達点。伊藤の公式から幾何ブラウン運動を経て、複製でオプションの値段にたどり着いた。その先には、ブラック=ショールズ方程式と熱方程式、大学の確率解析が待っている。</p>
+
+  <nav class="sernav" aria-label="ページ送り">
+    <a class="sn-prev" href="delta_hedge.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>前：ヘッジで μ が消える（複製の考え）</a>
+    <a class="sn-up" href="index.html">一覧へ</a>
+    <a class="sn-next" href="index.html">一覧へもどる<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </nav>
+</main>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <div class="modal-head">
+      <div><p class="mh-k">基礎解説</p><h2 id="modal-title">ブラック=ショールズの公式を読む</h2></div>
+      <button class="modal-close" id="modal-close" aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <h3>1. 式を読む ― 二つの部品</h3>
+      <p>コールの値段は、二つの部品の引き算で書ける。第一の部品 SΦ(d₁) は「いま株を Φ(d₁) だけ持ったときの資産の価値」、第二の部品 Ke^(−rτ)Φ(d₂) は「満期に K を支払う約束の、いまの価値」。前者から後者を引いた残りが、コールの適正な値段 C になる。S=K=100・σ=0.2・r=0.05・τ=1 では 63.68−53.23=10.45 円。σ を大きくすると、揺れが大きいぶんコールの値段は上がる。</p>
+      <div class="mf"><span class="mf-math" id="fm-read" data-latex=""></span><button class="cpy" data-from="fm-read" aria-label="LaTeXをコピー"></button></div>
+      <div class="legend" style="margin-top:2px">
+        <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><path d="M1 10 C7 9 12 5 21 2" fill="none" stroke="#143150" stroke-width="2.6"/></svg>コールの値段 C（σ の関数）</span>
+        <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><circle cx="11" cy="6" r="4" fill="#2f5d8e"/></svg>σ=0.2 → C=10.45</span>
+      </div>
+      <div class="chart-wrap" style="height:auto; max-width:360px; margin:2px auto 0"><canvas id="m-chart" role="img" aria-label="横軸がボラティリティ σ、縦軸がコールの値段 C（τ=1）。C は σ とともに右上がりに増える曲線で、σ=0.2 のところに点を打ち、C=10.45 と示す。">コールの値段 C はボラティリティ σ とともに増える。σ=0.2 で C=10.45。</canvas></div>
+      <div class="mnote">値段が上がるのは、揺れが大きいほど「上振れの受け取り」が増える一方、下振れは権利を捨てられるからである。</div>
+
+      <h3>2. Φ(d₂) は行使確率、Φ(d₁) はデルタ ― 別物</h3>
+      <p>二つの Φ は、同じ記号でも役割が違う。Φ(d₂) は、リスク中立の世界 ℚ で満期に株価が K を超える確率、すなわち権利を行使する確率である。Φ(d₁) は、コールの値段を株価で微分したデルタ（∂C/∂S）で、複製に必要なヘッジ比率をあらわす（第9講の接線の傾き）。d₁&gt;d₂ なので、つねに Φ(d₁)&gt;Φ(d₂)。この二つを取りちがえないことが、式を正しく読む鍵である。</p>
+      <div class="mf"><span class="mf-math" id="fm-phi" data-latex=""></span><button class="cpy" data-from="fm-phi" aria-label="LaTeXをコピー"></button></div>
+      <div class="legend" style="margin-top:2px">
+        <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><rect x="1" y="2" width="12" height="8" fill="rgba(20,49,80,0.18)" stroke="#143150" stroke-width="1.4"/></svg>Φ(d₂)＝行使確率（d₂ より左の面積）</span>
+        <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><line x1="11" y1="1" x2="11" y2="11" stroke="#2f5d8e" stroke-width="2.2"/></svg>d₁ の位置（Φ(d₁)＝デルタ）</span>
+      </div>
+      <div class="chart-wrap" style="height:auto; max-width:360px; margin:2px auto 0"><canvas id="m-phi" role="img" aria-label="標準正規分布の釣鐘型の密度。d₂＝0.150 と d₁＝0.350 に縦線を引き、d₂ より左の面積を紺で塗る。その面積が Φ(d₂)＝0.560＝行使確率。d₁ の位置の累積 Φ(d₁)＝0.637 はデルタで、d₁ が d₂ より右にあるぶん Φ(d₁) は Φ(d₂) より大きい。">標準正規分布で、d₂ より左の面積が行使確率 Φ(d₂)、d₁ の累積 Φ(d₁) がデルタ。</canvas></div>
+      <div class="mnote">Φ(d₂) の確率は金利 r で測ったリスク中立の確率であって、現実の株価が K を超える確率（ドリフト μ を含む物理確率 ℙ）とは別物。前ページの P(S&gt;K) は μ を含み、ここには現れない。</div>
+
+      <h3>3. 公式の限界と、その先 ― 熱方程式へ</h3>
+      <p>この公式は、いくつかの前提の上に立つ。ボラティリティ σ は一定、取引は連続してでき、株価は飛ばずになめらかに動く、という前提である。現実の相場ではどれも完全には成り立たない。複製の考えを式にすると、コールの値段 C は一本の偏微分方程式（ブラック=ショールズ方程式）を満たす。変数を取りかえると、これは物理でおなじみの熱方程式に化ける。大学の数学（偏微分方程式・確率解析）は、その先の話である。</p>
+      <div class="mf"><span class="mf-math" id="fm-pde" data-latex=""></span><button class="cpy" data-from="fm-pde" aria-label="LaTeXをコピー"></button></div>
+      <div class="mf"><span class="mf-math" id="fm-heat" data-latex=""></span><button class="cpy" data-from="fm-heat" aria-label="LaTeXをコピー"></button></div>
+      <div style="max-width:420px; margin:4px auto 0"><canvas id="m-road" role="img" aria-label="四つの箱が矢印でつながる。複製の連立、ブラック=ショールズ偏微分方程式、変数の取りかえ、熱方程式 u_t=u_xx の順に進む道筋。">複製の連立から、ブラック=ショールズ偏微分方程式、変数変換を経て、熱方程式へ。</canvas></div>
+      <div class="mnote">ここまでが第2回の到達点。伊藤の公式から出発し、幾何ブラウン運動を解き、複製でオプションの値段にたどり着いた。</div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+
+<script>
+/* ============================ Edu lib — KEEP VERBATIM ============================
+   data-latex rendering + copy buttons, modal, math + chart helpers, theme.
+   Material code (next <script>) uses window.Edu.* and window.setMath().
+   ================================================================================ */
+(function(){
+  var gpid=0;
+  function renderMath(el){ if(!el) return; var s=el.getAttribute('data-latex')||''; if(window.katex){ katex.render(s,el,{throwOnError:false}); } else { el.textContent=s; } }
+  function renderAllMath(root){ (root||document).querySelectorAll('[data-latex]').forEach(renderMath); }
+  function setMath(id,latex){ var el=document.getElementById(id); if(!el) return; el.setAttribute('data-latex',latex); renderMath(el); }
+
+  var ICO_COPY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
+  var ICO_OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+  var DEF=ICO_COPY+'<span>LaTeX</span>', OK=ICO_OK+'<span>コピー</span>';
+  function initCopy(){ document.querySelectorAll('.cpy').forEach(function(b){ b.innerHTML=DEF; }); }
+  function copyText(t){
+    if(navigator.clipboard&&navigator.clipboard.writeText){ return navigator.clipboard.writeText(t); }
+    return new Promise(function(res,rej){ var ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.focus(); ta.select(); try{ document.execCommand('copy'); res(); }catch(e){ rej(e); } document.body.removeChild(ta); });
+  }
+  function flash(b){ b.classList.add('done'); b.innerHTML=OK; setTimeout(function(){ b.classList.remove('done'); b.innerHTML=DEF; },1200); }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('.cpy'); if(!b) return;
+    var t=b.getAttribute('data-latex');
+    if(!t&&b.getAttribute('data-from')){ var src=document.getElementById(b.getAttribute('data-from')); t=src?src.getAttribute('data-latex'):''; }
+    copyText(t||'').then(function(){ flash(b); }).catch(function(){ flash(b); });
+  });
+
+  function EduModal(overlayId,onFirstOpen){
+    var ov=document.getElementById(overlayId); var opened=false;
+    function open(){ ov.classList.add('open'); document.body.style.overflow='hidden'; if(!opened){ opened=true; if(onFirstOpen) onFirstOpen(); } }
+    function close(){ ov.classList.remove('open'); document.body.style.overflow=''; }
+    ov.addEventListener('click',function(e){ if(e.target===ov) close(); });
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&ov.classList.contains('open')) close(); });
+    return { open:open, close:close, overlay:ov };
+  }
+
+  function round1(x){ var r=Math.round(x*10)/10; return (r%1===0)?r.toFixed(0):r.toFixed(1); }
+  function poissonPMF(lam,kMax){ var a=new Array(kMax+1); var p=Math.exp(-lam); a[0]=p; for(var k=1;k<=kMax;k++){ p=p*lam/k; a[k]=p; } return a; }
+  function factorial(n){ var f=1; for(var i=2;i<=n;i++) f*=i; return f; }
+  function binomPMF(n,p){ var a=new Array(n+1); var q=Math.pow(1-p,n); a[0]=q; for(var k=1;k<=n;k++){ q=q*((n-k+1)/k)*(p/(1-p)); a[k]=q; } return a; }
+
+  function pxForK(c,v){ var ar=c.chartArea,n=c.data.labels.length,k0=c.data.labels[0],idx=v-k0; if(idx<-0.5||idx>n-0.5) return null; var slot=(ar.right-ar.left)/n; return ar.left+(idx+0.5)*slot; }
+  function makeGuidePlugin(getGuides,isHidden){
+    return { id:'guides'+(gpid++), afterDatasetsDraw:function(c){
+      if(isHidden&&isHidden()) return; var ctx=c.ctx,ar=c.chartArea;
+      getGuides().forEach(function(g){ var px=pxForK(c,g.value); if(px==null) return;
+        ctx.save(); ctx.beginPath(); ctx.setLineDash([5,4]); ctx.lineWidth=1.5; ctx.strokeStyle=g.color;
+        ctx.moveTo(px,ar.top); ctx.lineTo(px,ar.bottom); ctx.stroke(); ctx.setLineDash([]);
+        if(g.label){ ctx.font='700 12px "Zen Kaku Gothic New",sans-serif'; ctx.fillStyle=g.color; ctx.textAlign='center'; ctx.textBaseline='top'; ctx.fillText(g.label,px,ar.top+3); }
+        ctx.restore();
+      });
+    }};
+  }
+  function makeStemsPlugin(thr){ thr=(thr==null)?0.001:thr;
+    return { id:'stems'+(gpid++), beforeDatasetsDraw:function(c){
+      var ctx=c.ctx,y0=c.scales.y.getPixelForValue(0);
+      c.data.datasets.forEach(function(ds,i){ var meta=c.getDatasetMeta(i); if(meta.hidden) return;
+        ctx.save(); ctx.strokeStyle=ds.borderColor; ctx.globalAlpha=0.5; ctx.lineWidth=1.4;
+        meta.data.forEach(function(pt,j){ if(ds.data[j]<thr) return; ctx.beginPath(); ctx.moveTo(pt.x,y0); ctx.lineTo(pt.x,pt.y); ctx.stroke(); });
+        ctx.restore();
+      });
+    }};
+  }
+
+  /* Drag-handles on a Chart.js scatter (mouse + touch). getHandles() returns the
+     grabbable tips [{x,y,id},…] in data space; onMove(id,x,y) fires during a drag
+     with clamped data coords, and the material redraws from its own state. Wire the
+     drag once, after the chart is built. Proven in dist/内積空間/{gram_schmidt,
+     orthonormal_basis}. opts: {radius=18, clampX:[min,max], clampY:[min,max]}. */
+  function makeDraggable(chart, getHandles, onMove, opts){
+    opts=opts||{}; var R=opts.radius||18, cv=chart.canvas, drag=null, cx=opts.clampX, cy=opts.clampY;
+    cv.style.touchAction='none';
+    function at(e){ var r=cv.getBoundingClientRect(); return [e.clientX-r.left, e.clientY-r.top]; }
+    function cl(v,b){ return !b?v:(v<b[0]?b[0]:(v>b[1]?b[1]:v)); }
+    function near(p){ var hs=getHandles(), id=null, bd=R, i, h, d;
+      for(i=0;i<hs.length;i++){ h=hs[i];
+        d=Math.hypot(chart.scales.x.getPixelForValue(h.x)-p[0], chart.scales.y.getPixelForValue(h.y)-p[1]);
+        if(d<=bd){ bd=d; id=h.id; } }
+      return id; }
+    cv.addEventListener('pointermove',function(e){ var p=at(e);
+      if(drag){ onMove(drag, cl(chart.scales.x.getValueForPixel(p[0]),cx), cl(chart.scales.y.getValueForPixel(p[1]),cy)); }
+      else { cv.style.cursor = near(p)?'grab':'default'; } });
+    cv.addEventListener('pointerdown',function(e){ var id=near(at(e)); if(!id) return; drag=id;
+      try{ cv.setPointerCapture(e.pointerId); }catch(_){} cv.style.cursor='grabbing'; e.preventDefault(); });
+    function end(){ drag=null; cv.style.cursor='default'; }
+    cv.addEventListener('pointerup',end); cv.addEventListener('pointercancel',end);
+    return { dragging:function(){ return !!drag; } };
+  }
+
+  var THEME={ NORMAL:'#2f5d8e', ANOM:'#c2641f', MEAN:'#143150', SIG:'#b45309', grid:'rgba(20,30,45,0.06)', tick:'#6b6a66' };
+
+  window.setMath=setMath;
+  window.Edu={ renderMath:renderMath, renderAllMath:renderAllMath, setMath:setMath, EduModal:EduModal,
+    MathLib:{ round1:round1, poissonPMF:poissonPMF, factorial:factorial, binomPMF:binomPMF },
+    pxForK:pxForK, makeGuidePlugin:makeGuidePlugin, makeStemsPlugin:makeStemsPlugin, makeDraggable:makeDraggable, THEME:THEME };
+
+  function initAdmin(){ var t=document.getElementById('admin-toggle'); if(!t) return;
+    t.addEventListener('click',function(){ var on=document.body.classList.toggle('admin'); t.setAttribute('aria-pressed', on?'true':'false'); }); }
+
+  initCopy();
+  renderAllMath();
+  initAdmin();
+})();
+</script>
+
+<script>
+/* ===================== MATERIAL CODE（FILL）— 10 ブラック=ショールズの公式 ========
+   主図(custom canvas #chart): 式の部品分解。積み上げ棒 資産の価値 SΦ(d1) = 支払いの現在価値
+     Ke^{-rτ}Φ(d2)（下段） + コール C（上段）。右に Φ(d1)=デルタ / Φ(d2)=行使確率 のゲージと
+     d1,d2,検算 C=10.45。σ,τ スライダ＋プリセット。BS 規律: 導出しない・読むだけ。
+   Φ は erf 近似(Abramowitz-Stegun 7.1.26)で実装(scipy 不要)。S=K=100, r=0.05 固定。
+   検算: σ=0.2,τ=1 → d1=0.350, d2=0.150, C=10.4506（決定的・Math.random 不使用）。
+   基礎解説1(Chart.js line #m-chart): C(σ) 右上がり・σ=0.2 に点。
+   基礎解説2(canvas #m-phi): 標準正規で d2 左の面積=Φ(d2)、d1 の累積=Φ(d1)。
+   基礎解説3(canvas #m-road): 複製→BS偏微分方程式→変数変換→熱方程式の道筋。
+   静的数式は init で setMath()（HTML 属性に \\ を残さない・KaTeX に CJK / ℚ は \\mathbb{Q} で）。
+   ============================================================================== */
+(function(){
+  var NAVY='#143150', BLUE='#2f5d8e', TAN='#9a8f7e', GRAY='#8d8c87', WARM='#c2641f', TICK='#5b5a54';
+  var S0=100, K0=100, RR=0.05;
+  function erf(x){ var s=x<0?-1:1; x=Math.abs(x); var p=0.3275911, t=1/(1+p*x);
+    var y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x); return s*y; }
+  function Phi(x){ return 0.5*(1+erf(x/Math.SQRT2)); }
+  function bs(sig,tau){ var sq=sig*Math.sqrt(tau), d1=(Math.log(S0/K0)+(RR+0.5*sig*sig)*tau)/sq, d2=d1-sq,
+      disc=Math.exp(-RR*tau), asset=S0*Phi(d1), liab=K0*disc*Phi(d2);
+    return {d1:d1,d2:d2,Pd1:Phi(d1),Pd2:Phi(d2),asset:asset,liab:liab,C:asset-liab}; }
+  function f2(x){ return x.toFixed(2); }
+  function f3(x){ return x.toFixed(3); }
+
+  function initStatics(){
+    Edu.setMath('q-x', 'C=S\\,\\Phi(d_1)-Ke^{-r\\tau}\\Phi(d_2),\\quad d_1=\\dfrac{\\log(S/K)+\\left(r+\\tfrac12\\sigma^2\\right)\\tau}{\\sigma\\sqrt{\\tau}},\\quad d_2=d_1-\\sigma\\sqrt{\\tau}');
+    Edu.setMath('f-formula', '\\boxed{\\,C=S\\,\\Phi(d_1)-Ke^{-r\\tau}\\Phi(d_2)\\,}');
+    Edu.setMath('f-d1', 'd_1=\\dfrac{\\log(S/K)+\\left(r+\\tfrac12\\sigma^2\\right)\\tau}{\\sigma\\sqrt{\\tau}}');
+    Edu.setMath('f-d2', 'd_2=d_1-\\sigma\\sqrt{\\tau}');
+    Edu.setMath('f-exer', '\\Phi(d_2)=\\mathbb{Q}(S_\\tau>K)');
+    Edu.setMath('f-delta', '\\Phi(d_1)=\\dfrac{\\partial C}{\\partial S}=\\Delta');
+    Edu.setMath('fm-read', 'C=S\\,\\Phi(d_1)-Ke^{-r\\tau}\\Phi(d_2)');
+    Edu.setMath('fm-phi', '\\Phi(d_1)=\\dfrac{\\partial C}{\\partial S}=\\Delta,\\qquad \\Phi(d_2)=\\mathbb{Q}(S_\\tau>K)');
+    Edu.setMath('fm-pde', '\\dfrac{\\partial C}{\\partial t}+\\tfrac12\\sigma^2S^2\\dfrac{\\partial^2C}{\\partial S^2}+rS\\dfrac{\\partial C}{\\partial S}-rC=0');
+    Edu.setMath('fm-heat', '\\Rightarrow\\quad u_t=u_{xx}');
+  }
+  initStatics();
+
+  function rrect(c,x,y,w,h,r){ if(h<0){y=y+h;h=-h;} r=Math.min(r,h/2,w/2); c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+  function plate(c,tx,x,y,col,b){ b=b||12; c.save(); c.font='700 '+b+'px "Zen Kaku Gothic New",sans-serif'; var w=c.measureText(tx).width,p=b*0.42,ph=b+6;
+    c.fillStyle='rgba(255,255,255,0.94)'; rrect(c,x-w/2-p,y-ph/2,w+2*p,ph,6); c.fill(); c.strokeStyle='rgba(20,30,45,0.08)'; c.lineWidth=1; rrect(c,x-w/2-p,y-ph/2,w+2*p,ph,6); c.stroke();
+    c.fillStyle=col; c.textAlign='center'; c.textBaseline='middle'; c.fillText(tx,x,y); c.restore(); }
+  var FONT='"Zen Kaku Gothic New",sans-serif';
+
+  /* ---------- main figure: parts decomposition ---------- */
+  var cv=document.getElementById('chart'), ctx=null, dpr=1;
+  var state={ sig:0.20, tau:1.0 };
+  function fitMain(){ var wrap=cv.parentNode, W=Math.max(300,Math.round(wrap.clientWidth||660)), H=Math.round(wrap.clientHeight||380);
+    dpr=window.devicePixelRatio||1; cv.style.width=W+'px'; cv.style.height=H+'px'; cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
+    ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); return {W:W,H:H}; }
+  function zoomed(){ var f=document.getElementById('figbs'); return f&&f.classList.contains('zoomed'); }
+  function gauge(x,y,w,z,label,val,col){ ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+    ctx.font='600 '+(11.5*z)+'px '+FONT; ctx.fillStyle='#5b6675'; ctx.fillText(label, x, y-6*z);
+    var h=13*z; rrect(ctx,x,y,w,h,h/2); ctx.fillStyle='#eceef0'; ctx.fill(); ctx.strokeStyle='#dedcd6'; ctx.lineWidth=1; ctx.stroke();
+    rrect(ctx,x,y,Math.max(h,w*val),h,h/2); ctx.fillStyle=col; ctx.fill();
+    ctx.font='700 '+(12.5*z)+'px '+FONT; ctx.fillStyle=col; ctx.textBaseline='middle'; ctx.fillText(val.toFixed(3), x+w+8*z, y+h/2); ctx.textBaseline='alphabetic'; }
+  function drawMain(){ var g=fitMain(), W=g.W, H=g.H, z=(W>720?1.12:1); if(zoomed()) z=1.5;
+    var b=bs(state.sig,state.tau); ctx.clearRect(0,0,W,H);
+    plate(ctx,'コールの値段 ＝ 資産の価値 − 支払いの現在価値', W/2, 17*z, '#3f4b5a', 12.5*z);
+    var wide=(W>560);
+    var yB=H-30*z, yT=52*z, VMAX=80;
+    function Y(v){ return yB-(v/VMAX)*(yB-yT); }
+    var barCx = wide? W*0.265 : W*0.30;
+    var barW = Math.min(62*z, W*0.15);
+    var axX = barCx - barW/2 - 30*z;
+    // axis + gridlines
+    ctx.strokeStyle='#c9c7c1'; ctx.lineWidth=1.2*z; ctx.beginPath(); ctx.moveTo(axX, yT-8*z); ctx.lineTo(axX, Y(0)); ctx.lineTo(barCx+barW/2+8*z, Y(0)); ctx.stroke();
+    ctx.textAlign='right'; ctx.textBaseline='middle'; ctx.font='600 '+(10.5*z)+'px '+FONT;
+    [0,20,40,60,80].forEach(function(tk){ ctx.fillStyle='#8a8f96'; ctx.fillText(''+tk, axX-4*z, Y(tk));
+      ctx.strokeStyle='rgba(20,30,45,0.05)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(axX, Y(tk)); ctx.lineTo(barCx+barW/2+8*z, Y(tk)); ctx.stroke(); });
+    var xL=barCx-barW/2;
+    // bottom segment = liab
+    rrect(ctx, xL, Y(0), barW, Y(b.liab)-Y(0), 4*z); ctx.fillStyle='rgba(47,93,142,0.16)'; ctx.fill(); ctx.strokeStyle=BLUE; ctx.lineWidth=2*z; ctx.stroke();
+    // top segment = C
+    rrect(ctx, xL, Y(b.liab), barW, Y(b.asset)-Y(b.liab), 4*z); ctx.fillStyle='rgba(20,49,80,0.18)'; ctx.fill(); ctx.strokeStyle=NAVY; ctx.lineWidth=2.6*z; ctx.stroke();
+    // segment labels
+    plate(ctx,'資産 '+f2(b.asset), barCx, Y(b.asset)-11*z, '#2a3f57', 11*z);
+    plate(ctx,'コール C '+f2(b.C), barCx, (Y(b.asset)+Y(b.liab))/2, NAVY, 12*z);
+    plate(ctx,'支払い '+f2(b.liab), barCx, (Y(b.liab)+Y(0))/2, BLUE, 11*z);
+    // right reading block
+    if(wide){ var rx=W*0.50, gw=Math.min(W-rx-64*z, 150*z), ry=70*z;
+      ctx.textAlign='left'; ctx.textBaseline='alphabetic'; ctx.font='700 '+(12.5*z)+'px '+FONT; ctx.fillStyle='#3f4b5a'; ctx.fillText('式を読む', rx, ry-30*z);
+      gauge(rx, ry, gw, z, 'Φ(d1)  デルタ', b.Pd1, NAVY);
+      gauge(rx, ry+54*z, gw, z, 'Φ(d2)  行使確率（リスク中立）', b.Pd2, BLUE);
+      ctx.font='600 '+(12.5*z)+'px '+FONT; ctx.fillStyle='#3f4b5a'; ctx.textAlign='left';
+      ctx.fillText('d1 = '+f3(b.d1)+'    d2 = '+f3(b.d2), rx, ry+112*z);
+      var canon = Math.abs(state.sig-0.2)<0.006 && Math.abs(state.tau-1)<0.03;
+      var by=ry+124*z, bh=30*z, bw=Math.min(gw+58*z, W-rx-14*z);
+      rrect(ctx, rx, by, bw, bh, 7*z); ctx.fillStyle=canon?'rgba(20,49,80,0.10)':'#f4f5f6'; ctx.fill(); ctx.strokeStyle=canon?NAVY:'#dedcd6'; ctx.lineWidth=canon?1.6*z:1; ctx.stroke();
+      ctx.fillStyle=canon?NAVY:'#3f4b5a'; ctx.font='700 '+(13*z)+'px '+FONT; ctx.textBaseline='middle';
+      ctx.fillText(canon?'検算一致  C = 10.45 円':'C = '+f2(b.C)+' 円', rx+12*z, by+bh/2); ctx.textBaseline='alphabetic';
+    } else {
+      ctx.textAlign='center'; ctx.font='600 '+(11.5)+'px '+FONT; ctx.fillStyle='#3f4b5a';
+      ctx.fillText('Φ(d1)='+f3(b.Pd1)+' デルタ / Φ(d2)='+f3(b.Pd2)+' 行使確率', W*0.66, H*0.5);
+      ctx.fillText('d1='+f3(b.d1)+'  d2='+f3(b.d2), W*0.66, H*0.5+18);
+    }
+    plate(ctx,'σ='+f2(state.sig)+'  τ='+f2(state.tau)+'  （S=K=100, r=0.05）', W/2, H-10*z, '#8a8f96', 11*z);
+  }
+
+  function readouts(){ var b=bs(state.sig,state.tau);
+    document.getElementById('out-sig').textContent=f2(state.sig);
+    document.getElementById('out-tau').textContent=f2(state.tau);
+    document.getElementById('m-C').textContent=f2(b.C);
+    document.getElementById('m-d1').textContent=f3(b.d1);
+    document.getElementById('m-d2').textContent=f3(b.d2);
+    document.getElementById('m-delta').textContent=f3(b.Pd1);
+    Edu.setMath('f-live', 'S\\,\\Phi(d_1)-Ke^{-r\\tau}\\Phi(d_2)='+f2(b.asset)+'-'+f2(b.liab)+'='+f2(b.C)); }
+  function refresh(){ readouts(); drawMain(); }
+
+  var sig=document.getElementById('sig'), tau=document.getElementById('tau');
+  sig.addEventListener('input',function(){ state.sig=parseFloat(this.value); syncQP(); refresh(); });
+  tau.addEventListener('input',function(){ state.tau=parseFloat(this.value); syncQP(); refresh(); });
+  function syncQP(){ document.querySelectorAll('.qp').forEach(function(b){ b.classList.toggle('active', Math.abs(parseFloat(b.dataset.sig)-state.sig)<1e-6 && Math.abs(parseFloat(b.dataset.tau)-state.tau)<1e-6); }); }
+  document.querySelectorAll('.qp').forEach(function(b){ b.addEventListener('click',function(){ state.sig=parseFloat(this.dataset.sig); state.tau=parseFloat(this.dataset.tau); sig.value=state.sig; tau.value=state.tau; syncQP(); refresh(); }); });
+  refresh();
+  if(window.ResizeObserver){ var ro=new ResizeObserver(function(){ drawMain(); }); ro.observe(cv.parentNode); }
+  window.addEventListener('resize', function(){ drawMain(); });
+
+  /* zoom */
+  var zoomOv=document.getElementById('zoom'), zhost=document.getElementById('zoom-host'), curFig=null, phn=null;
+  function openZoom(id){ var fig=document.getElementById(id); if(!fig)return; curFig=fig; phn=document.createElement('div'); fig.parentNode.insertBefore(phn,fig);
+    zhost.appendChild(fig); fig.classList.add('zoomed'); zoomOv.classList.add('open'); document.body.style.overflow='hidden'; setTimeout(drawMain,50); }
+  function closeZoom(){ if(!curFig)return; curFig.classList.remove('zoomed'); phn.parentNode.insertBefore(curFig,phn); phn.remove(); zoomOv.classList.remove('open'); document.body.style.overflow=''; curFig=null; phn=null; setTimeout(drawMain,50); }
+  document.querySelectorAll('.fig-zoom').forEach(function(b){ b.addEventListener('click',function(){ openZoom(this.dataset.fig); }); });
+  var zc=document.getElementById('zoom-close'); if(zc) zc.addEventListener('click', closeZoom);
+  if(zoomOv) zoomOv.addEventListener('click',function(e){ if(e.target===zoomOv) closeZoom(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&zoomOv&&zoomOv.classList.contains('open')) closeZoom(); });
+
+  /* ---------- modal figures ---------- */
+  var mchart=null;
+  function buildMChart(){ if(mchart||typeof Chart==='undefined') return;
+    var line=[], k; for(k=0;k<=110;k++){ var s=0.05+(0.6-0.05)*k/110; line.push({x:s,y:bs(s,1).C}); }
+    mchart=new Chart(document.getElementById('m-chart'),{ type:'line',
+      data:{ datasets:[
+        { label:'C(σ)', data:line, borderColor:NAVY, borderWidth:2.8, pointRadius:0, tension:0, order:2 },
+        { label:'σ=0.2', data:[{x:0.2,y:bs(0.2,1).C}], borderColor:BLUE, backgroundColor:BLUE, pointRadius:5, showLine:false, order:1 } ] },
+      options:{ responsive:true, maintainAspectRatio:false, animation:false, plugins:{legend:{display:false},tooltip:{enabled:false}},
+        scales:{ x:{ type:'linear', min:0.05, max:0.6, grid:{color:'rgba(20,30,45,0.06)'}, ticks:{color:TICK,font:{size:11},stepSize:0.1,callback:function(v){return (Math.round(v*100)/100).toFixed(1);}}, title:{display:true,text:'ボラティリティ σ',color:TICK,font:{size:11.5}} },
+                 y:{ min:0, grid:{color:function(c){return c.tick.value===0?'#c9c7c1':'rgba(20,30,45,0.06)';}}, ticks:{color:TICK,font:{size:11}}, title:{display:true,text:'コールの値段 C（円）',color:TICK,font:{size:11.5}} } } } }); }
+
+  function csize(cv,ratio){ var wrap=cv.parentNode, w=wrap.clientWidth||360, W=Math.max(280,Math.min(w,420)), H=Math.round(W*ratio), d=window.devicePixelRatio||1;
+    cv.style.width=W+'px'; cv.style.height=H+'px'; cv.width=Math.round(W*d); cv.height=Math.round(H*d); var c=cv.getContext('2d'); c.setTransform(d,0,0,d,0,0); return {c:c,W:W,H:H}; }
+  function buildPhi(){ var cv=document.getElementById('m-phi'); if(!cv) return; var s=csize(cv,0.62), c=s.c, W=s.W, H=s.H;
+    var b=bs(0.2,1), d1=b.d1, d2=b.d2; var pad=16, x0=pad+8, x1=W-pad, y0=H-26, yt=22, XMIN=-3.2, XMAX=3.2;
+    function X(v){ return x0+(v-XMIN)/(XMAX-XMIN)*(x1-x0); } var pk=0.399;
+    function Yd(v){ return Math.exp(-v*v/2)/2.5066; } function Y(dv){ return y0-(dv/pk)*(y0-yt); }
+    c.clearRect(0,0,W,H);
+    // shade area left of d2
+    c.beginPath(); c.moveTo(X(XMIN),y0); var v; for(v=XMIN;v<=d2+1e-9;v+=0.02){ c.lineTo(X(v),Y(Yd(v))); } c.lineTo(X(d2),y0); c.closePath(); c.fillStyle='rgba(20,49,80,0.16)'; c.fill();
+    // axis
+    c.strokeStyle='#c9c7c1'; c.lineWidth=1.2; c.beginPath(); c.moveTo(x0,y0); c.lineTo(x1,y0); c.stroke();
+    // density curve
+    c.strokeStyle=NAVY; c.lineWidth=2.6; c.beginPath(); var f=true; for(v=XMIN;v<=XMAX+1e-9;v+=0.02){ if(f){c.moveTo(X(v),Y(Yd(v)));f=false;} else c.lineTo(X(v),Y(Yd(v))); } c.stroke();
+    // d2 line
+    c.strokeStyle=NAVY; c.lineWidth=2; c.setLineDash([5,4]); c.beginPath(); c.moveTo(X(d2),Y(Yd(d2))); c.lineTo(X(d2),y0); c.stroke(); c.setLineDash([]);
+    // d1 line
+    c.strokeStyle=BLUE; c.lineWidth=2.2; c.beginPath(); c.moveTo(X(d1),Y(Yd(d1))); c.lineTo(X(d1),y0); c.stroke();
+    plate(c,'Φ(d2)=0.560  行使確率',X(d2)-2,Y(Yd(d2))+34,NAVY,11.5);
+    plate(c,'d2=0.150',X(d2),y0+13,'#2a3f57',10.5);
+    plate(c,'Φ(d1)=0.637  デルタ',Math.min(X(d1)+58,W-46),yt+10,BLUE,11.5);
+    plate(c,'d1=0.350',X(d1),y0+13,BLUE,10.5);
+    plate(c,'標準正規分布（σ=0.2, τ=1）',W/2,H-7,'#8a8f96',11); }
+
+  function arrow(c,x1,y1,x2,y2,col){ c.save(); c.strokeStyle=col; c.fillStyle=col; c.lineWidth=2; c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2-6,y2); c.stroke();
+    c.beginPath(); c.moveTo(x2,y2); c.lineTo(x2-7,y2-4); c.lineTo(x2-7,y2+4); c.closePath(); c.fill(); c.restore(); }
+  function wbox(c,x,y,w,h,txt1,txt2,z,warm){ rrect(c,x,y,w,h,8); c.fillStyle=warm?'rgba(194,100,31,0.08)':'rgba(20,49,80,0.06)'; c.fill(); c.strokeStyle=warm?WARM:'#143150'; c.lineWidth=1.6; rrect(c,x,y,w,h,8); c.stroke();
+    c.fillStyle=warm?'#a1541b':'#143150'; c.textAlign='center'; c.textBaseline='middle'; c.font='700 '+(12*z)+'px '+FONT; c.fillText(txt1,x+w/2,y+h/2-(txt2?8*z:0)); if(txt2){ c.font='600 '+(10.5*z)+'px '+FONT; c.fillStyle='#5b6675'; c.fillText(txt2,x+w/2,y+h/2+9*z); } }
+  function buildRoad(){ var cv=document.getElementById('m-road'); if(!cv) return; var s=csize(cv,0.30), c=s.c, W=s.W, H=s.H; c.clearRect(0,0,W,H);
+    var bw=(W-3*14)/4*0.98, bh=H*0.5, y=H*0.28, gap=(W-4*bw)/3;
+    var labs=[['複製の連立','株＋債券'],['BS 偏微分方程式','C を解く式'],['変数変換','対数・時間反転'],['熱方程式','u_t = u_xx']];
+    for(var i=0;i<4;i++){ var x=i*(bw+gap); wbox(c,x,y,bw,bh,labs[i][0],labs[i][1],1,false); if(i<3){ arrow(c,x+bw+2,y+bh/2,x+bw+gap-2,y+bh/2,'#8a8f96'); } }
+    plate(c,'複製から熱方程式へ ― 大学の数学の入口',W/2,H-8,'#8a8f96',11); }
+
+  var modal=Edu.EduModal('overlay', function(){ buildMChart(); setTimeout(function(){ if(mchart) mchart.resize(); buildPhi(); buildRoad(); },80); });
+  document.getElementById('open-basics').addEventListener('click', modal.open);
+  document.getElementById('modal-close').addEventListener('click', modal.close);
+  window.addEventListener('resize', function(){ if(document.getElementById('overlay').classList.contains('open')){ buildPhi(); buildRoad(); } });
+})();
+
+</script>
+<div class="hk-ov" id="hk-ov" role="dialog" aria-modal="true" aria-label="補足">
+  <div class="hk-card">
+    <div class="hk-head"><div><p class="hk-k">補足</p><h4>—</h4></div>
+      <button class="hk-close" aria-label="補足を閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div class="hk-body"></div>
+  </div>
+</div>
+<script>
+/* ===================== HOSOKU（補足）— kit-native pop-outs（紺アカデミックに翻案した /hosoku 層）====
+   この <script> = 補足レイヤーのエンジン本体。helpers（rrect/plate/arrow/fit/para）と A バンドル、
+   open/close/P-scan/チップ配線は KEEP VERBATIM。差し替えるのは下の HK={...} の中身だけ（FILL）。
+   各エントリ: { k:小ラベル, title:大見出し, html:本文（prose+検算 hk-num+目から鱗 hk-key+図枠 FW()）,
+   fig:function(cv,A){ …動く canvas… } }。チップは本文中に <button class="hk-chip" data-hk="KEY">。
+   開いている間 P で本文 <b>/<strong> のマーカーが左→右に走る。詳細は reference/hosoku-layer.md。
+   ================================================================================================ */
+(function(){
+  if(!window.Edu) return;
+  var DEG=Math.PI/180, R2=Math.SQRT1_2;
+  var NAVY='#143150', BLUE='#2f5d8e', TAN='#9a8f7e', GRAY='#8d8c87', GREEN='#1f6f4f', SLATE='#8a8f9c';
+  function rrect(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+  function plate(c,t,x,y,col,b){ b=b||12.5; c.save(); c.font='700 '+b+'px "Zen Kaku Gothic New",sans-serif'; var w=c.measureText(t).width,p=b*0.42,ph=b+6;
+    c.fillStyle='rgba(255,255,255,0.95)'; rrect(c,x-w/2-p,y-ph/2,w+2*p,ph,6); c.fill(); c.strokeStyle='rgba(20,30,45,0.08)'; c.lineWidth=1; rrect(c,x-w/2-p,y-ph/2,w+2*p,ph,6); c.stroke();
+    c.fillStyle=col; c.textAlign='center'; c.textBaseline='middle'; c.fillText(t,x,y); c.restore(); }
+  function arrow(c,x1,y1,x2,y2,col,w,dash){ var a=Math.atan2(y2-y1,x2-x1),L=Math.hypot(x2-x1,y2-y1),h=Math.min(11,Math.max(6,L*0.26)),s=0.4,bx=x2-h*0.86*Math.cos(a),by=y2-h*0.86*Math.sin(a);
+    c.save(); c.strokeStyle=col; c.fillStyle=col; c.lineWidth=w; c.lineCap='round'; c.lineJoin='round'; c.setLineDash(dash||[]); c.beginPath(); c.moveTo(x1,y1); c.lineTo(bx,by); c.stroke(); c.setLineDash([]);
+    c.beginPath(); c.moveTo(x2,y2); c.lineTo(x2-h*Math.cos(a-s),y2-h*Math.sin(a-s)); c.lineTo(x2-h*Math.cos(a+s),y2-h*Math.sin(a+s)); c.closePath(); c.fill(); c.restore(); }
+  function fit(cv){ var wrap=cv.parentNode, w=wrap.clientWidth||340, W=Math.max(260,Math.min(w,380)), H=Math.round(W*0.72), dpr=window.devicePixelRatio||1;
+    cv.style.width=W+'px'; cv.style.height=H+'px'; cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); var c=cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0); return {ctx:c,W:W,H:H}; }
+  function para(c,W,H,fn,roots,curX){ var L0=-1,L1=6,pad=26;
+    function X(l){ return pad+(l-L0)/(L1-L0)*(W-2*pad); }
+    var ymin=1e9,ymax=-1e9,l,y; for(l=L0;l<=L1;l+=0.1){ y=fn(l); if(y<ymin)ymin=y; if(y>ymax)ymax=y; } ymin=Math.min(ymin,-0.8); ymax=Math.max(ymax,0.8); var yr=(ymax-ymin)||1;
+    function Y(y){ return H-pad-(y-ymin)/yr*(H-2*pad); }
+    c.clearRect(0,0,W,H);
+    c.strokeStyle='#c9c7c1'; c.lineWidth=1.3; c.beginPath(); c.moveTo(pad,Y(0)); c.lineTo(W-pad,Y(0)); c.stroke();
+    c.fillStyle='#74726b'; c.font='700 11px "Zen Kaku Gothic New",sans-serif'; c.textAlign='center'; c.textBaseline='middle';
+    for(l=0;l<=6;l++){ c.fillText(''+l, X(l), Y(0)+13); }
+    c.strokeStyle='#143150'; c.lineWidth=2.6; c.beginPath(); var f=true; for(l=L0;l<=L1+1e-9;l+=0.08){ y=fn(l); if(f){ c.moveTo(X(l),Y(y)); f=false; } else c.lineTo(X(l),Y(y)); } c.stroke();
+    (roots||[]).forEach(function(r){ c.fillStyle='#143150'; c.beginPath(); c.arc(X(r),Y(0),5,0,7); c.fill(); plate(c,'λ='+r,X(r),Y(0)+16,'#143150',11); });
+    if(curX!=null){ c.strokeStyle='#9a8f7e'; c.lineWidth=2; c.setLineDash([5,4]); c.beginPath(); c.moveTo(X(curX),pad-4); c.lineTo(X(curX),H-pad+4); c.stroke(); c.setLineDash([]); }
+    return {X:X,Y:Y}; }
+  var ov=document.getElementById('hk-ov'); if(!ov) return;
+  var elK=ov.querySelector('.hk-k'), elT=ov.querySelector('h4'), elBody=ov.querySelector('.hk-body'), running=false;
+  var A={ plate:plate, arrow:arrow, fit:fit, DEG:DEG, R2:R2, NAVY:NAVY, BLUE:BLUE, TAN:TAN, GRAY:GRAY, GREEN:GREEN, SLATE:SLATE,
+    raf:function(fn){ running=true; (function loop(){ if(!running) return; fn(); requestAnimationFrame(loop); })(); }, para:para };
+  var BULB='<span class="hk-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1h6c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg></span>';
+  function FW(label){ return '<div class="hk-figwrap"><canvas class="hk-fig" role="img" aria-label="'+label+'">補足の図</canvas></div>'; }
+
+  var HK={
+    two_parts:{ k:'補足 ・ 二つの部品', title:'資産の価値から、支払いの現在価値を引く',
+      html:'<p>コールの値段は、<b>資産の価値 SΦ(d₁)</b> から <b>支払いの現在価値 Ke^(−rτ)Φ(d₂)</b> を引いた残りである。株を Φ(d₁) だけ持って満期に K を払う――その二つを差し引いたものが、コールを複製したときの正味の元手になる。これが適正な値段 C。</p>'
+        +'<div class="hk-ctl"><label>ボラティリティ σ</label><input class="hk-st" type="range" min="0.05" max="0.5" step="0.01" value="0.2" aria-label="ボラティリティ σ"><span class="hk-out">0.20</span></div>'
+        +FW('資産の価値の棒から支払いの現在価値のぶんを下へ差し引き、残りがコール C になる様子。σ を上げると資産・支払いとも変わるが、残りの C は増える。')
+        +'<div class="hk-num">σ=0.2, τ=1：資産 63.68 − 支払い 53.23 = コール 10.45。σ=0.4 なら 62.74 − 44.72 = 18.02。σ を上げると差 C は必ず増える。</div>'
+        +'<div class="hk-key">'+BULB+'<div>コールの値段は「株価×確率」ではない。<b>資産の価値と支払いの現在価値の差</b>として決まる。</div></div>',
+      fig:function(cv,A){ var d=A.fit(cv),c=d.ctx,W=d.W,H=d.H; var root=cv.closest('.hk-card'), sl=root.querySelector('.hk-st'), out=root.querySelector('.hk-out');
+        function draw(){ var sig=parseFloat(sl.value); out.textContent=sig.toFixed(2); var b=BS(sig,1); c.clearRect(0,0,W,H);
+          var yB=H-30, yT=34, VMAX=80; function Y(v){ return yB-(v/VMAX)*(yB-yT); }
+          var x1=W*0.24, x2=W*0.60, bw=Math.min(58,W*0.16);
+          c.strokeStyle='#c9c7c1'; c.lineWidth=1.1; c.beginPath(); c.moveTo(30,Y(0)); c.lineTo(W-16,Y(0)); c.stroke();
+          // asset bar (whole) at x1
+          RRECT(c,x1-bw/2,Y(b.asset),bw,Y(0)-Y(b.asset),4); c.fillStyle='rgba(20,49,80,0.10)'; c.fill(); c.strokeStyle=A.NAVY; c.lineWidth=1.8; c.stroke();
+          A.plate(c,'資産 '+b.asset.toFixed(2),x1,Y(b.asset)-11,'#2a3f57',11);
+          // drop arrow: subtract liab
+          A.arrow(c,x1+bw/2+6,Y(b.asset*0.5),x2-bw/2-6,Y(b.asset*0.5),'#8a8f96',1.8,[5,4]);
+          A.plate(c,'−支払い '+b.liab.toFixed(2),(x1+x2)/2,Y(b.asset*0.5)-13,A.BLUE,11);
+          // result: at x2 draw liab (bottom, blue) + C (top, navy)
+          RRECT(c,x2-bw/2,Y(0),bw,Y(b.liab)-Y(0),4); c.fillStyle='rgba(47,93,142,0.14)'; c.fill(); c.strokeStyle=A.BLUE; c.lineWidth=1.6; c.stroke();
+          RRECT(c,x2-bw/2,Y(b.liab),bw,Y(b.asset)-Y(b.liab),4); c.fillStyle='rgba(20,49,80,0.18)'; c.fill(); c.strokeStyle=A.NAVY; c.lineWidth=2.4; c.stroke();
+          A.plate(c,'コール C '+b.C.toFixed(2),x2,Y(b.liab)-11,A.NAVY,11.5);
+          A.plate(c,'支払い '+b.liab.toFixed(2),x2,(Y(b.liab)+Y(0))/2,A.BLUE,10.5);
+          A.plate(c,'資産 − 支払い = コール C',W/2,yT-14,'#5b6675',11.5); }
+        sl.addEventListener('input',draw); draw(); } },
+
+    exercise_prob:{ k:'補足 ・ Φ(d₂)＝行使確率', title:'Φ(d₂) はリスク中立での行使確率',
+      html:'<p>Φ(d₂) は、<b>リスク中立の世界 ℚ で満期に株価が K を超える確率</b>、すなわち権利を行使する確率である。ここでのドリフトは<b>実際の期待収益率 μ ではなく、無リスク金利 r</b>。標準正規分布で d₂ より左の面積が、この行使確率にあたる。</p>'
+        +'<div class="hk-ctl"><label>ボラティリティ σ</label><input class="hk-st" type="range" min="0.05" max="0.5" step="0.01" value="0.2" aria-label="ボラティリティ σ"><span class="hk-out">0.20</span></div>'
+        +FW('標準正規分布の密度で、d₂ より左の面積を塗った図。σ を上げると d₂ が左へ動き、塗られた面積（行使確率 Φ(d₂)）が変わる。')
+        +'<div class="hk-num">σ=0.1 → d₂=0.450 → Φ(d₂)=0.674。σ=0.2 → d₂=0.150 → Φ(d₂)=0.560。σ=0.4 → d₂=−0.075 → Φ(d₂)=0.470。σ を上げると行使確率は下がる。</div>'
+        +'<div class="hk-key">'+BULB+'<div><b>μ でなく r</b> で測るのがリスク中立。現実の株価が K を超える確率（μ を含む物理確率 ℙ）は別の数で、ここには出てこない。</div></div>',
+      fig:function(cv,A){ var d=A.fit(cv),c=d.ctx,W=d.W,H=d.H; var root=cv.closest('.hk-card'), sl=root.querySelector('.hk-st'), out=root.querySelector('.hk-out');
+        function draw(){ var sig=parseFloat(sl.value); out.textContent=sig.toFixed(2); var b=BS(sig,1), d2=b.d2, P=b.Pd2; c.clearRect(0,0,W,H);
+          var pad=16,x0=pad+8,x1=W-pad,y0=H-28,yt=24,XMIN=-3.2,XMAX=3.2; function X(v){ return x0+(v-XMIN)/(XMAX-XMIN)*(x1-x0); }
+          function Yd(v){ return Math.exp(-v*v/2)/2.5066; } function Y(dv){ return y0-(dv/0.399)*(y0-yt); }
+          c.beginPath(); c.moveTo(X(XMIN),y0); var v; for(v=XMIN;v<=d2+1e-9;v+=0.02){ c.lineTo(X(v),Y(Yd(v))); } c.lineTo(X(d2),y0); c.closePath(); c.fillStyle='rgba(20,49,80,0.16)'; c.fill();
+          c.strokeStyle='#c9c7c1'; c.lineWidth=1.1; c.beginPath(); c.moveTo(x0,y0); c.lineTo(x1,y0); c.stroke();
+          c.strokeStyle=A.NAVY; c.lineWidth=2.6; c.beginPath(); var f=true; for(v=XMIN;v<=XMAX+1e-9;v+=0.02){ if(f){c.moveTo(X(v),Y(Yd(v)));f=false;} else c.lineTo(X(v),Y(Yd(v))); } c.stroke();
+          c.strokeStyle=A.NAVY; c.lineWidth=2; c.setLineDash([5,4]); c.beginPath(); c.moveTo(X(d2),Y(Yd(d2))); c.lineTo(X(d2),y0); c.stroke(); c.setLineDash([]);
+          A.plate(c,'Φ(d₂)='+P.toFixed(3),X(d2)-4,Y(Yd(d2))+30,A.NAVY,12);
+          A.plate(c,'d₂='+d2.toFixed(3),X(d2),y0+12,'#2a3f57',10.5);
+          A.plate(c,'行使確率（リスク中立） ＝ d₂ より左の面積',W/2,yt-12,'#5b6675',11); }
+        sl.addEventListener('input',draw); draw(); } },
+
+    delta_link:{ k:'補足 ・ Φ(d₁)＝デルタ', title:'Φ(d₁) はデルタ（ヘッジ比率）',
+      html:'<p>SΦ(d₁) の Φ(d₁) は確率ではない。<b>コールの値段を株価で微分したデルタ ∂C/∂S＝Δ</b> で、コールを複製するのに必要な<b>株の保有比率（ヘッジ比率）</b>である。第9講で引いた C(S) 曲線の接線の傾きが、ちょうど Φ(d₁)。</p>'
+        +'<div class="hk-ctl"><label>ボラティリティ σ</label><input class="hk-st" type="range" min="0.05" max="0.5" step="0.01" value="0.2" aria-label="ボラティリティ σ"><span class="hk-out">0.20</span></div>'
+        +FW('株価 S に対するコールの値段 C(S) の曲線と、S=100 での接線。接線の傾きがデルタ Φ(d₁)。σ を変えると曲線と傾きが変わる。')
+        +'<div class="hk-num">σ=0.2, τ=1：Δ=Φ(d₁)=Φ(0.350)=0.637。コール1単位に対して株を 0.637 単位持つと、局所の揺れが相殺される（第9講の複製）。</div>'
+        +'<div class="hk-key">'+BULB+'<div>同じ Φ でも、<b>Φ(d₁)＝ヘッジ比率、Φ(d₂)＝行使確率</b>。役割はまったく別。</div></div>',
+      fig:function(cv,A){ var d=A.fit(cv),c=d.ctx,W=d.W,H=d.H; var root=cv.closest('.hk-card'), sl=root.querySelector('.hk-st'), out=root.querySelector('.hk-out');
+        function draw(){ var sig=parseFloat(sl.value); out.textContent=sig.toFixed(2); c.clearRect(0,0,W,H);
+          var pad=30,x0=pad,x1=W-16,y0=H-28,yt=20, SMIN=60,SMAX=140; var CMAX=44;
+          function X(S){ return x0+(S-SMIN)/(SMAX-SMIN)*(x1-x0); } function Y(v){ return y0-(v/CMAX)*(y0-yt); }
+          c.strokeStyle='#c9c7c1'; c.lineWidth=1.1; c.beginPath(); c.moveTo(x0,y0); c.lineTo(x1,y0); c.moveTo(x0,y0); c.lineTo(x0,yt); c.stroke();
+          // C(S) curve
+          c.strokeStyle=A.NAVY; c.lineWidth=2.6; c.beginPath(); var f=true; for(var S=SMIN;S<=SMAX+1e-9;S+=1){ var cc=CALL(S,sig,1); if(f){c.moveTo(X(S),Y(cc));f=false;} else c.lineTo(X(S),Y(cc)); } c.stroke();
+          // tangent at S0=100, slope = delta
+          var b=BS(sig,1), del=b.Pd1, c0=CALL(100,sig,1);
+          var sA=76, sB=124; c.strokeStyle=A.BLUE; c.lineWidth=1.8; c.setLineDash([6,4]); c.beginPath(); c.moveTo(X(sA),Y(c0+del*(sA-100))); c.lineTo(X(sB),Y(c0+del*(sB-100))); c.stroke(); c.setLineDash([]);
+          c.fillStyle=A.NAVY; c.beginPath(); c.arc(X(100),Y(c0),4,0,7); c.fill();
+          A.plate(c,'傾き Δ = Φ(d₁) = '+del.toFixed(3),Math.min(X(118),W-70),Y(c0+del*18)-10,A.BLUE,11.5);
+          A.plate(c,'C(S)',X(134),Y(CALL(134,sig,1))-10,A.NAVY,11);
+          A.plate(c,'S=100',X(100),y0+12,'#2a3f57',10.5);
+          A.plate(c,'接線の傾き＝ヘッジ比率（デルタ）',W/2,yt-12,'#5b6675',11); }
+        sl.addEventListener('input',draw); draw(); } },
+
+    checksum:{ k:'補足 ・ 10 円 45 銭', title:'数値を入れて、10 円 45 銭を確かめる',
+      html:'<p>条件 S=K=100・σ=0.2・r=0.05・τ=1 を入れる。<b>d₁=0.350、d₂=0.150</b>。ここから <b>Φ(d₁)=0.637、Φ(d₂)=0.560</b>。資産の価値 100×0.637=63.68、支払いの現在価値 100×e^(−0.05)×0.560=53.23。差し引いて <b>C=10.45</b>、厳密には 10.4506 円である。</p>'
+        +'<div class="hk-ctl"><label>ボラティリティ σ</label><input class="hk-st" type="range" min="0.05" max="0.5" step="0.01" value="0.2" aria-label="ボラティリティ σ"><span class="hk-out">0.20</span></div>'
+        +FW('コールの値段 C を大きく表示し、σ=0.2 のとき検算一致 C=10.45 の帯が出る図。価格が飛ぶ暖色の矢印は、公式が扱えない前提（飛ばない）を示す。')
+        +'<div class="hk-num">d₁=0.350, d₂=0.150 ／ Φ(d₁)=0.637, Φ(d₂)=0.560 ／ 63.68 − 53.23 = 10.4506 ≒ 10 円 45 銭。</div>'
+        +'<div class="hk-key">'+BULB+'<div>値段は S,K,σ,r,τ だけで決まり、<b>μ（上がる・下がるの見立て）は要らない</b>。ただし σ 一定・連続取引・価格が飛ばない、という前提の上での値である。</div></div>',
+      fig:function(cv,A){ var d=A.fit(cv),c=d.ctx,W=d.W,H=d.H; var root=cv.closest('.hk-card'), sl=root.querySelector('.hk-st'), out=root.querySelector('.hk-out');
+        function draw(){ var sig=parseFloat(sl.value); out.textContent=sig.toFixed(2); var b=BS(sig,1); c.clearRect(0,0,W,H);
+          var canon=Math.abs(sig-0.2)<0.006;
+          // big C
+          c.textAlign='center'; c.textBaseline='middle'; c.fillStyle=A.NAVY; c.font='700 34px '+'"Zen Kaku Gothic New",sans-serif'; c.fillText('C = '+b.C.toFixed(2)+' 円',W/2,H*0.30);
+          // breakdown line
+          c.fillStyle='#3f4b5a'; c.font='600 12px "Zen Kaku Gothic New",sans-serif'; c.fillText(b.asset.toFixed(2)+'  −  '+b.liab.toFixed(2)+'  =  '+b.C.toFixed(2),W/2,H*0.30+30);
+          // badge
+          var bw=190, bh=28, bx=W/2-bw/2, by=H*0.52;
+          RRECT(c,bx,by,bw,bh,7); c.fillStyle=canon?'rgba(20,49,80,0.10)':'#f4f5f6'; c.fill(); c.strokeStyle=canon?A.NAVY:'#dedcd6'; c.lineWidth=canon?1.6:1; RRECT(c,bx,by,bw,bh,7); c.stroke();
+          c.fillStyle=canon?A.NAVY:'#8a8f96'; c.font='700 12.5px "Zen Kaku Gothic New",sans-serif'; c.fillText(canon?'検算一致  C = 10.45 円':'σ を 0.2 にすると検算一致',W/2,by+bh/2);
+          // limit: warm jump arrow
+          var jy=H-30; A.plate(c,'前提：σ一定・連続取引・飛ばない',W/2,jy-12,'#5b6675',11);
+          c.strokeStyle=A.GRAY; c.lineWidth=1.6; c.beginPath(); c.moveTo(W*0.30,jy); c.lineTo(W*0.44,jy); c.stroke();
+          A.arrow(c,W*0.44,jy,W*0.52,jy-16,'#c2641f',2.2,[]); c.strokeStyle='#c2641f'; c.lineWidth=2.2; c.beginPath(); c.moveTo(W*0.52,jy-16); c.lineTo(W*0.66,jy-16); c.stroke();
+          A.plate(c,'価格の飛び（扱えない）',W*0.62,jy-28,'#a1541b',10.5); }
+        sl.addEventListener('input',draw); draw(); } }
+  };
+
+  function RRECT(c,x,y,w,h,r){ if(h<0){y=y+h;h=-h;} r=Math.min(r,h/2,w/2); c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+  function BS(sig,tau){ var S=100,K=100,r=0.05, sq=sig*Math.sqrt(tau), d1=(Math.log(S/K)+(r+0.5*sig*sig)*tau)/sq, d2=d1-sq,
+      disc=Math.exp(-r*tau), asset=S*PHI(d1), liab=K*disc*PHI(d2); return {d1:d1,d2:d2,Pd1:PHI(d1),Pd2:PHI(d2),asset:asset,liab:liab,C:asset-liab}; }
+  function CALL(S,sig,tau){ var K=100,r=0.05, sq=sig*Math.sqrt(tau), d1=(Math.log(S/K)+(r+0.5*sig*sig)*tau)/sq, d2=d1-sq; return S*PHI(d1)-K*Math.exp(-r*tau)*PHI(d2); }
+  function ERF(x){ var s=x<0?-1:1; x=Math.abs(x); var p=0.3275911,t=1/(1+p*x); var y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x); return s*y; }
+  function PHI(x){ return 0.5*(1+ERF(x/Math.SQRT2)); }
+
+  
+
+  function open(key){ var e=HK[key]; if(!e) return; running=false;
+    elK.textContent=e.k||'補足'; elT.textContent=e.title; elBody.innerHTML=e.html; Edu.renderAllMath(elBody);
+    var cv=elBody.querySelector('canvas.hk-fig'); if(cv&&e.fig){ setTimeout(function(){ e.fig(cv,A); },20); }
+    ov.classList.add('open'); document.body.style.overflow='hidden'; }
+  function close(){ running=false; ov.classList.remove('open'); document.body.style.overflow=''; }
+  // P-scan: 本文 prose の <b>/<strong> の紺マーカーを左→右へ再走査する
+  function sweep(){ var bs=elBody.querySelectorAll('p b, p strong');
+    bs.forEach(function(b){ b.classList.remove('hk-pop'); b.style.removeProperty('--d'); });
+    void elBody.offsetWidth;
+    bs.forEach(function(b,k){ b.style.setProperty('--d',(k*0.08)+'s'); b.classList.add('hk-pop'); }); }
+  ov.addEventListener('click',function(e){ if(e.target===ov) close(); });
+  ov.querySelector('.hk-close').addEventListener('click', close);
+  document.addEventListener('keydown',function(e){ if(!ov.classList.contains('open')) return;
+    if(e.key==='Escape'){ close(); return; }
+    if(e.key==='p'||e.key==='P'){ e.preventDefault(); sweep(); } });
+  document.querySelectorAll('.hk-chip').forEach(function(c){ c.addEventListener('click',function(){ open(c.getAttribute('data-hk')); }); });
+})();
+
+</script>
+</body>
+</html>

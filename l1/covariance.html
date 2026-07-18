@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>二つの時刻の関係 ― 共分散 Cov=min(s,t)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+  :root{
+    --paper:#ffffff; --page-bg:#f5f4f1; --subtle:#f7f6f3;
+    --ink:#2b2a28; --ink-soft:#494843; --ink-faint:#74736e;
+    --line:#e8e7e3; --line-2:#dedcd6;
+    --navy:#1f3f63; --navy-deep:#143150; --navy-mid:#2f5d8e;
+    --navy-tint:#eef2f8; --navy-tint-bd:#d4dfee;
+    --warm:#b45309; --radius:8px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--page-bg); font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,sans-serif; color:var(--ink); font-weight:500; line-height:1.75; font-feature-settings:"palt" 1;}
+  .page{max-width:780px; margin:28px auto; background:var(--paper); border:1px solid var(--line); border-radius:14px; box-shadow:0 1px 3px rgba(20,30,45,.05), 0 8px 28px rgba(20,30,45,.05); padding:48px 56px 44px;}
+  .kicker{font-size:13px; color:var(--ink-soft); margin-bottom:14px; display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+  .badge{display:inline-block; background:var(--navy-tint); border:1px solid var(--navy-tint-bd); color:var(--navy); font-size:12px; font-weight:500; padding:3px 11px; border-radius:6px; letter-spacing:.02em}
+  h1{font-size:30px; font-weight:700; color:var(--navy-deep); line-height:1.32; letter-spacing:-.01em; margin:0 0 12px}
+  .lead{font-size:16px; color:var(--ink-soft); margin:0 0 18px}
+  h2{font-size:19px; font-weight:700; color:var(--navy-deep); margin:34px 0 14px; display:flex; align-items:center; gap:10px}
+  h2 .bar{width:4px; height:18px; border-radius:2px; background:var(--navy); flex:none}
+  p{margin:10px 0}
+  details{border:1px solid var(--line-2); border-radius:var(--radius); background:#fff; margin:16px 0}
+  summary{list-style:none; cursor:pointer; padding:12px 16px; font-weight:500; color:var(--navy-deep); display:flex; align-items:center; gap:10px; user-select:none}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:""; width:0; height:0; border-left:6px solid var(--ink-faint); border-top:5px solid transparent; border-bottom:5px solid transparent; transition:transform .15s; flex:none}
+  details[open] summary::before{transform:rotate(90deg)}
+  summary:hover{background:var(--subtle); border-radius:var(--radius)}
+  .d-body{padding:4px 18px 16px 32px; border-top:1px solid var(--line); color:var(--ink)}
+  .callout{display:flex; gap:13px; background:var(--subtle); border:1px solid var(--line); border-radius:var(--radius); padding:14px 16px}
+  .callout.navy{background:var(--navy-tint); border-color:var(--navy-tint-bd)}
+  .callout .ico{flex:none; color:var(--navy); margin-top:2px; display:flex}
+  .callout .ttl{font-weight:700; color:var(--navy-deep); margin:0 0 3px; font-size:15px}
+  .callout p{margin:0}
+  .intro{align-items:center; flex-wrap:wrap}
+  .btn-primary{background:var(--navy); color:#fff; border:none; border-radius:8px; padding:9px 17px; font-family:inherit; font-size:14px; font-weight:500; cursor:pointer; white-space:nowrap; transition:.13s; display:inline-flex; align-items:center; gap:7px}
+  .btn-primary:hover{background:var(--navy-deep)}
+  .btn-primary svg{width:16px; height:16px}
+  .fbox{background:var(--subtle); border:1px solid var(--line); border-radius:var(--radius); padding:8px 18px}
+  .frow{display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:11px 0}
+  .frow + .frow{border-top:1px dashed var(--line-2)}
+  .flab{font-size:13px; color:var(--ink-soft); min-width:104px; font-weight:500}
+  .fmath{font-size:17px; color:var(--ink)}
+  .cpy{margin-left:auto; display:inline-flex; align-items:center; gap:5px; border:1px solid var(--line-2); background:#fff; color:var(--ink-soft); border-radius:6px; padding:3px 9px; font-family:inherit; font-size:11.5px; cursor:pointer; transition:.12s; white-space:nowrap}
+  .cpy:hover{background:var(--subtle); border-color:var(--navy-mid); color:var(--navy)}
+  .cpy.done{background:var(--navy-tint); border-color:var(--navy-tint-bd); color:var(--navy)}
+  .cpy svg{width:13px; height:13px}
+  /* admin mode: LaTeX copy buttons are hidden by default (clean for presentation);
+     the top-right toggle reveals them for slide-making. */
+  body:not(.admin) .cpy{display:none !important}
+  .admin-toggle{position:fixed; top:14px; right:16px; z-index:900; display:inline-flex; align-items:center; gap:7px; background:#fff; color:var(--ink-faint); border:1px solid var(--line-2); border-radius:999px; padding:6px 13px 6px 11px; font-family:inherit; font-size:12px; font-weight:700; letter-spacing:.02em; cursor:pointer; box-shadow:0 1px 3px rgba(20,30,45,.07); transition:.14s}
+  .admin-toggle:hover{color:var(--navy); border-color:var(--navy-mid)}
+  .admin-toggle svg{width:14px; height:14px}
+  .admin-toggle .dot{width:7px; height:7px; border-radius:50%; background:#cfcdc7; transition:.14s; flex:none}
+  body.admin .admin-toggle{background:var(--navy); color:#fff; border-color:var(--navy); box-shadow:0 2px 8px rgba(20,30,45,.18)}
+  body.admin .admin-toggle .dot{background:#fff}
+  @media print{ .admin-toggle{display:none} }
+  .panel{border:1px solid var(--line-2); border-radius:10px; padding:18px 20px; background:#fff}
+  .ctl-row{display:flex; align-items:center; gap:14px; margin-bottom:14px}
+  .ctl-row label.sl{font-size:14px; color:var(--ink-soft); white-space:nowrap; font-weight:500}
+  input[type=range]{flex:1; accent-color:var(--navy); height:22px}
+  .sl-out{font-size:16px; font-weight:700; color:var(--navy-deep); min-width:38px; text-align:right; font-feature-settings:"tnum"}
+  .qrow{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:6px}
+  .qcap{font-size:12px; color:var(--ink-faint); margin-right:2px}
+  .qbtn{font-size:13.5px; padding:5px 14px; border-radius:7px; border:1px solid var(--line-2); background:#fff; color:var(--ink); cursor:pointer; font-family:inherit; transition:.12s}
+  .qbtn:hover{background:var(--subtle); border-color:var(--navy-mid)}
+  .qbtn.active{background:var(--navy); color:#fff; border-color:var(--navy)}
+  .switches{display:flex; flex-wrap:wrap; gap:22px; margin-top:16px; padding-top:15px; border-top:1px solid var(--line)}
+  .sw{position:relative; display:inline-flex; align-items:center; gap:10px; cursor:pointer; font-size:14px; color:var(--ink)}
+  .sw input{position:absolute; opacity:0; width:0; height:0}
+  .sw .track{width:38px; height:22px; border-radius:999px; background:#d6d5cf; transition:.18s; position:relative; flex:none}
+  .sw .track::after{content:""; position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%; background:#fff; transition:.18s; box-shadow:0 1px 2px rgba(0,0,0,.22)}
+  .sw input:checked + .track{background:var(--navy)}
+  .sw input:checked + .track::after{transform:translateX(16px)}
+  .sw input:focus-visible + .track{box-shadow:0 0 0 3px var(--navy-tint)}
+  .metrics{display:grid; grid-template-columns:repeat(auto-fit,minmax(132px,1fr)); gap:12px; margin:18px 0}
+  .mcard{background:var(--subtle); border:1px solid var(--line); border-radius:var(--radius); padding:12px 14px}
+  .mcard.hl{background:var(--navy-tint); border-color:var(--navy-tint-bd)}
+  .mlab{font-size:12px; color:var(--ink-soft); margin:0 0 5px}
+  .mval{font-size:23px; font-weight:700; color:var(--navy-deep); margin:0; font-feature-settings:"tnum"}
+  .mcard.hl .mval{color:var(--navy)}
+  .legend{display:flex; flex-wrap:wrap; gap:18px; margin:6px 0 8px; font-size:12.5px; color:var(--ink-soft)}
+  .legend span{display:flex; align-items:center; gap:6px}
+  .sw-key{width:11px; height:11px; border-radius:3px; flex:none}
+  .chart-wrap{position:relative; width:100%; height:330px}
+  .cap{font-size:12.5px; color:var(--ink-soft); margin:10px 0 0; line-height:1.6}
+  code{background:var(--subtle); border:1px solid var(--line); border-radius:4px; padding:1px 6px; font-size:.9em; font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  hr.div{border:none; border-top:1px solid var(--line); margin:30px 0}
+  .foot{font-size:12px; color:var(--ink-faint); text-align:center; margin-top:6px}
+  .overlay{position:fixed; inset:0; background:rgba(20,30,45,.5); display:flex; align-items:flex-start; justify-content:center; padding:32px 16px; z-index:1000; opacity:0; visibility:hidden; transition:opacity .18s}
+  .overlay.open{opacity:1; visibility:visible}
+  .modal{background:var(--paper); border-radius:14px; max-width:720px; width:100%; max-height:calc(100vh - 64px); overflow-y:auto; box-shadow:0 16px 56px rgba(0,0,0,.28); transform:translateY(10px); transition:transform .18s}
+  .overlay.open .modal{transform:translateY(0)}
+  .modal-head{position:sticky; top:0; background:var(--paper); display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:20px 28px 14px; border-bottom:1px solid var(--line); z-index:2}
+  .modal-head .mh-k{font-size:12px; color:var(--navy); font-weight:500; letter-spacing:.04em; margin:0 0 2px}
+  .modal-head h2{margin:0; font-size:21px; display:block}
+  .modal-close{flex:none; border:1px solid var(--line-2); background:#fff; border-radius:8px; width:34px; height:34px; cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--ink-soft)}
+  .modal-close:hover{background:var(--subtle); color:var(--navy)}
+  .modal-close svg{width:18px; height:18px}
+  .modal-body{padding:18px 28px 30px}
+  .modal-body h3{font-size:16px; font-weight:700; color:var(--navy-deep); margin:26px 0 8px}
+  .modal-body h3:first-child{margin-top:6px}
+  .modal-body p{margin:8px 0; font-size:15px}
+  .mf{display:flex; align-items:center; gap:12px; background:var(--subtle); border:1px solid var(--line); border-radius:var(--radius); padding:11px 14px; margin:12px 0}
+  .mf-math{font-size:16px; flex:1; color:var(--ink)}
+  .mnote{font-size:13px; color:var(--ink-soft); background:var(--navy-tint); border-left:3px solid var(--navy-mid); border-radius:0 6px 6px 0; padding:8px 12px; margin:10px 0}
+  @media (max-width:600px){
+    .page{padding:30px 20px 28px; margin:14px; border-radius:12px}
+    h1{font-size:25px}
+    .fmath,.mf-math{font-size:16px}
+    .modal-body,.modal-head{padding-left:18px; padding-right:18px}
+  }
+  /* --- figure expand (zoom) mode --- */
+  .figbox{position:relative}
+  .zoomrow{display:flex; justify-content:flex-end; margin-bottom:6px}
+  .fig-zoom{display:inline-flex; align-items:center; gap:6px; background:#fff; border:1px solid var(--line-2); color:var(--ink-soft); border-radius:8px; padding:5px 11px; font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer; box-shadow:0 1px 3px rgba(20,30,45,.06); transition:.13s}
+  .fig-zoom:hover{color:var(--navy); border-color:var(--navy-mid)}
+  .fig-zoom svg{width:14px; height:14px}
+  .zoom-ov{position:fixed; inset:0; background:rgba(20,30,45,.62); display:none; align-items:center; justify-content:center; z-index:1200; padding:16px}
+  .zoom-ov.open{display:flex}
+  .zoom-stage{background:var(--paper); border-radius:14px; box-shadow:0 18px 60px rgba(0,0,0,.34); max-width:97vw; max-height:96vh; overflow:auto; padding:18px 22px 22px; position:relative}
+  .zoom-close{position:absolute; top:12px; right:14px; z-index:3; display:inline-flex; align-items:center; gap:6px; background:var(--navy); color:#fff; border:none; border-radius:8px; padding:7px 13px; font-family:inherit; font-size:13px; font-weight:700; cursor:pointer}
+  .zoom-close:hover{background:var(--navy-deep)}
+  #zoom-host{margin-top:6px}
+  .figbox.zoomed .zoomrow{display:none}
+  .figbox.zoomed .chart-wrap{max-width:min(84vw,64vh) !important}
+  .figbox.zoomed .panel, .figbox.zoomed .metrics, .figbox.zoomed .legend{max-width:min(84vw,64vh); margin-left:auto; margin-right:auto}
+  /* 通常表示: 操作パネル(左)＋動的グラフ(右)を横並びで一画面に */
+  .split2d{display:block}
+  @media(min-width:760px){
+    .split2d{display:grid; grid-template-columns:1fr 360px; gap:22px; align-items:center}
+    .split2d .metrics{grid-template-columns:1fr 1fr; margin:16px 0 0}
+    .split2d .legend{margin:0 0 8px}
+    .split2d .zfig{max-width:360px; margin:0}
+    .split2d .panel{padding:14px 16px}
+  }
+  /* 拡大表示(収録用): 同じ横並びで、グラフを大きく一画面に収める */
+  .figbox.zoomed .split2d{ display:grid; grid-template-columns:330px 1fr; gap:26px; align-items:center; }
+  .figbox.zoomed .split2d .panel, .figbox.zoomed .split2d .metrics, .figbox.zoomed .split2d .legend{ max-width:none; margin-left:0; margin-right:0; }
+  .figbox.zoomed .split2d .metrics{ grid-template-columns:1fr 1fr; margin:14px 0 0; }
+  .figbox.zoomed .split2d .zfig{ max-width:min(84vh,56vw) !important; margin:0 auto; }
+  /* 拡大時は文字・数値を大きく（図が大きくなるぶん相対的に小さく見えるのを防ぐ）。
+     canvas 内の軸フォント・線幅・矢じりは MATERIAL CODE の ZOOM 係数で別途拡大する。 */
+  .figbox.zoomed .mval{font-size:32px}
+  .figbox.zoomed .mlab{font-size:14px}
+  .figbox.zoomed .legend{font-size:15px}
+  .figbox.zoomed .cap{font-size:14.5px; line-height:1.7}
+  .figbox.zoomed .ctl-row label.sl, .figbox.zoomed .sl-out{font-size:17px}
+  .figbox.zoomed .qbtn{font-size:15px} .figbox.zoomed .qcap{font-size:13.5px} .figbox.zoomed .sw{font-size:15px}
+  /* --- hosoku (補足) chip + focused pop-out, kit-native navy --- */
+  .hk-chip{display:inline-flex; align-items:center; gap:5px; vertical-align:baseline; background:var(--navy-tint); border:1px solid var(--navy-tint-bd); color:var(--navy); border-radius:6px; padding:1px 9px 2px; font-family:inherit; font-size:.9em; font-weight:500; cursor:pointer; transition:.12s; line-height:1.55}
+  .hk-chip:hover{background:#e3ecf8; border-color:var(--navy-mid); color:var(--navy-deep)}
+  .hk-chip svg{width:12px; height:12px; flex:none}
+  .hk-ov{position:fixed; inset:0; background:rgba(20,30,45,.5); display:none; align-items:flex-start; justify-content:center; padding:30px 16px; z-index:1100; opacity:0; transition:opacity .16s}
+  .hk-ov.open{display:flex; opacity:1}
+  .hk-card{background:var(--paper); border-radius:14px; max-width:540px; width:100%; max-height:calc(100vh - 60px); overflow-y:auto; box-shadow:0 16px 56px rgba(0,0,0,.30); transform:translateY(8px); transition:transform .16s}
+  .hk-ov.open .hk-card{transform:translateY(0)}
+  .hk-head{position:sticky; top:0; background:var(--paper); display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:16px 22px 12px; border-bottom:1px solid var(--line); z-index:2}
+  .hk-head .hk-k{font-size:11.5px; color:var(--navy); font-weight:500; letter-spacing:.04em; margin:0 0 2px}
+  .hk-head h4{margin:0; font-size:18px; font-weight:700; color:var(--navy-deep); line-height:1.34}
+  .hk-close{flex:none; border:1px solid var(--line-2); background:#fff; border-radius:8px; width:32px; height:32px; cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--ink-soft)}
+  .hk-close:hover{background:var(--subtle); color:var(--navy)}
+  .hk-close svg{width:17px; height:17px}
+  .hk-body{padding:15px 22px 22px}
+  .hk-body p{margin:8px 0; font-size:14.5px; line-height:1.7}
+  .hk-figwrap{margin:13px auto 4px; max-width:380px}
+  .hk-figwrap canvas{display:block; width:100%}
+  .hk-ctl{display:flex; align-items:center; gap:12px; margin:8px 0 2px}
+  .hk-ctl label{font-size:13px; color:var(--ink-soft); white-space:nowrap; font-weight:500}
+  .hk-ctl input[type=range]{flex:1; accent-color:var(--navy); height:22px}
+  .hk-ctl .hk-out{font-size:15px; font-weight:700; color:var(--navy-deep); min-width:46px; text-align:right; font-feature-settings:"tnum"}
+  .hk-qrow{display:flex; flex-wrap:wrap; gap:7px; margin:6px 0 2px}
+  .hk-qbtn{font-size:13px; padding:4px 12px; border-radius:7px; border:1px solid var(--line-2); background:#fff; color:var(--ink); cursor:pointer; font-family:inherit; transition:.12s}
+  .hk-qbtn:hover{background:var(--subtle); border-color:var(--navy-mid)}
+  .hk-qbtn.active{background:var(--navy); color:#fff; border-color:var(--navy)}
+  .hk-num{background:var(--subtle); border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin:11px 0; font-size:14px; color:var(--ink); line-height:1.65; font-feature-settings:"tnum"}
+  .hk-key{display:flex; gap:9px; background:var(--navy-tint); border:1px solid var(--navy-tint-bd); border-radius:8px; padding:10px 13px; margin:11px 0; font-size:14px; color:var(--navy-deep); line-height:1.6}
+  .hk-key .hk-ico{flex:none; color:var(--navy); margin-top:1px}
+  .hk-key b{color:var(--navy-deep)}
+  /* --- hosoku P-scan: prose の <b>/<strong> に紺の下マーカー。開いている間に P で左→右へ再走査 --- */
+  .hk-body p b, .hk-body p strong{position:relative; z-index:0; font-weight:700; color:var(--navy-deep)}
+  .hk-body p b::after, .hk-body p strong::after{content:""; position:absolute; left:-.04em; right:-.04em; bottom:.04em; height:.34em; z-index:-1; background:var(--navy-tint); transform:scaleX(1); transform-origin:left center}
+  .hk-body p b.hk-pop::after, .hk-body p strong.hk-pop::after{animation:hk-sweep .5s cubic-bezier(.22,1,.36,1) both; animation-delay:var(--d,0s)}
+  @keyframes hk-sweep{from{transform:scaleX(0)} to{transform:scaleX(1)}}
+  @media (prefers-reduced-motion:reduce){ .hk-body p b.hk-pop::after, .hk-body p strong.hk-pop::after{animation:none} }
+  /* --- シリーズのページ送りナビ --- */
+  .sernav{display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:10px; margin:26px 0 2px; padding-top:18px; border-top:1px solid var(--line); font-size:13.5px}
+  .sernav a{display:inline-flex; align-items:center; gap:7px; text-decoration:none; color:var(--ink-soft); border:1px solid var(--line-2); border-radius:8px; padding:8px 13px; background:#fff; transition:.13s; line-height:1.4}
+  .sernav a:hover{color:var(--navy); border-color:var(--navy-mid); background:var(--subtle)}
+  .sernav .sn-prev{justify-self:start} .sernav .sn-up{justify-self:center; font-weight:700} .sernav .sn-next{justify-self:end}
+  .sernav svg{width:15px; height:15px; flex:none}
+  @media(max-width:600px){ .sernav{grid-template-columns:1fr 1fr; gap:8px} .sernav .sn-up{grid-column:1 / -1; order:3} }
+</style>
+
+</head>
+<body>
+<!-- ============================================================================
+  TEMPLATE-SERIES — シリーズ（講義連動）用の教材ページ雛形。これは完全に動く作例
+  （スペクトル定理）で、そのまま scaffold を兼ねる。新規ページの作り方:
+    1) cp template-series.html dist/<シリーズ>/<name>.html
+    2) ページ内容（kicker→foot）・Script 2（MATERIAL CODE）・Script 3 の HK={} を差し替える
+    3) <style>・Script 1（Edu lib）・補足エンジン（helpers/open/close/P-scan/wiring）・
+       modal/zoom/admin の chrome は KEEP VERBATIM。nav の prev/next を直す。
+  数式 span は data-latex（単一 \）。コピーは data-from="<id>"。行列は bmatrix を setMath で充填。
+  単発（非シリーズ・統計など）の教材は template.html を使う。詳細は reference/series-orchestration.md。
+  ============================================================================ -->
+<!-- admin toggle: reveal/hide the LaTeX copy buttons (hidden by default for presentation) -->
+<button id="admin-toggle" class="admin-toggle" aria-pressed="false" title="管理者モード：数式の LaTeX コピーボタンを表示／非表示（スライド作成用）">
+  <span class="dot"></span>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 8-4 4 4 4M15 8l4 4-4 4"/></svg>
+  <span>LaTeX</span>
+</button>
+<main class="page">
+  <div class="kicker"><span class="badge">夏期講習 第1回 ・ 1-5</span> 確率微分方程式への道</div>
+  <h1>二つの時刻の関係 ― Cov(Wₛ,Wₜ)=min(s,t)</h1>
+  <p class="lead">独立増分を使うと、二つの時刻 s と t での値の共分散が、小さいほうの時刻に等しくなる。時刻 s までに積んだ揺れは、そのまま時刻 t の値の一部になっている。過去は、未来のなかに丸ごと含まれている。</p>
+
+  <!-- fundamentals entry (pop-out). REQUIRED. -->
+  <div class="callout navy intro">
+    <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></span>
+    <div style="flex:1; min-width:200px"><p class="ttl">二つの時刻の共分散</p><p>なぜ Cov(Wₛ,Wₜ) が小さいほうの時刻 min(s,t) になり、相関が √(s/t) になるのか。独立増分による分解から、基礎から説明する。</p></div>
+    <button class="btn-primary" id="open-basics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>基礎解説をひらく</button>
+  </div>
+
+  <!-- problem statement (collapsible) -->
+  <details>
+    <summary>問題</summary>
+    <div class="d-body">
+      <p>ブラウン運動 Wₜ について、s≤t のとき、二つの時刻の値 Wₛ と Wₜ の共分散 Cov(Wₛ,Wₜ) と相関 Corr(Wₛ,Wₜ) を求めよ。Wₜ=Wₛ+(Wₜ−Wₛ) と分け、独立増分を用いよ。</p>
+      <div class="mf"><span class="mf-math" id="q-x" data-latex=""></span><button class="cpy" data-from="q-x" aria-label="LaTeXをコピー"></button></div>
+      <p style="color:var(--ink-soft)">ヒント：過去 Wₛ と増分 Wₜ−Wₛ は重ならない区間の伸びなので独立で、Cov(Wₛ,Wₜ−Wₛ)=0。Var(Wₛ)=s。</p>
+    </div>
+  </details>
+
+  <!-- approach: formulas with copy buttons -->
+  <h2><span class="bar"></span>考え方</h2>
+  <div class="fbox">
+    <div class="frow"><span class="flab">分解</span><span class="fmath" id="f-split" data-latex=""></span><button class="cpy" data-from="f-split" aria-label="LaTeXをコピー"></button></div>
+    <div class="frow"><span class="flab">共分散</span><span class="fmath" id="f-cov" data-latex=""></span><button class="cpy" data-from="f-cov" aria-label="LaTeXをコピー"></button></div>
+    <div class="frow"><span class="flab">相関</span><span class="fmath" id="f-corr" data-latex=""></span><button class="cpy" data-from="f-corr" aria-label="LaTeXをコピー"></button></div>
+    <div class="frow"><span class="flab">いまの値</span><span class="fmath" id="f-live" data-latex=""></span><button class="cpy" data-from="f-live" aria-label="LaTeXをコピー"></button></div>
+  </div>
+
+  <div class="callout navy" style="margin-top:16px">
+    <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M13 5l7 7-7 7"/></svg></span>
+    <div><p class="ttl">高校から大学へ</p><p>高校では、共分散を Cov(X,Y)=E[XY]−E[X]E[Y] と定義し、二つの量がどれだけ連動するかを測る。大学では、時刻ごとに値をもつ確率過程を考え、あらゆる時刻の組にこの共分散を対応させる。その全体が共分散関数 Cov(Wₛ,Wₜ)=min(s,t) で、過程の相関構造を決める。</p></div>
+  </div>
+
+  <!-- interactive figure -->
+  <h2><span class="bar"></span>インタラクティブ図</h2>
+  <p>1本の標本路を描く。時刻 s と t を動かすと、区間 [0,s]（濃く塗った「共有された過去」）が、そのまま Wₜ の一部になっているのが見える。過程全体では、共分散は小さいほうの時刻 min(s,t)、相関は √(s/t) になる。点はドラッグでも動かせる。</p>
+  <div class="figbox" id="fig2d">
+  <div class="zoomrow"><button class="fig-zoom" data-fig="fig2d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>拡大して見る</button></div>
+  <div class="panel">
+    <div class="ctl-row">
+      <label class="sl">時刻 s</label>
+      <input type="range" id="ssl" min="0.2" max="4" step="0.1" value="1" aria-label="小さいほうの時刻 s">
+      <span class="sl-out" id="outs">1.0</span>
+    </div>
+    <div class="ctl-row">
+      <label class="sl">時刻 t</label>
+      <input type="range" id="tsl" min="0.2" max="4" step="0.1" value="4" aria-label="大きいほうの時刻 t">
+      <span class="sl-out" id="outt">4.0</span>
+    </div>
+    <div class="qrow">
+      <span class="qcap">例：</span>
+      <button class="qbtn qp" data-s="1" data-t="1">s=1, t=1（同時刻）</button>
+      <button class="qbtn qp" data-s="1" data-t="2">s=1, t=2</button>
+      <button class="qbtn qp active" data-s="1" data-t="4">s=1, t=4</button>
+      <button class="qbtn qp" data-s="2" data-t="4">s=2, t=4</button>
+    </div>
+    <div class="switches">
+      <label class="sw"><input type="checkbox" id="t-past" checked><span class="track"></span><span>共有された過去 [0,s] を塗る</span></label>
+      <label class="sw"><input type="checkbox" id="t-mark" checked><span class="track"></span><span>Wₛ・Wₜ の縦マーカー</span></label>
+    </div>
+  </div>
+
+  <div class="metrics">
+    <div class="mcard"><p class="mlab">時刻 s（共有された過去）</p><p class="mval" id="m-s">1</p></div>
+    <div class="mcard hl"><p class="mlab">共分散 min(s,t)</p><p class="mval" id="m-cov">1</p></div>
+    <div class="mcard hl"><p class="mlab">相関 √(s/t)</p><p class="mval" id="m-corr">0.5</p></div>
+  </div>
+
+  <div class="legend">
+    <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><path d="M1 9 L4 5 L7 8 L10 4 L13 7 L16 3 L19 6 L21 5" fill="none" stroke="#143150" stroke-width="1.7"/></svg>標本路 Wₜ</span>
+    <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><rect x="1" y="1" width="12" height="10" fill="rgba(20,49,80,0.16)" stroke="#143150" stroke-width="1"/></svg>共有された過去 [0,s]</span>
+    <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><line x1="7" y1="1" x2="7" y2="11" stroke="#143150" stroke-width="1.8"/><circle cx="7" cy="6" r="2.6" fill="#143150"/></svg>時刻 s（過去）</span>
+    <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><line x1="11" y1="1" x2="11" y2="11" stroke="#8d8c87" stroke-width="1.7" stroke-dasharray="3 3"/><circle cx="11" cy="6" r="2.6" fill="#2f5d8e"/></svg>時刻 t（未来）</span>
+  </div>
+  <div class="chart-wrap" style="height:340px"><canvas id="chart" role="img" aria-label="横軸が時刻、縦軸が位置。1本のブラウン運動の標本路が進む。区間 [0,s] は共有された過去として濃く塗られ、時刻 s と時刻 t に縦の線と点がある。s までの区間の揺れが、そのまま時刻 t の値の一部になっている。共分散は小さいほうの時刻 min(s,t)、相関は √(s/t) になる。">1本の標本路上で、共有された過去 [0,s] と、二つの時刻 s・t の位置を示した図。</canvas></div>
+  <p class="cap">区間 [0,s] は Wₜ にも共通して含まれる。だから共分散は重なりぶんの min(s,t)＝s に等しい。共分散（絶対量）は s のままでも、t を s から離すほど、相関 √(s/t) は下がる。</p>
+  </div>
+
+  <!-- answer (collapsible) -->
+  <details>
+    <summary>答え・解説</summary>
+    <div class="d-body">
+      <div class="callout navy">
+        <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+        <div><p class="ttl">0&lt;s≤t のとき Cov(Wₛ,Wₜ)=min(s,t)=s、Corr(Wₛ,Wₜ)=√(s/t)</p><p>過去 Wₛ は Wₜ の一部（Wₜ=Wₛ+増分）で、増分は Wₛ と独立である。だから共分散には Var(Wₛ)=s だけが残り、min(s,t) に等しい。 <button class="hk-chip" data-hk="why_min"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>なぜ min になる？</button></p></div>
+      </div>
+      <p>分解して出た増分 Wₜ−Wₛ は、過去 Wₛ と重ならない区間 [s,t] の伸びなので独立で、共分散は 0 である。この一点で独立増分を使う。 <button class="hk-chip" data-hk="use_indep"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>独立増分はどこで使う？</button></p>
+      <p>相関は、共分散を二つの標準偏差の積で割った量で、s/√(s·t)=√(s/t) になる。s=t なら 1、t が s よりずっと大きいと 0 に近づく。 <button class="hk-chip" data-hk="corr_sqrt"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>相関が √(s/t) なのは？</button></p>
+      <p>共分散（絶対量）は s のままでも、t を伸ばすと相関 √(s/t) は下がる。未来が長いほど、そのぶん新しい独立な揺れが積もり、過去との結びつきは相対的に薄れる。 <button class="hk-chip" data-hk="future_decay"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>未来ほど依存が薄い？</button></p>
+    </div>
+  </details>
+
+  <div class="zoom-ov" id="zoom" role="dialog" aria-modal="true" aria-label="図の拡大表示">
+    <div class="zoom-stage">
+      <button class="zoom-close" id="zoom-close" aria-label="拡大を閉じる"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>閉じる</button>
+      <div id="zoom-host"></div>
+    </div>
+  </div>
+
+  <hr class="div">
+  <p class="foot">二つの時刻の関係は min(s,t) で決まる。次は、その土台になる正規分布のモーメントを、部分積分の型で取り出す。</p>
+
+  <nav class="sernav" aria-label="ページ送り">
+    <a class="sn-prev" href="brownian_motion.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>前：ブラウン運動の4つの約束</a>
+    <a class="sn-up" href="index.html">一覧へ</a>
+    <a class="sn-next" href="normal_moments.html">次：正規分布のモーメント（部分積分の型）<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </nav>
+</main>
+
+<!-- pop-out fundamentals. REQUIRED. Each section: prose + formula(s) + copy + (>=1 chart). -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <div class="modal-head">
+      <div><p class="mh-k">基礎解説</p><h2 id="modal-title">二つの時刻の共分散</h2></div>
+      <button class="modal-close" id="modal-close" aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <h3>1. 独立増分による分解</h3>
+      <p>時刻 t の値は、時刻 s までの値に、そこから先の増分を足したものである。前半 Wₛ は区間 [0,s] の伸び、後半 Wₜ−Wₛ は区間 [s,t] の伸びで、重ならない区間だから独立になる。</p>
+      <div class="mf"><span class="mf-math" id="fm-split" data-latex=""></span><button class="cpy" data-from="fm-split" aria-label="LaTeXをコピー"></button></div>
+      <div class="mnote">過去 Wₛ と、そこから先の増分は独立。この分解が、共分散の計算の出発点になる。</div>
+
+      <h3>2. 共分散は小さいほうの時刻</h3>
+      <p>共分散を分解に沿って開くと、Var(Wₛ) と Cov(Wₛ,増分) に分かれる。増分は Wₛ と独立だから後者は 0。残るのは Var(Wₛ)=s で、これが min(s,t)（s≤t のとき s）に等しい。s を固定して t を動かすと、下の図のように、共分散は t=s まで一直線に増え、そこから先は s のまま平らになる。</p>
+      <div class="mf"><span class="mf-math" id="fm-cov" data-latex=""></span><button class="cpy" data-from="fm-cov" aria-label="LaTeXをコピー"></button></div>
+      <div class="legend" style="margin-top:2px">
+        <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><path d="M1 11 L11 1 L21 1" fill="none" stroke="#143150" stroke-width="2.4"/></svg>共分散 = min(s,t)（s 固定）</span>
+        <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><line x1="1" y1="11" x2="21" y2="1" stroke="#9a8f7e" stroke-width="1.8" stroke-dasharray="4 3"/></svg>対角線 t（参考）</span>
+      </div>
+      <div class="chart-wrap" style="height:auto; max-width:340px; margin:2px auto 0"><canvas id="m-chart" role="img" aria-label="横軸が時刻 t、縦軸が共分散。時刻 s を 2 に固定すると、共分散 min(s,t) は t=2 まで対角線に沿って一直線に増え、そこから先は 2 のまま平らになる。参考の対角線 t はそのまま上がり続ける。">共分散 min(s,t) が t=s で折れて平らになる図と、対角線 t の比較。</canvas></div>
+      <div class="mnote">増分が独立で共分散 0 になること。ここに独立増分がそのまま効いている。</div>
+
+      <h3>3. 相関は √(s/t)</h3>
+      <p>相関は、共分散を二つの標準偏差の積で割ったものである。Var(Wₛ)=s、Var(Wₜ)=t だから、分母は √(s·t)。共分散 s を割ると s/√(s·t)=√(s/t) になる。s=t で 1、t が大きいほど 0 に近づく。</p>
+      <div class="mf"><span class="mf-math" id="fm-corr" data-latex=""></span><button class="cpy" data-from="fm-corr" aria-label="LaTeXをコピー"></button></div>
+      <div class="mnote">共分散は絶対的な連動、相関はそれを 0〜1 に目盛りなおした量。過程の相関構造は、この √(s/t) が決める。</div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+
+<script>
+/* ============================ Edu lib — KEEP VERBATIM ============================
+   data-latex rendering + copy buttons, modal, math + chart helpers, theme.
+   Material code (next <script>) uses window.Edu.* and window.setMath().
+   ================================================================================ */
+(function(){
+  var gpid=0;
+  function renderMath(el){ if(!el) return; var s=el.getAttribute('data-latex')||''; if(window.katex){ katex.render(s,el,{throwOnError:false}); } else { el.textContent=s; } }
+  function renderAllMath(root){ (root||document).querySelectorAll('[data-latex]').forEach(renderMath); }
+  function setMath(id,latex){ var el=document.getElementById(id); if(!el) return; el.setAttribute('data-latex',latex); renderMath(el); }
+
+  var ICO_COPY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
+  var ICO_OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+  var DEF=ICO_COPY+'<span>LaTeX</span>', OK=ICO_OK+'<span>コピー</span>';
+  function initCopy(){ document.querySelectorAll('.cpy').forEach(function(b){ b.innerHTML=DEF; }); }
+  function copyText(t){
+    if(navigator.clipboard&&navigator.clipboard.writeText){ return navigator.clipboard.writeText(t); }
+    return new Promise(function(res,rej){ var ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.focus(); ta.select(); try{ document.execCommand('copy'); res(); }catch(e){ rej(e); } document.body.removeChild(ta); });
+  }
+  function flash(b){ b.classList.add('done'); b.innerHTML=OK; setTimeout(function(){ b.classList.remove('done'); b.innerHTML=DEF; },1200); }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('.cpy'); if(!b) return;
+    var t=b.getAttribute('data-latex');
+    if(!t&&b.getAttribute('data-from')){ var src=document.getElementById(b.getAttribute('data-from')); t=src?src.getAttribute('data-latex'):''; }
+    copyText(t||'').then(function(){ flash(b); }).catch(function(){ flash(b); });
+  });
+
+  function EduModal(overlayId,onFirstOpen){
+    var ov=document.getElementById(overlayId); var opened=false;
+    function open(){ ov.classList.add('open'); document.body.style.overflow='hidden'; if(!opened){ opened=true; if(onFirstOpen) onFirstOpen(); } }
+    function close(){ ov.classList.remove('open'); document.body.style.overflow=''; }
+    ov.addEventListener('click',function(e){ if(e.target===ov) close(); });
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&ov.classList.contains('open')) close(); });
+    return { open:open, close:close, overlay:ov };
+  }
+
+  function round1(x){ var r=Math.round(x*10)/10; return (r%1===0)?r.toFixed(0):r.toFixed(1); }
+  function poissonPMF(lam,kMax){ var a=new Array(kMax+1); var p=Math.exp(-lam); a[0]=p; for(var k=1;k<=kMax;k++){ p=p*lam/k; a[k]=p; } return a; }
+  function factorial(n){ var f=1; for(var i=2;i<=n;i++) f*=i; return f; }
+  function binomPMF(n,p){ var a=new Array(n+1); var q=Math.pow(1-p,n); a[0]=q; for(var k=1;k<=n;k++){ q=q*((n-k+1)/k)*(p/(1-p)); a[k]=q; } return a; }
+
+  function pxForK(c,v){ var ar=c.chartArea,n=c.data.labels.length,k0=c.data.labels[0],idx=v-k0; if(idx<-0.5||idx>n-0.5) return null; var slot=(ar.right-ar.left)/n; return ar.left+(idx+0.5)*slot; }
+  function makeGuidePlugin(getGuides,isHidden){
+    return { id:'guides'+(gpid++), afterDatasetsDraw:function(c){
+      if(isHidden&&isHidden()) return; var ctx=c.ctx,ar=c.chartArea;
+      getGuides().forEach(function(g){ var px=pxForK(c,g.value); if(px==null) return;
+        ctx.save(); ctx.beginPath(); ctx.setLineDash([5,4]); ctx.lineWidth=1.5; ctx.strokeStyle=g.color;
+        ctx.moveTo(px,ar.top); ctx.lineTo(px,ar.bottom); ctx.stroke(); ctx.setLineDash([]);
+        if(g.label){ ctx.font='700 12px "Zen Kaku Gothic New",sans-serif'; ctx.fillStyle=g.color; ctx.textAlign='center'; ctx.textBaseline='top'; ctx.fillText(g.label,px,ar.top+3); }
+        ctx.restore();
+      });
+    }};
+  }
+  function makeStemsPlugin(thr){ thr=(thr==null)?0.001:thr;
+    return { id:'stems'+(gpid++), beforeDatasetsDraw:function(c){
+      var ctx=c.ctx,y0=c.scales.y.getPixelForValue(0);
+      c.data.datasets.forEach(function(ds,i){ var meta=c.getDatasetMeta(i); if(meta.hidden) return;
+        ctx.save(); ctx.strokeStyle=ds.borderColor; ctx.globalAlpha=0.5; ctx.lineWidth=1.4;
+        meta.data.forEach(function(pt,j){ if(ds.data[j]<thr) return; ctx.beginPath(); ctx.moveTo(pt.x,y0); ctx.lineTo(pt.x,pt.y); ctx.stroke(); });
+        ctx.restore();
+      });
+    }};
+  }
+
+  /* Drag-handles on a Chart.js scatter (mouse + touch). getHandles() returns the
+     grabbable tips [{x,y,id},…] in data space; onMove(id,x,y) fires during a drag
+     with clamped data coords, and the material redraws from its own state. Wire the
+     drag once, after the chart is built. Proven in dist/内積空間/{gram_schmidt,
+     orthonormal_basis}. opts: {radius=18, clampX:[min,max], clampY:[min,max]}. */
+  function makeDraggable(chart, getHandles, onMove, opts){
+    opts=opts||{}; var R=opts.radius||18, cv=chart.canvas, drag=null, cx=opts.clampX, cy=opts.clampY;
+    cv.style.touchAction='none';
+    function at(e){ var r=cv.getBoundingClientRect(); return [e.clientX-r.left, e.clientY-r.top]; }
+    function cl(v,b){ return !b?v:(v<b[0]?b[0]:(v>b[1]?b[1]:v)); }
+    function near(p){ var hs=getHandles(), id=null, bd=R, i, h, d;
+      for(i=0;i<hs.length;i++){ h=hs[i];
+        d=Math.hypot(chart.scales.x.getPixelForValue(h.x)-p[0], chart.scales.y.getPixelForValue(h.y)-p[1]);
+        if(d<=bd){ bd=d; id=h.id; } }
+      return id; }
+    cv.addEventListener('pointermove',function(e){ var p=at(e);
+      if(drag){ onMove(drag, cl(chart.scales.x.getValueForPixel(p[0]),cx), cl(chart.scales.y.getValueForPixel(p[1]),cy)); }
+      else { cv.style.cursor = near(p)?'grab':'default'; } });
+    cv.addEventListener('pointerdown',function(e){ var id=near(at(e)); if(!id) return; drag=id;
+      try{ cv.setPointerCapture(e.pointerId); }catch(_){} cv.style.cursor='grabbing'; e.preventDefault(); });
+    function end(){ drag=null; cv.style.cursor='default'; }
+    cv.addEventListener('pointerup',end); cv.addEventListener('pointercancel',end);
+    return { dragging:function(){ return !!drag; } };
+  }
+
+  var THEME={ NORMAL:'#2f5d8e', ANOM:'#c2641f', MEAN:'#143150', SIG:'#b45309', grid:'rgba(20,30,45,0.06)', tick:'#6b6a66' };
+
+  window.setMath=setMath;
+  window.Edu={ renderMath:renderMath, renderAllMath:renderAllMath, setMath:setMath, EduModal:EduModal,
+    MathLib:{ round1:round1, poissonPMF:poissonPMF, factorial:factorial, binomPMF:binomPMF },
+    pxForK:pxForK, makeGuidePlugin:makeGuidePlugin, makeStemsPlugin:makeStemsPlugin, makeDraggable:makeDraggable, THEME:THEME };
+
+  function initAdmin(){ var t=document.getElementById('admin-toggle'); if(!t) return;
+    t.addEventListener('click',function(){ var on=document.body.classList.toggle('admin'); t.setAttribute('aria-pressed', on?'true':'false'); }); }
+
+  initCopy();
+  renderAllMath();
+  initAdmin();
+})();
+</script>
+
+<script>
+/* ===================== MATERIAL CODE（FILL）— 05 二つの時刻の共分散 ==============
+   主図(Chart.js line・時系列): 1本の連続な標本路 W_t を、区間ごとに色分け（[0,s]=共有された過去=紺／
+     [s,t]=増分=青／t より先=灰）。区間 [0,s] を塗り、時刻 s・t に縦マーカーと点。点はドラッグ可。
+     時刻 s・t の2スライダ＋例(s,t)ボタン＋塗り/マーカーのトグル。乱数は決定的(±√Δt の和・page 04 と同一)。
+   基礎解説(Chart.js line): 共分散関数 min(s,t)（s 固定）の折れ線 vs 対角線 t。連続=line。
+   静的数式は init で setMath()（HTML 属性に \\ を残さない）。KaTeX は CJK 不可なので数式は記号のみ。
+   ============================================================================== */
+(function(){
+  var L=Edu.MathLib, r1=L.round1;
+  var GRAY='#8d8c87', NAVY='#143150', BLUE='#2f5d8e', TAN='#9a8f7e', TICK='#5b5a54';
+  var T=4, M=800, DT=T/M, SQ=Math.sqrt(DT);
+
+  function initStatics(){
+    Edu.setMath('q-x', 'W_t=W_s+(W_t-W_s),\\quad \\operatorname{Cov}(W_s,\\,W_t-W_s)=0,\\quad \\operatorname{Var}(W_s)=s');
+    Edu.setMath('f-split', 'W_t=W_s+(W_t-W_s)');
+    Edu.setMath('f-cov', '\\operatorname{Cov}(W_s,W_t)=\\min(s,t)');
+    Edu.setMath('f-corr', '\\operatorname{Corr}(W_s,W_t)=\\sqrt{s/t}\\quad(0<s\\le t)');
+    Edu.setMath('fm-split', 'W_t=W_s+(W_t-W_s),\\qquad (W_t-W_s)\\ \\perp\\!\\!\\!\\perp\\ W_s');
+    Edu.setMath('fm-cov', '\\operatorname{Cov}(W_s,W_t)=\\operatorname{Var}(W_s)+\\operatorname{Cov}(W_s,\\,W_t-W_s)=s+0=\\min(s,t)');
+    Edu.setMath('fm-corr', '\\operatorname{Corr}(W_s,W_t)=\\frac{\\min(s,t)}{\\sqrt{s\\,t}}=\\frac{s}{\\sqrt{s\\,t}}=\\sqrt{s/t}\\quad(0<s\\le t)');
+  }
+  initStatics();
+
+  /* deterministic BM sample path (LCG, fixed seed; ±√Δt 増分) — page 04 と同一エンジン */
+  var PATH=(function(){ var s=(2654435761*3+1013904223)>>>0, pos=0, arr=[0], k;
+    for(k=1;k<=M;k++){ s=(Math.imul(s,1664525)+1013904223)>>>0; pos+=((s>>>17)&1)?SQ:-SQ; arr.push(pos); } return arr; })();
+  function idxAt(tt){ return Math.max(0,Math.min(M,Math.round(tt/DT))); }
+  function Wat(tt){ return PATH[idxAt(tt)]; }
+  function pathMaxAbs(){ var m=0,k; for(k=0;k<=M;k++){ var v=Math.abs(PATH[k]); if(v>m)m=v; } return m; }
+  var YM=Math.ceil((Math.max(pathMaxAbs(),Math.sqrt(T))+0.4)*2)/2;
+
+  var state={ s:1, t:4, past:true, mark:true };
+  var chart=null, ZOOM=1, dragWired=false;
+
+  function seg(k0,k1){ var a=[],k; for(k=k0;k<=k1;k++){ a.push({x:k*DT,y:PATH[k]}); } return a; }
+  function datasets(){ var isx=idxAt(state.s), itx=idxAt(state.t), d=[];
+    d.push({ label:'平均0', data:[{x:0,y:0},{x:T,y:0}], borderColor:TAN, borderWidth:1.3*ZOOM, borderDash:[5,4], pointRadius:0, showLine:true, tension:0, order:7 });
+    d.push({ label:'t より先', data:seg(itx,M), borderColor:GRAY, borderWidth:1.1*ZOOM, pointRadius:0, showLine:true, tension:0, order:5 });
+    d.push({ label:'増分 [s,t]', data:seg(isx,itx), borderColor:BLUE, borderWidth:2.0*ZOOM, pointRadius:0, showLine:true, tension:0, order:3 });
+    d.push({ label:'共有された過去 [0,s]', data:seg(0,isx), borderColor:NAVY, borderWidth:2.6*ZOOM, pointRadius:0, showLine:true, tension:0, order:2 });
+    return d; }
+
+  var markPlugin={ id:'stmarks',
+    beforeDatasetsDraw:function(c){ if(!state.past) return; var xs=c.scales.x, ar=c.chartArea, ctx=c.ctx;
+      var x0=xs.getPixelForValue(0), xr=xs.getPixelForValue(state.s);
+      ctx.save(); ctx.fillStyle='rgba(20,49,80,0.08)'; ctx.fillRect(x0,ar.top,xr-x0,ar.bottom-ar.top); ctx.restore(); },
+    afterDatasetsDraw:function(c){ var xs=c.scales.x, ys=c.scales.y, ar=c.chartArea, ctx=c.ctx;
+      var Ws=Wat(state.s), Wt=Wat(state.t);
+      function vline(v,col,dash,w){ var px=xs.getPixelForValue(v); ctx.save(); ctx.strokeStyle=col; ctx.lineWidth=w; if(dash)ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(px,ar.top); ctx.lineTo(px,ar.bottom); ctx.stroke(); ctx.restore(); }
+      function lbl(txt,x,y,col,size){ ctx.save(); ctx.font='700 '+Math.round((size||12)*ZOOM)+'px "Zen Kaku Gothic New",sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.lineWidth=3.6; ctx.strokeStyle='rgba(255,255,255,0.92)'; ctx.strokeText(txt,x,y); ctx.fillStyle=col; ctx.fillText(txt,x,y); ctx.restore(); }
+      function dot(v,wv,col){ var px=xs.getPixelForValue(v), py=ys.getPixelForValue(wv); ctx.save(); ctx.fillStyle=col; ctx.strokeStyle='#fff'; ctx.lineWidth=1.6; ctx.beginPath(); ctx.arc(px,py,5*ZOOM,0,7); ctx.fill(); ctx.stroke(); ctx.restore(); }
+      if(state.past){ lbl('共有された過去', (xs.getPixelForValue(0)+xs.getPixelForValue(state.s))/2, ar.top+13*ZOOM, '#3f5d80', 11.5); }
+      if(state.mark){
+        vline(state.s, NAVY, null, 1.7*ZOOM);
+        vline(state.t, GRAY, [5,4], 1.6*ZOOM);
+        dot(state.s, Ws, NAVY);
+        dot(state.t, Wt, BLUE);
+        var pxs=xs.getPixelForValue(state.s), pxt=xs.getPixelForValue(state.t), near=Math.abs(pxs-pxt)<26;
+        lbl('s', pxs-(near?7:0), ar.bottom-11*ZOOM, NAVY, 12.5);
+        lbl('t', pxt+(near?7:0), ar.bottom-11*ZOOM, '#6b6a66', 12.5);
+        lbl('W(s)', pxs, ys.getPixelForValue(Ws)-15*ZOOM, NAVY, 11.5);
+        lbl('W(t)', pxt, ys.getPixelForValue(Wt)-15*ZOOM, BLUE, 11.5);
+      } } };
+
+  function readouts(){ var s=state.s, t=state.t, mn=Math.min(s,t), corr=Math.sqrt(s/t);
+    document.getElementById('outs').textContent=r1(s);
+    document.getElementById('outt').textContent=r1(t);
+    document.getElementById('m-s').textContent=r1(s);
+    document.getElementById('m-cov').textContent=r1(mn);
+    document.getElementById('m-corr').textContent=r1(corr);
+    Edu.setMath('f-live', '\\operatorname{Cov}=\\min('+r1(s)+','+r1(t)+')='+r1(mn)+',\\quad \\operatorname{Corr}=\\sqrt{'+r1(s)+'/'+r1(t)+'}\\approx '+r1(corr)); }
+
+  function wireDrag(){ if(dragWired||!chart||!Edu.makeDraggable) return; dragWired=true;
+    Edu.makeDraggable(chart,
+      function(){ return [ {x:state.s,y:Wat(state.s),id:'s'}, {x:state.t,y:Wat(state.t),id:'t'} ]; },
+      function(id,x){ var v=Math.round(Math.max(0.2,Math.min(T,x))/0.1)*0.1; v=Math.round(v*10)/10;
+        if(id==='s'){ state.s=v; if(state.s>state.t) state.t=state.s; }
+        else { state.t=v; if(state.t<state.s) state.s=state.t; }
+        syncControls(); rebuild(); },
+      { radius:22, clampX:[0,T] });
+  }
+
+  function rebuild(){ readouts(); if(typeof Chart==='undefined') return;
+    if(!chart){ chart=new Chart(document.getElementById('chart'),{ type:'line', data:{datasets:datasets()}, plugins:[markPlugin],
+      options:{ responsive:true, maintainAspectRatio:false, animation:false,
+        plugins:{ legend:{display:false}, tooltip:{enabled:false} },
+        scales:{ x:{ type:'linear', min:0, max:T, grid:{color:'rgba(20,30,45,0.06)'}, ticks:{color:TICK,font:{size:12},maxTicksLimit:9}, title:{display:true,text:'時刻',color:TICK,font:{size:12}} },
+                  y:{ type:'linear', min:-YM, max:YM, grid:{color:function(c){return c.tick.value===0?'#c9c7c1':'rgba(20,30,45,0.06)';},lineWidth:function(c){return c.tick.value===0?1.4:1;}}, ticks:{color:TICK,font:{size:12}}, title:{display:true,text:'位置',color:TICK,font:{size:12}} } } } });
+      wireDrag();
+    } else { chart.data.datasets=datasets(); chart.update('none'); } }
+
+  function syncControls(){ document.getElementById('ssl').value=state.s; document.getElementById('tsl').value=state.t;
+    document.querySelectorAll('.qp').forEach(function(b){ b.classList.toggle('active', parseFloat(b.dataset.s)===state.s && parseFloat(b.dataset.t)===state.t); }); }
+
+  var ssl=document.getElementById('ssl'), tsl=document.getElementById('tsl');
+  ssl.addEventListener('input',function(){ state.s=parseFloat(this.value); if(state.s>state.t) state.t=state.s; syncControls(); rebuild(); });
+  tsl.addEventListener('input',function(){ state.t=parseFloat(this.value); if(state.t<state.s) state.s=state.t; syncControls(); rebuild(); });
+  document.querySelectorAll('.qp').forEach(function(b){ b.addEventListener('click',function(){ state.s=parseFloat(this.dataset.s); state.t=parseFloat(this.dataset.t); syncControls(); rebuild(); }); });
+  document.getElementById('t-past').addEventListener('change',function(){ state.past=this.checked; rebuild(); });
+  document.getElementById('t-mark').addEventListener('change',function(){ state.mark=this.checked; rebuild(); });
+  syncControls(); rebuild();
+
+  /* zoom */
+  var zoomOv=document.getElementById('zoom'), zhost=document.getElementById('zoom-host'), curFig=null, phn=null;
+  function redrawZoom(){ if(!chart) return; var z=ZOOM, S=chart.options.scales;
+    S.x.ticks.font.size=Math.round(12*z); S.x.title.font.size=Math.round(12*z); S.y.ticks.font.size=Math.round(12*z); S.y.title.font.size=Math.round(12*z);
+    chart.data.datasets=datasets(); chart.resize(); chart.update('none'); }
+  function openZoom(id){ var fig=document.getElementById(id); if(!fig)return; curFig=fig; phn=document.createElement('div'); fig.parentNode.insertBefore(phn,fig);
+    zhost.appendChild(fig); fig.classList.add('zoomed'); zoomOv.classList.add('open'); document.body.style.overflow='hidden'; ZOOM=1.8; setTimeout(redrawZoom,40); }
+  function closeZoom(){ if(!curFig)return; curFig.classList.remove('zoomed'); phn.parentNode.insertBefore(curFig,phn); phn.remove(); zoomOv.classList.remove('open'); document.body.style.overflow=''; curFig=null; phn=null; ZOOM=1; setTimeout(redrawZoom,40); }
+  document.querySelectorAll('.fig-zoom').forEach(function(b){ b.addEventListener('click',function(){ openZoom(this.dataset.fig); }); });
+  var zc=document.getElementById('zoom-close'); if(zc) zc.addEventListener('click', closeZoom);
+  if(zoomOv) zoomOv.addEventListener('click',function(e){ if(e.target===zoomOv) closeZoom(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&zoomOv&&zoomOv.classList.contains('open')) closeZoom(); });
+
+  /* modal chart: covariance function min(s,t) with s fixed vs diagonal t */
+  var mchart=null;
+  function buildModalChart(){ if(mchart||typeof Chart==='undefined') return; var sFix=2;
+    mchart=new Chart(document.getElementById('m-chart'),{ type:'line',
+      data:{ datasets:[ { label:'対角線 t', data:[{x:0,y:0},{x:T,y:T}], borderColor:TAN, borderWidth:1.9, borderDash:[5,4], pointRadius:0, tension:0 },
+                        { label:'Cov=min(s,t)', data:[{x:0,y:0},{x:sFix,y:sFix},{x:T,y:sFix}], borderColor:NAVY, borderWidth:2.7, pointRadius:[0,4,0], pointBackgroundColor:NAVY, tension:0 } ] },
+      options:{ responsive:true, maintainAspectRatio:false, animation:false, plugins:{legend:{display:false},tooltip:{enabled:false}},
+        scales:{ x:{type:'linear',min:0,max:T,grid:{color:'rgba(20,30,45,0.06)'},ticks:{stepSize:1,color:TICK,font:{size:12}},title:{display:true,text:'時刻 t（s=2 に固定）',color:TICK,font:{size:12}}},
+                 y:{type:'linear',min:0,max:T,grid:{color:'rgba(20,30,45,0.06)'},ticks:{stepSize:1,color:TICK,font:{size:12}},title:{display:true,text:'共分散',color:TICK,font:{size:12}}} } } }); }
+  var modal=Edu.EduModal('overlay', function(){ buildModalChart(); if(mchart) setTimeout(function(){ mchart.resize(); },70); });
+  document.getElementById('open-basics').addEventListener('click', modal.open);
+  document.getElementById('modal-close').addEventListener('click', modal.close);
+})();
+</script>
+<div class="hk-ov" id="hk-ov" role="dialog" aria-modal="true" aria-label="補足">
+  <div class="hk-card">
+    <div class="hk-head"><div><p class="hk-k">補足</p><h4>—</h4></div>
+      <button class="hk-close" aria-label="補足を閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div class="hk-body"></div>
+  </div>
+</div>
+<script>
+/* ===================== HOSOKU（補足）— kit-native pop-outs（紺アカデミックに翻案した /hosoku 層）====
+   この <script> = 補足レイヤーのエンジン本体。helpers（rrect/plate/arrow/fit/para）と A バンドル、
+   open/close/P-scan/チップ配線は KEEP VERBATIM。差し替えるのは下の HK={...} の中身だけ（FILL）。
+   各エントリ: { k:小ラベル, title:大見出し, html:本文（prose+検算 hk-num+目から鱗 hk-key+図枠 FW()）,
+   fig:function(cv,A){ …動く canvas… } }。チップは本文中に <button class="hk-chip" data-hk="KEY">。
+   開いている間 P で本文 <b>/<strong> のマーカーが左→右に走る。詳細は reference/hosoku-layer.md。
+   ================================================================================================ */
+(function(){
+  if(!window.Edu) return;
+  var DEG=Math.PI/180, R2=Math.SQRT1_2;
+  var NAVY='#143150', BLUE='#2f5d8e', TAN='#9a8f7e', GRAY='#8d8c87', GREEN='#1f6f4f', SLATE='#8a8f9c';
+  function rrect(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+  function plate(c,t,x,y,col,b){ b=b||12.5; c.save(); c.font='700 '+b+'px "Zen Kaku Gothic New",sans-serif'; var w=c.measureText(t).width,p=b*0.42,ph=b+6;
+    c.fillStyle='rgba(255,255,255,0.95)'; rrect(c,x-w/2-p,y-ph/2,w+2*p,ph,6); c.fill(); c.strokeStyle='rgba(20,30,45,0.08)'; c.lineWidth=1; rrect(c,x-w/2-p,y-ph/2,w+2*p,ph,6); c.stroke();
+    c.fillStyle=col; c.textAlign='center'; c.textBaseline='middle'; c.fillText(t,x,y); c.restore(); }
+  function arrow(c,x1,y1,x2,y2,col,w,dash){ var a=Math.atan2(y2-y1,x2-x1),L=Math.hypot(x2-x1,y2-y1),h=Math.min(11,Math.max(6,L*0.26)),s=0.4,bx=x2-h*0.86*Math.cos(a),by=y2-h*0.86*Math.sin(a);
+    c.save(); c.strokeStyle=col; c.fillStyle=col; c.lineWidth=w; c.lineCap='round'; c.lineJoin='round'; c.setLineDash(dash||[]); c.beginPath(); c.moveTo(x1,y1); c.lineTo(bx,by); c.stroke(); c.setLineDash([]);
+    c.beginPath(); c.moveTo(x2,y2); c.lineTo(x2-h*Math.cos(a-s),y2-h*Math.sin(a-s)); c.lineTo(x2-h*Math.cos(a+s),y2-h*Math.sin(a+s)); c.closePath(); c.fill(); c.restore(); }
+  function fit(cv){ var wrap=cv.parentNode, w=wrap.clientWidth||340, W=Math.max(260,Math.min(w,380)), H=Math.round(W*0.72), dpr=window.devicePixelRatio||1;
+    cv.style.width=W+'px'; cv.style.height=H+'px'; cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); var c=cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0); return {ctx:c,W:W,H:H}; }
+  function para(c,W,H,fn,roots,curX){ var L0=-1,L1=6,pad=26;
+    function X(l){ return pad+(l-L0)/(L1-L0)*(W-2*pad); }
+    var ymin=1e9,ymax=-1e9,l,y; for(l=L0;l<=L1;l+=0.1){ y=fn(l); if(y<ymin)ymin=y; if(y>ymax)ymax=y; } ymin=Math.min(ymin,-0.8); ymax=Math.max(ymax,0.8); var yr=(ymax-ymin)||1;
+    function Y(y){ return H-pad-(y-ymin)/yr*(H-2*pad); }
+    c.clearRect(0,0,W,H);
+    c.strokeStyle='#c9c7c1'; c.lineWidth=1.3; c.beginPath(); c.moveTo(pad,Y(0)); c.lineTo(W-pad,Y(0)); c.stroke();
+    c.fillStyle='#74726b'; c.font='700 11px "Zen Kaku Gothic New",sans-serif'; c.textAlign='center'; c.textBaseline='middle';
+    for(l=0;l<=6;l++){ c.fillText(''+l, X(l), Y(0)+13); }
+    c.strokeStyle='#143150'; c.lineWidth=2.6; c.beginPath(); var f=true; for(l=L0;l<=L1+1e-9;l+=0.08){ y=fn(l); if(f){ c.moveTo(X(l),Y(y)); f=false; } else c.lineTo(X(l),Y(y)); } c.stroke();
+    (roots||[]).forEach(function(r){ c.fillStyle='#143150'; c.beginPath(); c.arc(X(r),Y(0),5,0,7); c.fill(); plate(c,'λ='+r,X(r),Y(0)+16,'#143150',11); });
+    if(curX!=null){ c.strokeStyle='#9a8f7e'; c.lineWidth=2; c.setLineDash([5,4]); c.beginPath(); c.moveTo(X(curX),pad-4); c.lineTo(X(curX),H-pad+4); c.stroke(); c.setLineDash([]); }
+    return {X:X,Y:Y}; }
+  var ov=document.getElementById('hk-ov'); if(!ov) return;
+  var elK=ov.querySelector('.hk-k'), elT=ov.querySelector('h4'), elBody=ov.querySelector('.hk-body'), running=false;
+  var A={ plate:plate, arrow:arrow, fit:fit, DEG:DEG, R2:R2, NAVY:NAVY, BLUE:BLUE, TAN:TAN, GRAY:GRAY, GREEN:GREEN, SLATE:SLATE,
+    raf:function(fn){ running=true; (function loop(){ if(!running) return; fn(); requestAnimationFrame(loop); })(); }, para:para };
+  var BULB='<span class="hk-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1h6c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg></span>';
+  function FW(label){ return '<div class="hk-figwrap"><canvas class="hk-fig" role="img" aria-label="'+label+'">補足の図</canvas></div>'; }
+
+  var HK={
+    why_min:{ k:'補足 ・ 共有された過去', title:'なぜ共分散が min(s,t) になるのか',
+      html:'<p>Wₜ=Wₛ+増分 なので、<b>過去 Wₛ はまるごと Wₜ の一部</b>になっている。二つの時刻が共有するのは、短いほうの区間 [0,min(s,t)] で積んだ揺れだけ。だから共分散は、その共有ぶんの分散に等しく、min(s,t) になる。s を動かすと、共有される区間の長さがそのまま共分散になるのが見える。</p>'
+        +'<div class="hk-ctl"><label>時刻 s</label><input class="hk-st" type="range" min="0.2" max="4" step="0.1" value="1" aria-label="時刻 s"><span class="hk-out">1.0</span></div>'
+        +FW('1本の標本路で、区間 [0,min(s,t)] を塗り、s を動かすと共有区間＝共分散 min(s,t) が変わる図')
+        +'<div class="hk-num">t=3 に固定。s=1 → min=1、s=2 → min=2、s=3.5（t を超える）→ min=3=t。共有されるのは、いつも短いほうの時刻ぶん。</div>'
+        +'<div class="hk-key">'+BULB+'<div>共分散は「<b>共有された過去の分散</b>」。時刻 t で新しく足された増分は、Wₛ と独立なので共分散には効かない。効くのは重なった min(s,t) だけである。</div></div>',
+      fig:function(cv,A){ var d=A.fit(cv),c=d.ctx,W=d.W,H=d.H; var root=cv.closest('.hk-card'), sl=root.querySelector('.hk-st'), out=root.querySelector('.hk-out');
+        var Tf=4, N=400, dt=Tf/N, sq=Math.sqrt(dt);
+        var Wp=(function(){ var s=778899123>>>0,pos=0,a=[0],k; for(k=1;k<=N;k++){ s=(Math.imul(s,1664525)+1013904223)>>>0; pos+=((s>>>17)&1)?sq:-sq; a.push(pos);} return a; })();
+        var tFix=3;
+        function Wat2(x){ var i=Math.max(0,Math.min(N,Math.round(x/dt))); return Wp[i]; }
+        function draw(){ var sv=parseFloat(sl.value); out.textContent=sv.toFixed(1); c.clearRect(0,0,W,H);
+          var pad=32, x0=pad, x1=W-pad, yTop=pad+8, yBot=H-pad-18;
+          var mn=1e9,mx=-1e9,i; for(i=0;i<=N;i++){ if(Wp[i]<mn)mn=Wp[i]; if(Wp[i]>mx)mx=Wp[i]; }
+          var span=Math.max(mx-mn,0.8)*1.18, mid=(mx+mn)/2, lo=mid-span/2, hi=mid+span/2;
+          function X(x){ return x0+x/Tf*(x1-x0); } function Y(y){ return yBot-(y-lo)/(hi-lo)*(yBot-yTop); }
+          var mn2=Math.min(sv,tFix);
+          c.fillStyle='rgba(20,49,80,0.11)'; c.fillRect(X(0),yTop,X(mn2)-X(0),yBot-yTop);
+          c.strokeStyle='#e0dfd9'; c.lineWidth=1; c.beginPath(); c.moveTo(x0,Y(0)); c.lineTo(x1,Y(0)); c.stroke();
+          c.strokeStyle='#143150'; c.lineWidth=1.8; c.beginPath(); for(i=0;i<=N;i++){ var xx=X(i*dt),yy=Y(Wp[i]); if(i===0)c.moveTo(xx,yy); else c.lineTo(xx,yy);} c.stroke();
+          c.save(); c.strokeStyle='#143150'; c.lineWidth=1.7; c.beginPath(); c.moveTo(X(sv),yTop); c.lineTo(X(sv),yBot); c.stroke(); c.restore();
+          c.save(); c.strokeStyle='#8d8c87'; c.lineWidth=1.6; c.setLineDash([5,4]); c.beginPath(); c.moveTo(X(tFix),yTop); c.lineTo(X(tFix),yBot); c.stroke(); c.restore();
+          c.fillStyle='#143150'; c.beginPath(); c.arc(X(sv),Y(Wat2(sv)),4.2,0,7); c.fill();
+          c.fillStyle='#2f5d8e'; c.beginPath(); c.arc(X(tFix),Y(Wat2(tFix)),4.2,0,7); c.fill();
+          A.plate(c,'s='+sv.toFixed(1),X(sv),yBot+13,'#143150',11);
+          A.plate(c,'t='+tFix.toFixed(1),X(tFix),yBot+13,'#6b6a66',11);
+          A.plate(c,'共有された過去 [0,min]',W/2,15,'#3f5d80',11.5);
+          A.plate(c,'Cov = min(s,t) = '+mn2.toFixed(1),W/2,H-11,'#143150',12.5); }
+        sl.addEventListener('input',draw); draw(); } },
+
+    use_indep:{ k:'補足 ・ 独立増分', title:'独立増分はどこで使うのか',
+      html:'<p>共分散を分解すると Cov(Wₛ,Wₜ)=Var(Wₛ)+Cov(Wₛ,増分) になる。ここで<b>過去 Wₛ と増分 Wₜ−Wₛ は、重ならない区間の伸びなので独立</b>。だから Cov(Wₛ,増分)=0 で、この交差項が消える。散布図で見ると、過去と増分の組は傾かない雲になり、共分散が 0 に近づく。</p>'
+        +'<div class="hk-ctl"><label>点の数 n</label><input class="hk-st" type="range" min="20" max="500" step="20" value="200" aria-label="点の数 n"><span class="hk-out">200</span></div>'
+        +FW('横軸が過去 W(s)、縦軸が増分 W(t)−W(s) の散布図。傾かない雲で、点を増やすほど共分散が 0 に近づく図')
+        +'<div class="hk-num">s=1、t=3 で固定。過去は N(0,1)、増分は N(0,2)。重ならない区間だから、理論上の共分散はちょうど 0。点を増やすと標本の共分散も 0 に近づく。</div>'
+        +'<div class="hk-key">'+BULB+'<div>この 0 のおかげで Cov(Wₛ,Wₜ)=Var(Wₛ)+0=s。<b>独立増分は「交差項を消す」ために使う</b>。前ページの独立増分が、そのまま共分散を min(s,t) に決めている。</div></div>',
+      fig:function(cv,A){ var d=A.fit(cv),c=d.ctx,W=d.W,H=d.H; var root=cv.closest('.hk-card'), sl=root.querySelector('.hk-st'), out=root.querySelector('.hk-out');
+        var sF=1, tF=3, sig1=Math.sqrt(sF), sig2=Math.sqrt(tF-sF);
+        var Np=500, X1=[], X2=[], s0=(2246822519)>>>0;
+        function rnd(){ s0=(Math.imul(s0,1103515245)+12345)>>>0; return ((s0>>>8)&0xffff)/0x10000; }
+        for(var i=0;i<Np;i++){ var u1=Math.max(rnd(),1e-6),u2=rnd(),r=Math.sqrt(-2*Math.log(u1)); X1.push(sig1*r*Math.cos(6.28318530718*u2)); X2.push(sig2*r*Math.sin(6.28318530718*u2)); }
+        function draw(){ var n=parseInt(sl.value,10); out.textContent=n; c.clearRect(0,0,W,H);
+          var pad=34, cx=W/2, cy=H/2+2, S=(Math.min(W,H)/2-pad)/3.4;
+          c.strokeStyle='#d8d7d1'; c.lineWidth=1; c.beginPath(); c.moveTo(pad,cy); c.lineTo(W-pad,cy); c.moveTo(cx,pad+10); c.lineTo(cx,H-pad); c.stroke();
+          var sx=0,sy=0,sxy=0,j;
+          for(j=0;j<n;j++){ var a=X1[j],b=X2[j]; sx+=a; sy+=b; sxy+=a*b; c.fillStyle='rgba(47,93,142,0.5)'; c.beginPath(); c.arc(cx+a*S,cy-b*S,2.4,0,7); c.fill(); }
+          var cov=sxy/n-(sx/n)*(sy/n), near=(Math.abs(cov)<0.15);
+          A.plate(c,'W(s)（過去）',W-pad-6,cy+12,'#5b6675',10.5);
+          A.plate(c,'増分',cx,pad+4,'#5b6675',10.5);
+          A.plate(c,'Cov(過去, 増分) ≈ '+(cov>=0?'+':'')+cov.toFixed(2),W/2,H-13,near?'#1f6f4f':'#5b6675',12);
+          A.plate(c,'独立 → 傾かない雲',W/2,15,'#5b6675',11.5); }
+        sl.addEventListener('input',draw); draw(); } },
+
+    corr_sqrt:{ k:'補足 ・ 相関 √(s/t)', title:'なぜ相関が √(s/t) になるのか',
+      html:'<p>相関は、共分散 min(s,t)＝s を、二つの標準偏差の積 √(s·t) で割ったものである。s/√(s·t)＝√(s/t)。<b>s=t なら 1、s が t よりずっと小さいと 0 に近づく</b>。t を固定して s を動かすと、下の曲線のように、s=t で 1、s→0 で 0 に向かう。</p>'
+        +'<div class="hk-ctl"><label>時刻 s</label><input class="hk-st" type="range" min="0.05" max="4" step="0.05" value="1" aria-label="時刻 s"><span class="hk-out">1.00</span></div>'
+        +FW('横軸が s、縦軸が相関。t=4 に固定し、相関 √(s/t) が s=t で 1、s→0 で 0 に向かう曲線')
+        +'<div class="hk-num">t=4 に固定。s=4 → √(4/4)=1、s=1 → √(1/4)=0.5、s=0.04 → √(0.01)=0.1。分子が共有ぶん s、分母が全体の尺度 √(s·t)。</div>'
+        +'<div class="hk-key">'+BULB+'<div>相関は「<b>共有ぶん s を、全体の幾何平均 √(s·t) で割った量</b>」。分子は min(s,t)、分母は二つの標準偏差の積。だから √(s/t) という簡潔な形になる。</div></div>',
+      fig:function(cv,A){ var d=A.fit(cv),c=d.ctx,W=d.W,H=d.H; var root=cv.closest('.hk-card'), sl=root.querySelector('.hk-st'), out=root.querySelector('.hk-out');
+        var tF=4;
+        function draw(){ var sv=parseFloat(sl.value); out.textContent=sv.toFixed(2); c.clearRect(0,0,W,H);
+          var pad=36, x0=pad, x1=W-pad, y0=H-pad-6, y1=pad+6;
+          function X(v){ return x0+v/tF*(x1-x0); } function Y(v){ return y0-v*(y0-y1); }
+          c.strokeStyle='#c9c7c1'; c.lineWidth=1.2; c.beginPath(); c.moveTo(x0,y0); c.lineTo(x1,y0); c.moveTo(x0,y0); c.lineTo(x0,y1); c.stroke();
+          c.fillStyle='#a7a59e'; c.font='600 10.5px "Zen Kaku Gothic New",sans-serif'; c.textAlign='center'; c.textBaseline='alphabetic';
+          var g; for(g=0;g<=tF;g++){ c.fillText(''+g,X(g),y0+13); }
+          c.textAlign='right'; c.fillText('1',x0-5,Y(1)+3); c.fillText('0',x0-5,Y(0)+3);
+          c.strokeStyle='#143150'; c.lineWidth=2.6; c.beginPath(); var v,first=true; for(v=0;v<=tF+1e-9;v+=0.04){ var yy=Math.sqrt(v/tF); if(first){c.moveTo(X(v),Y(yy));first=false;} else c.lineTo(X(v),Y(yy)); } c.stroke();
+          var cv2=Math.sqrt(sv/tF);
+          c.strokeStyle='#8d8c87'; c.lineWidth=1; c.setLineDash([3,3]); c.beginPath(); c.moveTo(X(sv),y0); c.lineTo(X(sv),Y(cv2)); c.stroke(); c.setLineDash([]);
+          c.fillStyle='#143150'; c.beginPath(); c.arc(X(sv),Y(cv2),4.4,0,7); c.fill();
+          A.plate(c,'Corr = '+cv2.toFixed(2),X(sv),Y(cv2)-13,'#143150',11.5);
+          A.plate(c,'s='+sv.toFixed(2),X(sv),y0+13,'#143150',10.5);
+          A.plate(c,'Corr=√(s/t)，t=4 固定',W/2,15,'#5b6675',11.5); }
+        sl.addEventListener('input',draw); draw(); } },
+
+    future_decay:{ k:'補足 ・ 未来ほど薄い', title:'未来ほど過去への依存が薄いのか',
+      html:'<p>s を固定して t だけ伸ばすと、<b>共分散 min(s,t)=s は一定のまま</b>だが、<b>相関 √(s/t) は下がっていく</b>。未来が長いほど、そのぶん新しい独立な揺れが積もり、過去との相対的な結びつきは薄れる。絶対的な連動（共分散）は変わらず、相対的な連動（相関）だけが減衰する。</p>'
+        +'<div class="hk-ctl"><label>時刻 t</label><input class="hk-st" type="range" min="1" max="9" step="0.5" value="4" aria-label="時刻 t"><span class="hk-out">4.0</span></div>'
+        +FW('横軸が t、縦軸が大きさ。s=1 に固定し、共分散 1 は平ら、相関 √(1/t) は t とともに下がる二本の線')
+        +'<div class="hk-num">s=1 に固定。t=1 → 相関 1、t=4 → 0.5、t=9 → 0.33。共分散はずっと 1、相関だけが √(1/t) で下がる。</div>'
+        +'<div class="hk-key">'+BULB+'<div>過去は未来に丸ごと含まれる（<b>共分散 s は一定</b>）。それでも未来が長いほど新しい揺れが積もるので、<b>相関は √(s/t) で薄れる</b>。この減衰が、過程の記憶の弱まり方を表す。</div></div>',
+      fig:function(cv,A){ var d=A.fit(cv),c=d.ctx,W=d.W,H=d.H; var root=cv.closest('.hk-card'), sl=root.querySelector('.hk-st'), out=root.querySelector('.hk-out');
+        var sF=1, t0=1, t1=9, maxY=1.3;
+        function draw(){ var tv=parseFloat(sl.value); out.textContent=tv.toFixed(1); c.clearRect(0,0,W,H);
+          var pad=36, x0=pad, x1=W-pad, y0=H-pad-6, y1=pad+8;
+          function X(v){ return x0+(v-t0)/(t1-t0)*(x1-x0); } function Y(v){ return y0-v/maxY*(y0-y1); }
+          c.strokeStyle='#c9c7c1'; c.lineWidth=1.2; c.beginPath(); c.moveTo(x0,y0); c.lineTo(x1,y0); c.moveTo(x0,y0); c.lineTo(x0,y1); c.stroke();
+          c.fillStyle='#a7a59e'; c.font='600 10.5px "Zen Kaku Gothic New",sans-serif'; c.textAlign='center'; c.textBaseline='alphabetic';
+          var g; for(g=1;g<=9;g+=2){ c.fillText(''+g,X(g),y0+13); }
+          c.textAlign='right'; c.fillText('1',x0-5,Y(1)+3);
+          // 共分散 = s = 1 (flat navy)
+          c.strokeStyle='#143150'; c.lineWidth=2.4; c.beginPath(); c.moveTo(X(t0),Y(sF)); c.lineTo(X(t1),Y(sF)); c.stroke();
+          // 相関 = sqrt(s/t) (decaying blue)
+          c.strokeStyle='#2f5d8e'; c.lineWidth=2.6; c.beginPath(); var v,first=true; for(v=t0;v<=t1+1e-9;v+=0.05){ var yy=Math.sqrt(sF/v); if(first){c.moveTo(X(v),Y(yy));first=false;} else c.lineTo(X(v),Y(yy)); } c.stroke();
+          var corr=Math.sqrt(sF/tv);
+          c.strokeStyle='#8d8c87'; c.lineWidth=1; c.setLineDash([3,3]); c.beginPath(); c.moveTo(X(tv),y0); c.lineTo(X(tv),Y(Math.max(corr,sF))); c.stroke(); c.setLineDash([]);
+          c.fillStyle='#2f5d8e'; c.beginPath(); c.arc(X(tv),Y(corr),4.4,0,7); c.fill();
+          c.fillStyle='#143150'; c.beginPath(); c.arc(X(tv),Y(sF),4,0,7); c.fill();
+          A.plate(c,'Cov = 1（一定）',X(6.4),Y(sF)-13,'#143150',11);
+          A.plate(c,'Corr = '+corr.toFixed(2),X(tv),Y(corr)-13,'#2f5d8e',11.5);
+          A.plate(c,'t='+tv.toFixed(1),X(tv),y0+13,'#5b6675',10.5);
+          A.plate(c,'s=1 固定：Cov 一定・Corr は √(1/t) で減衰',W/2,15,'#5b6675',11); }
+        sl.addEventListener('input',draw); draw(); } }
+  };
+
+  function open(key){ var e=HK[key]; if(!e) return; running=false;
+    elK.textContent=e.k||'補足'; elT.textContent=e.title; elBody.innerHTML=e.html; Edu.renderAllMath(elBody);
+    var cv=elBody.querySelector('canvas.hk-fig'); if(cv&&e.fig){ setTimeout(function(){ e.fig(cv,A); },20); }
+    ov.classList.add('open'); document.body.style.overflow='hidden'; }
+  function close(){ running=false; ov.classList.remove('open'); document.body.style.overflow=''; }
+  // P-scan: 本文 prose の <b>/<strong> の紺マーカーを左→右へ再走査する
+  function sweep(){ var bs=elBody.querySelectorAll('p b, p strong');
+    bs.forEach(function(b){ b.classList.remove('hk-pop'); b.style.removeProperty('--d'); });
+    void elBody.offsetWidth;
+    bs.forEach(function(b,k){ b.style.setProperty('--d',(k*0.08)+'s'); b.classList.add('hk-pop'); }); }
+  ov.addEventListener('click',function(e){ if(e.target===ov) close(); });
+  ov.querySelector('.hk-close').addEventListener('click', close);
+  document.addEventListener('keydown',function(e){ if(!ov.classList.contains('open')) return;
+    if(e.key==='Escape'){ close(); return; }
+    if(e.key==='p'||e.key==='P'){ e.preventDefault(); sweep(); } });
+  document.querySelectorAll('.hk-chip').forEach(function(c){ c.addEventListener('click',function(){ open(c.getAttribute('data-hk')); }); });
+})();
+
+</script>
+</body>
+</html>

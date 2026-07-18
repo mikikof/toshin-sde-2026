@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>確率微分方程式への道 ― ランダムウォークからブラック=ショールズへ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#ffffff; --page-bg:#f5f4f1; --subtle:#f7f6f3;
+    --ink:#2b2a28; --ink-soft:#494843; --ink-faint:#74736e;
+    --line:#e8e7e3; --line-2:#dedcd6;
+    --navy:#1f3f63; --navy-deep:#143150; --navy-mid:#2f5d8e;
+    --navy-tint:#eef2f8; --navy-tint-bd:#d4dfee;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--page-bg); font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,sans-serif; color:var(--ink); font-weight:500; line-height:1.75; font-feature-settings:"palt" 1;}
+  .page{max-width:760px; margin:36px auto; background:var(--paper); border:1px solid var(--line); border-radius:14px; box-shadow:0 1px 3px rgba(20,30,45,.05), 0 8px 28px rgba(20,30,45,.05); padding:52px 56px 44px;}
+  .kicker{font-size:13px; color:var(--ink-soft); margin-bottom:14px}
+  .badge{display:inline-block; background:var(--navy-tint); border:1px solid var(--navy-tint-bd); color:var(--navy); font-size:12px; font-weight:500; padding:3px 11px; border-radius:6px; letter-spacing:.02em}
+  h1{font-size:31px; font-weight:700; color:var(--navy-deep); line-height:1.32; letter-spacing:-.01em; margin:0 0 12px}
+  .lead{font-size:16px; color:var(--ink-soft); margin:0 0 12px}
+  .arc{font-size:13.5px; color:var(--ink-faint); background:var(--subtle); border:1px solid var(--line); border-radius:9px; padding:12px 16px; margin:0 0 28px; line-height:1.85}
+  .arc b{color:var(--navy)}
+  .list{display:flex; flex-direction:column; gap:18px}
+  a.card{display:flex; gap:20px; align-items:flex-start; text-decoration:none; color:inherit; background:#fff; border:1px solid var(--line-2); border-radius:12px; padding:24px 24px; transition:.14s}
+  a.card:hover{border-color:var(--navy-mid); box-shadow:0 2px 12px rgba(20,30,45,.08); transform:translateY(-1px)}
+  .num{flex:none; width:54px; height:54px; border-radius:11px; background:var(--navy-tint); border:1px solid var(--navy-tint-bd); color:var(--navy-deep); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:14px; text-align:center; line-height:1.15}
+  .body{flex:1; min-width:0}
+  .ct{font-size:19px; font-weight:700; color:var(--navy-deep); margin-bottom:4px}
+  .cd{font-size:14px; color:var(--ink-soft); margin:0}
+  .topics{margin-top:10px; display:flex; flex-wrap:wrap; gap:7px}
+  .topics span{font-size:12px; color:var(--ink-faint); background:var(--subtle); border:1px solid var(--line); border-radius:5px; padding:2px 8px}
+  .go{flex:none; align-self:center; color:var(--ink-faint); display:flex}
+  a.card:hover .go{color:var(--navy)}
+  .go svg{width:22px; height:22px}
+  hr.div{border:none; border-top:1px solid var(--line); margin:30px 0 14px}
+  .foot{font-size:12px; color:var(--ink-faint); line-height:1.7}
+  @media (max-width:600px){ .page{padding:32px 20px 28px; margin:14px; border-radius:12px} h1{font-size:25px} a.card{padding:18px} .num{width:46px;height:46px} }
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="kicker"><span class="badge">東進 夏期講習</span></div>
+  <h1>確率微分方程式への道 ― ランダムウォークからブラック=ショールズへ</h1>
+  <p class="lead">コイン投げの単純な足し算から出発し、ブラウン運動・伊藤の公式を経て、オプションの値段（ブラック=ショールズ）まで。動く図と数式でたどる、高校数学と大学数学のブリッジ教材。</p>
+  <p class="arc"><b>第1回</b> √n → √Δt → ブラウン運動 → 二次変分 → (dW)²=dt<br><b>第2回</b> 伊藤の公式 → 幾何ブラウン運動を解く → 対数正規 → 複製 → ブラック=ショールズ</p>
+
+  <div class="list">
+    <a class="card" href="l1/index.html">
+      <div class="num">第1回</div>
+      <div class="body">
+        <div class="ct">ランダムウォークとブラウン運動</div>
+        <p class="cd">コイン投げが描く道の √n から、連続時間の揺れ（ブラウン運動）、道の粗さ（二次変分）、そして (dW)²=dt までを 10 のツールでたどる。</p>
+        <div class="topics"><span>√n の登場</span><span>√Δt の必然</span><span>ブラウン運動</span><span>二次変分</span><span>(dW)²=dt</span></div>
+      </div>
+      <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+    <a class="card" href="l2/index.html">
+      <div class="num">第2回</div>
+      <div class="body">
+        <div class="ct">伊藤の公式とブラック=ショールズ</div>
+        <p class="cd">(dW)²=dt から伊藤の公式を立て、株価の方程式（幾何ブラウン運動）を解き、複製の考えでオプションの値段（ブラック=ショールズ）までを 10 のツールでたどる。</p>
+        <div class="topics"><span>伊藤の公式</span><span>GBM を解く</span><span>対数正規</span><span>複製で μ が消える</span><span>C=SΦ(d₁)−Ke⁻ʳᵗΦ(d₂)</span></div>
+      </div>
+      <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+  </div>
+
+  <hr class="div">
+  <p class="foot">高校数学（確率・数列・微積分・正規分布）と大学数学（確率過程・確率解析・数理ファイナンス）のブリッジとして作成。各ページは自己完結の単一 HTML で、右上の LaTeX トグルを押すと数式のコピーボタンが出る。URL を知っていれば誰でも閲覧できます（認証なし）。</p>
+</main>
+</body>
+</html>

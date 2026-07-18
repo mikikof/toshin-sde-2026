@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>連続なのに、どこでも微分できない ― ブラウン運動の非可微分性</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+  :root{
+    --paper:#ffffff; --page-bg:#f5f4f1; --subtle:#f7f6f3;
+    --ink:#2b2a28; --ink-soft:#494843; --ink-faint:#74736e;
+    --line:#e8e7e3; --line-2:#dedcd6;
+    --navy:#1f3f63; --navy-deep:#143150; --navy-mid:#2f5d8e;
+    --navy-tint:#eef2f8; --navy-tint-bd:#d4dfee;
+    --warm:#b45309; --radius:8px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0; background:var(--page-bg); font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,sans-serif; color:var(--ink); font-weight:500; line-height:1.75; font-feature-settings:"palt" 1;}
+  .page{max-width:780px; margin:28px auto; background:var(--paper); border:1px solid var(--line); border-radius:14px; box-shadow:0 1px 3px rgba(20,30,45,.05), 0 8px 28px rgba(20,30,45,.05); padding:48px 56px 44px;}
+  .kicker{font-size:13px; color:var(--ink-soft); margin-bottom:14px; display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+  .badge{display:inline-block; background:var(--navy-tint); border:1px solid var(--navy-tint-bd); color:var(--navy); font-size:12px; font-weight:500; padding:3px 11px; border-radius:6px; letter-spacing:.02em}
+  h1{font-size:30px; font-weight:700; color:var(--navy-deep); line-height:1.32; letter-spacing:-.01em; margin:0 0 12px}
+  .lead{font-size:16px; color:var(--ink-soft); margin:0 0 18px}
+  h2{font-size:19px; font-weight:700; color:var(--navy-deep); margin:34px 0 14px; display:flex; align-items:center; gap:10px}
+  h2 .bar{width:4px; height:18px; border-radius:2px; background:var(--navy); flex:none}
+  p{margin:10px 0}
+  details{border:1px solid var(--line-2); border-radius:var(--radius); background:#fff; margin:16px 0}
+  summary{list-style:none; cursor:pointer; padding:12px 16px; font-weight:500; color:var(--navy-deep); display:flex; align-items:center; gap:10px; user-select:none}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:""; width:0; height:0; border-left:6px solid var(--ink-faint); border-top:5px solid transparent; border-bottom:5px solid transparent; transition:transform .15s; flex:none}
+  details[open] summary::before{transform:rotate(90deg)}
+  summary:hover{background:var(--subtle); border-radius:var(--radius)}
+  .d-body{padding:4px 18px 16px 32px; border-top:1px solid var(--line); color:var(--ink)}
+  .callout{display:flex; gap:13px; background:var(--subtle); border:1px solid var(--line); border-radius:var(--radius); padding:14px 16px}
+  .callout.navy{background:var(--navy-tint); border-color:var(--navy-tint-bd)}
+  .callout .ico{flex:none; color:var(--navy); margin-top:2px; display:flex}
+  .callout .ttl{font-weight:700; color:var(--navy-deep); margin:0 0 3px; font-size:15px}
+  .callout p{margin:0}
+  .intro{align-items:center; flex-wrap:wrap}
+  .btn-primary{background:var(--navy); color:#fff; border:none; border-radius:8px; padding:9px 17px; font-family:inherit; font-size:14px; font-weight:500; cursor:pointer; white-space:nowrap; transition:.13s; display:inline-flex; align-items:center; gap:7px}
+  .btn-primary:hover{background:var(--navy-deep)}
+  .btn-primary svg{width:16px; height:16px}
+  .fbox{background:var(--subtle); border:1px solid var(--line); border-radius:var(--radius); padding:8px 18px}
+  .frow{display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:11px 0}
+  .frow + .frow{border-top:1px dashed var(--line-2)}
+  .flab{font-size:13px; color:var(--ink-soft); min-width:104px; font-weight:500}
+  .fmath{font-size:17px; color:var(--ink)}
+  .cpy{margin-left:auto; display:inline-flex; align-items:center; gap:5px; border:1px solid var(--line-2); background:#fff; color:var(--ink-soft); border-radius:6px; padding:3px 9px; font-family:inherit; font-size:11.5px; cursor:pointer; transition:.12s; white-space:nowrap}
+  .cpy:hover{background:var(--subtle); border-color:var(--navy-mid); color:var(--navy)}
+  .cpy.done{background:var(--navy-tint); border-color:var(--navy-tint-bd); color:var(--navy)}
+  .cpy svg{width:13px; height:13px}
+  /* admin mode: LaTeX copy buttons are hidden by default (clean for presentation);
+     the top-right toggle reveals them for slide-making. */
+  body:not(.admin) .cpy{display:none !important}
+  .admin-toggle{position:fixed; top:14px; right:16px; z-index:900; display:inline-flex; align-items:center; gap:7px; background:#fff; color:var(--ink-faint); border:1px solid var(--line-2); border-radius:999px; padding:6px 13px 6px 11px; font-family:inherit; font-size:12px; font-weight:700; letter-spacing:.02em; cursor:pointer; box-shadow:0 1px 3px rgba(20,30,45,.07); transition:.14s}
+  .admin-toggle:hover{color:var(--navy); border-color:var(--navy-mid)}
+  .admin-toggle svg{width:14px; height:14px}
+  .admin-toggle .dot{width:7px; height:7px; border-radius:50%; background:#cfcdc7; transition:.14s; flex:none}
+  body.admin .admin-toggle{background:var(--navy); color:#fff; border-color:var(--navy); box-shadow:0 2px 8px rgba(20,30,45,.18)}
+  body.admin .admin-toggle .dot{background:#fff}
+  @media print{ .admin-toggle{display:none} }
+  .panel{border:1px solid var(--line-2); border-radius:10px; padding:18px 20px; background:#fff}
+  .ctl-row{display:flex; align-items:center; gap:14px; margin-bottom:14px}
+  .ctl-row label.sl{font-size:14px; color:var(--ink-soft); white-space:nowrap; font-weight:500}
+  input[type=range]{flex:1; accent-color:var(--navy); height:22px}
+  .sl-out{font-size:16px; font-weight:700; color:var(--navy-deep); min-width:38px; text-align:right; font-feature-settings:"tnum"}
+  .qrow{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:6px}
+  .qcap{font-size:12px; color:var(--ink-faint); margin-right:2px}
+  .qbtn{font-size:13.5px; padding:5px 14px; border-radius:7px; border:1px solid var(--line-2); background:#fff; color:var(--ink); cursor:pointer; font-family:inherit; transition:.12s}
+  .qbtn:hover{background:var(--subtle); border-color:var(--navy-mid)}
+  .qbtn.active{background:var(--navy); color:#fff; border-color:var(--navy)}
+  .switches{display:flex; flex-wrap:wrap; gap:22px; margin-top:16px; padding-top:15px; border-top:1px solid var(--line)}
+  .sw{position:relative; display:inline-flex; align-items:center; gap:10px; cursor:pointer; font-size:14px; color:var(--ink)}
+  .sw input{position:absolute; opacity:0; width:0; height:0}
+  .sw .track{width:38px; height:22px; border-radius:999px; background:#d6d5cf; transition:.18s; position:relative; flex:none}
+  .sw .track::after{content:""; position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%; background:#fff; transition:.18s; box-shadow:0 1px 2px rgba(0,0,0,.22)}
+  .sw input:checked + .track{background:var(--navy)}
+  .sw input:checked + .track::after{transform:translateX(16px)}
+  .sw input:focus-visible + .track{box-shadow:0 0 0 3px var(--navy-tint)}
+  .metrics{display:grid; grid-template-columns:repeat(auto-fit,minmax(132px,1fr)); gap:12px; margin:18px 0}
+  .mcard{background:var(--subtle); border:1px solid var(--line); border-radius:var(--radius); padding:12px 14px}
+  .mcard.hl{background:var(--navy-tint); border-color:var(--navy-tint-bd)}
+  .mlab{font-size:12px; color:var(--ink-soft); margin:0 0 5px}
+  .mval{font-size:23px; font-weight:700; color:var(--navy-deep); margin:0; font-feature-settings:"tnum"}
+  .mcard.hl .mval{color:var(--navy)}
+  .legend{display:flex; flex-wrap:wrap; gap:18px; margin:6px 0 8px; font-size:12.5px; color:var(--ink-soft)}
+  .legend span{display:flex; align-items:center; gap:6px}
+  .sw-key{width:11px; height:11px; border-radius:3px; flex:none}
+  .chart-wrap{position:relative; width:100%; height:330px}
+  .cap{font-size:12.5px; color:var(--ink-soft); margin:10px 0 0; line-height:1.6}
+  code{background:var(--subtle); border:1px solid var(--line); border-radius:4px; padding:1px 6px; font-size:.9em; font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  hr.div{border:none; border-top:1px solid var(--line); margin:30px 0}
+  .foot{font-size:12px; color:var(--ink-faint); text-align:center; margin-top:6px}
+  .overlay{position:fixed; inset:0; background:rgba(20,30,45,.5); display:flex; align-items:flex-start; justify-content:center; padding:32px 16px; z-index:1000; opacity:0; visibility:hidden; transition:opacity .18s}
+  .overlay.open{opacity:1; visibility:visible}
+  .modal{background:var(--paper); border-radius:14px; max-width:720px; width:100%; max-height:calc(100vh - 64px); overflow-y:auto; box-shadow:0 16px 56px rgba(0,0,0,.28); transform:translateY(10px); transition:transform .18s}
+  .overlay.open .modal{transform:translateY(0)}
+  .modal-head{position:sticky; top:0; background:var(--paper); display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:20px 28px 14px; border-bottom:1px solid var(--line); z-index:2}
+  .modal-head .mh-k{font-size:12px; color:var(--navy); font-weight:500; letter-spacing:.04em; margin:0 0 2px}
+  .modal-head h2{margin:0; font-size:21px; display:block}
+  .modal-close{flex:none; border:1px solid var(--line-2); background:#fff; border-radius:8px; width:34px; height:34px; cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--ink-soft)}
+  .modal-close:hover{background:var(--subtle); color:var(--navy)}
+  .modal-close svg{width:18px; height:18px}
+  .modal-body{padding:18px 28px 30px}
+  .modal-body h3{font-size:16px; font-weight:700; color:var(--navy-deep); margin:26px 0 8px}
+  .modal-body h3:first-child{margin-top:6px}
+  .modal-body p{margin:8px 0; font-size:15px}
+  .mf{display:flex; align-items:center; gap:12px; background:var(--subtle); border:1px solid var(--line); border-radius:var(--radius); padding:11px 14px; margin:12px 0}
+  .mf-math{font-size:16px; flex:1; color:var(--ink)}
+  .mnote{font-size:13px; color:var(--ink-soft); background:var(--navy-tint); border-left:3px solid var(--navy-mid); border-radius:0 6px 6px 0; padding:8px 12px; margin:10px 0}
+  @media (max-width:600px){
+    .page{padding:30px 20px 28px; margin:14px; border-radius:12px}
+    h1{font-size:25px}
+    .fmath,.mf-math{font-size:16px}
+    .modal-body,.modal-head{padding-left:18px; padding-right:18px}
+  }
+  /* --- figure expand (zoom) mode --- */
+  .figbox{position:relative}
+  .zoomrow{display:flex; justify-content:flex-end; margin-bottom:6px}
+  .fig-zoom{display:inline-flex; align-items:center; gap:6px; background:#fff; border:1px solid var(--line-2); color:var(--ink-soft); border-radius:8px; padding:5px 11px; font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer; box-shadow:0 1px 3px rgba(20,30,45,.06); transition:.13s}
+  .fig-zoom:hover{color:var(--navy); border-color:var(--navy-mid)}
+  .fig-zoom svg{width:14px; height:14px}
+  .zoom-ov{position:fixed; inset:0; background:rgba(20,30,45,.62); display:none; align-items:center; justify-content:center; z-index:1200; padding:16px}
+  .zoom-ov.open{display:flex}
+  .zoom-stage{background:var(--paper); border-radius:14px; box-shadow:0 18px 60px rgba(0,0,0,.34); max-width:97vw; max-height:96vh; overflow:auto; padding:18px 22px 22px; position:relative}
+  .zoom-close{position:absolute; top:12px; right:14px; z-index:3; display:inline-flex; align-items:center; gap:6px; background:var(--navy); color:#fff; border:none; border-radius:8px; padding:7px 13px; font-family:inherit; font-size:13px; font-weight:700; cursor:pointer}
+  .zoom-close:hover{background:var(--navy-deep)}
+  #zoom-host{margin-top:6px}
+  .figbox.zoomed .zoomrow{display:none}
+  .figbox.zoomed .chart-wrap{max-width:min(84vw,64vh) !important}
+  .figbox.zoomed .panel, .figbox.zoomed .metrics, .figbox.zoomed .legend{max-width:min(84vw,64vh); margin-left:auto; margin-right:auto}
+  /* 通常表示: 操作パネル(左)＋動的グラフ(右)を横並びで一画面に */
+  .split2d{display:block}
+  @media(min-width:760px){
+    .split2d{display:grid; grid-template-columns:1fr 360px; gap:22px; align-items:center}
+    .split2d .metrics{grid-template-columns:1fr 1fr; margin:16px 0 0}
+    .split2d .legend{margin:0 0 8px}
+    .split2d .zfig{max-width:360px; margin:0}
+    .split2d .panel{padding:14px 16px}
+  }
+  /* 拡大表示(収録用): 同じ横並びで、グラフを大きく一画面に収める */
+  .figbox.zoomed .split2d{ display:grid; grid-template-columns:330px 1fr; gap:26px; align-items:center; }
+  .figbox.zoomed .split2d .panel, .figbox.zoomed .split2d .metrics, .figbox.zoomed .split2d .legend{ max-width:none; margin-left:0; margin-right:0; }
+  .figbox.zoomed .split2d .metrics{ grid-template-columns:1fr 1fr; margin:14px 0 0; }
+  .figbox.zoomed .split2d .zfig{ max-width:min(84vh,56vw) !important; margin:0 auto; }
+  /* 拡大時は文字・数値を大きく（図が大きくなるぶん相対的に小さく見えるのを防ぐ）。
+     canvas 内の軸フォント・線幅・矢じりは MATERIAL CODE の ZOOM 係数で別途拡大する。 */
+  .figbox.zoomed .mval{font-size:32px}
+  .figbox.zoomed .mlab{font-size:14px}
+  .figbox.zoomed .legend{font-size:15px}
+  .figbox.zoomed .cap{font-size:14.5px; line-height:1.7}
+  .figbox.zoomed .ctl-row label.sl, .figbox.zoomed .sl-out{font-size:17px}
+  .figbox.zoomed .qbtn{font-size:15px} .figbox.zoomed .qcap{font-size:13.5px} .figbox.zoomed .sw{font-size:15px}
+  /* --- hosoku (補足) chip + focused pop-out, kit-native navy --- */
+  .hk-chip{display:inline-flex; align-items:center; gap:5px; vertical-align:baseline; background:var(--navy-tint); border:1px solid var(--navy-tint-bd); color:var(--navy); border-radius:6px; padding:1px 9px 2px; font-family:inherit; font-size:.9em; font-weight:500; cursor:pointer; transition:.12s; line-height:1.55}
+  .hk-chip:hover{background:#e3ecf8; border-color:var(--navy-mid); color:var(--navy-deep)}
+  .hk-chip svg{width:12px; height:12px; flex:none}
+  .hk-ov{position:fixed; inset:0; background:rgba(20,30,45,.5); display:none; align-items:flex-start; justify-content:center; padding:30px 16px; z-index:1100; opacity:0; transition:opacity .16s}
+  .hk-ov.open{display:flex; opacity:1}
+  .hk-card{background:var(--paper); border-radius:14px; max-width:540px; width:100%; max-height:calc(100vh - 60px); overflow-y:auto; box-shadow:0 16px 56px rgba(0,0,0,.30); transform:translateY(8px); transition:transform .16s}
+  .hk-ov.open .hk-card{transform:translateY(0)}
+  .hk-head{position:sticky; top:0; background:var(--paper); display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:16px 22px 12px; border-bottom:1px solid var(--line); z-index:2}
+  .hk-head .hk-k{font-size:11.5px; color:var(--navy); font-weight:500; letter-spacing:.04em; margin:0 0 2px}
+  .hk-head h4{margin:0; font-size:18px; font-weight:700; color:var(--navy-deep); line-height:1.34}
+  .hk-close{flex:none; border:1px solid var(--line-2); background:#fff; border-radius:8px; width:32px; height:32px; cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--ink-soft)}
+  .hk-close:hover{background:var(--subtle); color:var(--navy)}
+  .hk-close svg{width:17px; height:17px}
+  .hk-body{padding:15px 22px 22px}
+  .hk-body p{margin:8px 0; font-size:14.5px; line-height:1.7}
+  .hk-figwrap{margin:13px auto 4px; max-width:380px}
+  .hk-figwrap canvas{display:block; width:100%}
+  .hk-ctl{display:flex; align-items:center; gap:12px; margin:8px 0 2px}
+  .hk-ctl label{font-size:13px; color:var(--ink-soft); white-space:nowrap; font-weight:500}
+  .hk-ctl input[type=range]{flex:1; accent-color:var(--navy); height:22px}
+  .hk-ctl .hk-out{font-size:15px; font-weight:700; color:var(--navy-deep); min-width:46px; text-align:right; font-feature-settings:"tnum"}
+  .hk-qrow{display:flex; flex-wrap:wrap; gap:7px; margin:6px 0 2px}
+  .hk-qbtn{font-size:13px; padding:4px 12px; border-radius:7px; border:1px solid var(--line-2); background:#fff; color:var(--ink); cursor:pointer; font-family:inherit; transition:.12s}
+  .hk-qbtn:hover{background:var(--subtle); border-color:var(--navy-mid)}
+  .hk-qbtn.active{background:var(--navy); color:#fff; border-color:var(--navy)}
+  .hk-num{background:var(--subtle); border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin:11px 0; font-size:14px; color:var(--ink); line-height:1.65; font-feature-settings:"tnum"}
+  .hk-key{display:flex; gap:9px; background:var(--navy-tint); border:1px solid var(--navy-tint-bd); border-radius:8px; padding:10px 13px; margin:11px 0; font-size:14px; color:var(--navy-deep); line-height:1.6}
+  .hk-key .hk-ico{flex:none; color:var(--navy); margin-top:1px}
+  .hk-key b{color:var(--navy-deep)}
+  /* --- hosoku P-scan: prose の <b>/<strong> に紺の下マーカー。開いている間に P で左→右へ再走査 --- */
+  .hk-body p b, .hk-body p strong{position:relative; z-index:0; font-weight:700; color:var(--navy-deep)}
+  .hk-body p b::after, .hk-body p strong::after{content:""; position:absolute; left:-.04em; right:-.04em; bottom:.04em; height:.34em; z-index:-1; background:var(--navy-tint); transform:scaleX(1); transform-origin:left center}
+  .hk-body p b.hk-pop::after, .hk-body p strong.hk-pop::after{animation:hk-sweep .5s cubic-bezier(.22,1,.36,1) both; animation-delay:var(--d,0s)}
+  @keyframes hk-sweep{from{transform:scaleX(0)} to{transform:scaleX(1)}}
+  @media (prefers-reduced-motion:reduce){ .hk-body p b.hk-pop::after, .hk-body p strong.hk-pop::after{animation:none} }
+  /* --- シリーズのページ送りナビ --- */
+  .sernav{display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:10px; margin:26px 0 2px; padding-top:18px; border-top:1px solid var(--line); font-size:13.5px}
+  .sernav a{display:inline-flex; align-items:center; gap:7px; text-decoration:none; color:var(--ink-soft); border:1px solid var(--line-2); border-radius:8px; padding:8px 13px; background:#fff; transition:.13s; line-height:1.4}
+  .sernav a:hover{color:var(--navy); border-color:var(--navy-mid); background:var(--subtle)}
+  .sernav .sn-prev{justify-self:start} .sernav .sn-up{justify-self:center; font-weight:700} .sernav .sn-next{justify-self:end}
+  .sernav svg{width:15px; height:15px; flex:none}
+  @media(max-width:600px){ .sernav{grid-template-columns:1fr 1fr; gap:8px} .sernav .sn-up{grid-column:1 / -1; order:3} }
+</style>
+
+</head>
+<body>
+<!-- ============================================================================
+  TEMPLATE-SERIES — シリーズ（講義連動）用の教材ページ雛形。これは完全に動く作例
+  （スペクトル定理）で、そのまま scaffold を兼ねる。新規ページの作り方:
+    1) cp template-series.html dist/<シリーズ>/<name>.html
+    2) ページ内容（kicker→foot）・Script 2（MATERIAL CODE）・Script 3 の HK={} を差し替える
+    3) <style>・Script 1（Edu lib）・補足エンジン（helpers/open/close/P-scan/wiring）・
+       modal/zoom/admin の chrome は KEEP VERBATIM。nav の prev/next を直す。
+  数式 span は data-latex（単一 \）。コピーは data-from="<id>"。行列は bmatrix を setMath で充填。
+  単発（非シリーズ・統計など）の教材は template.html を使う。詳細は reference/series-orchestration.md。
+  ============================================================================ -->
+<!-- admin toggle: reveal/hide the LaTeX copy buttons (hidden by default for presentation) -->
+<button id="admin-toggle" class="admin-toggle" aria-pressed="false" title="管理者モード：数式の LaTeX コピーボタンを表示／非表示（スライド作成用）">
+  <span class="dot"></span>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 8-4 4 4 4M15 8l4 4-4 4"/></svg>
+  <span>LaTeX</span>
+</button>
+<main class="page">
+  <div class="kicker"><span class="badge">夏期講習 第1回 ・ 1-7</span> 確率微分方程式への道</div>
+  <h1>連続なのに、どこでも微分できない</h1>
+  <p class="lead">ブラウン運動の道は、どこも切れずにつながっている。それでも、どの一点をとっても接線が引けない。差分商 (Wₜ₊ₕ−Wₜ)/h は h→0 で分散が発散し、傾きが一つに定まらないからである。厳密にも、標本路は確率 1 で至る所微分できないことが知られている。連続であることと微分できることは、別のことである。</p>
+
+  <!-- fundamentals entry (pop-out). REQUIRED. -->
+  <div class="callout navy intro">
+    <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></span>
+    <div style="flex:1; min-width:200px"><p class="ttl">連続と微分可能は別物</p><p>差分商とは何か、その分散がなぜ 1/h で発散するのか、そして連続でも微分できないとはどういうことか。高校の微分の定義から順に説明する。</p></div>
+    <button class="btn-primary" id="open-basics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>基礎解説をひらく</button>
+  </div>
+
+  <!-- problem statement (collapsible) -->
+  <details>
+    <summary>問題</summary>
+    <div class="d-body">
+      <p>ブラウン運動 Wₜ の道は、至る所連続である。では、微分できるか。時刻 t での差分商 (Wₜ₊ₕ−Wₜ)/h の分散を h で表し、h→0 の極限を調べよ。あわせて、h=0.01 と h=0.0001 のとき、差分商の標準偏差がそれぞれいくつになるかを求めよ。</p>
+      <div class="mf"><span class="mf-math" id="q-x" data-latex=""></span><button class="cpy" data-from="q-x" aria-label="LaTeXをコピー"></button></div>
+      <p style="color:var(--ink-soft)">ヒント：増分 Wₜ₊ₕ−Wₜ は N(0,h) に従う。定数 1/h を掛けると、分散は (1/h)² 倍になる。</p>
+    </div>
+  </details>
+
+  <!-- approach: formulas with copy buttons -->
+  <h2><span class="bar"></span>考え方</h2>
+  <div class="fbox">
+    <div class="frow"><span class="flab">増分</span><span class="fmath" id="f-inc" data-latex=""></span><button class="cpy" data-from="f-inc" aria-label="LaTeXをコピー"></button></div>
+    <div class="frow"><span class="flab">差分商</span><span class="fmath" id="f-dq" data-latex=""></span><button class="cpy" data-from="f-dq" aria-label="LaTeXをコピー"></button></div>
+    <div class="frow"><span class="flab">分散</span><span class="fmath" id="f-var" data-latex=""></span><button class="cpy" data-from="f-var" aria-label="LaTeXをコピー"></button></div>
+    <div class="frow"><span class="flab">連続と微分</span><span class="fmath" id="f-cont" data-latex=""></span><button class="cpy" data-from="f-cont" aria-label="LaTeXをコピー"></button></div>
+    <div class="frow"><span class="flab">いまの目安 1/√h</span><span class="fmath" id="f-live" data-latex=""></span><button class="cpy" data-from="f-live" aria-label="LaTeXをコピー"></button></div>
+  </div>
+
+  <div class="callout navy" style="margin-top:16px">
+    <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M13 5l7 7-7 7"/></svg></span>
+    <div><p class="ttl">高校から大学へ</p><p>高校では、微分を差分商 (f(t+h)−f(t))/h の h→0 の極限として定める。滑らかな関数なら、この極限が接線の傾きになる。大学では、その極限が存在しない関数に出会う。1872 年にワイエルシュトラスが示した、至る所連続なのに至る所微分できない関数である。ブラウン運動の道も、まさにその仲間である。</p></div>
+  </div>
+
+  <!-- interactive figure -->
+  <h2><span class="bar"></span>インタラクティブ図</h2>
+  <p>同じ中心を、滑らかな関数とブラウン運動で拡大していく。滑らかな関数は、拡大するほど両端を結ぶ直線が接線に重なり、1 本の直線に近づく。ブラウン運動は、いくら拡大しても同じように粗いままである。時間を 4 倍に拡大するたびに縦を 2 倍にリスケールしても、粗さが消えない（自己相似）。</p>
+  <div class="figbox" id="fig2d">
+  <div class="zoomrow"><button class="fig-zoom" data-fig="fig2d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>拡大して見る</button></div>
+  <div class="panel">
+    <div class="qrow">
+      <span class="qcap">モード：</span>
+      <button class="qbtn qm active" data-mode="smooth">滑らかな関数</button>
+      <button class="qbtn qm" data-mode="bm">ブラウン運動</button>
+    </div>
+    <div class="ctl-row">
+      <label class="sl">ズーム</label>
+      <input type="range" id="zsl" min="0" max="6" step="1" value="0" aria-label="ズーム倍率（中心を拡大）">
+      <span class="sl-out" id="out">×1</span>
+    </div>
+    <div class="qrow">
+      <span class="qcap">例：</span>
+      <button class="qbtn qa active" data-lv="0">×1</button>
+      <button class="qbtn qa" data-lv="2">×4</button>
+      <button class="qbtn qa" data-lv="4">×16</button>
+      <button class="qbtn qa" data-lv="6">×64</button>
+    </div>
+    <div class="switches">
+      <label class="sw"><input type="checkbox" id="t-mark" checked><span class="track"></span><span>中心の点</span></label>
+      <label class="sw"><input type="checkbox" id="t-chord" checked><span class="track"></span><span>両端を結ぶ直線（差分商）</span></label>
+    </div>
+  </div>
+
+  <div class="metrics">
+    <div class="mcard"><p class="mlab">ズーム倍率</p><p class="mval" id="m-zoom">×1</p></div>
+    <div class="mcard"><p class="mlab">見ている時間の幅 h</p><p class="mval" id="m-win">4</p></div>
+    <div class="mcard hl"><p class="mlab" id="m-dq-lab">傾き（接線へ）</p><p class="mval" id="m-dq">0.5</p></div>
+  </div>
+
+  <div class="legend">
+    <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><path d="M1 8 L4 5 L7 9 L10 4 L13 8 L16 5 L19 9 L21 6" fill="none" stroke="#143150" stroke-width="1.7"/></svg>拡大中の道</span>
+    <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><line x1="1" y1="9" x2="21" y2="3" stroke="#9a8f7e" stroke-width="1.8" stroke-dasharray="4 3"/></svg>両端を結ぶ直線（差分商）</span>
+    <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><circle cx="11" cy="6" r="3.4" fill="#143150"/></svg>中心 t=2</span>
+  </div>
+  <div class="chart-wrap" style="height:340px"><canvas id="chart" role="img" aria-label="横軸が時刻、縦軸が位置。中心 t=2 を拡大する図。滑らかな関数モードでは、拡大するほど道が両端を結ぶ直線に重なり、1 本の直線（接線）に近づく。ブラウン運動モードでは、いくら拡大しても道は同じように粗いままで、両端を結ぶ暖色の直線の傾き（差分商）が拡大とともに大きくなる。">中心 t=2 を拡大する図。滑らかな関数は直線に近づき、ブラウン運動は拡大しても粗いまま。</canvas></div>
+  <p class="cap">滑らかな関数は、拡大するほど両端を結ぶ直線が接線に重なり、傾きが一定の値に落ちつく。ブラウン運動は、拡大しても粗いまま。見ている幅 h を縮めると、差分商の大きさは 1/√h の割合で増え、h→0 で発散する。だから、どの点でも接線が引けない。</p>
+  </div>
+
+  <!-- answer (collapsible) -->
+  <details>
+    <summary>答え・解説</summary>
+    <div class="d-body">
+      <div class="callout navy">
+        <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+        <div><p class="ttl">差分商 (Wₜ₊ₕ−Wₜ)/h の分散は 1/h。h→0 で発散し、傾きが定まらない＝どの点でも微分できない。増分そのものは 0 に向かうので連続。</p><p>h=0.01 なら標準偏差 1/√0.01=10、h=0.0001 なら 1/√0.0001=100。刻むほど傾きは大きく荒れていく。 <button class="hk-chip" data-hk="dq_dist"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>差分商はどんな分布？</button></p></div>
+      </div>
+      <p>発散するのは、割り算の分子と分母のはやさが違うからである。増分の分散は h に比例して 0 へ向かうが、それを h² で割るので、比は 1/h となって大きくなる。増分が 0 に向かうこと（連続）と、h で割ると発散すること（微分不可）が、同時に起きる。 <button class="hk-chip" data-hk="why_diverge"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>なぜ発散する？</button></p>
+      <p>連続なのに至る所微分できない関数は、1872 年にワイエルシュトラスが Σaⁿcos(bⁿπx) の形で初めて示した。振幅は等比で収束するので連続、傾きは項ごとに大きくなるので微分不可である。ブラウン運動の道も、同じ性質をもつ。 <button class="hk-chip" data-hk="weierstrass"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>ワイエルシュトラス関数（1872）？</button></p>
+      <p>ブラウン運動は自己相似である。時間を 4 倍に拡大しても、縦を √4=2 倍にリスケールすれば、見た目の粗さは変わらない。拡大しても粗さが消えないので、直線（接線）が現れない。 <button class="hk-chip" data-hk="self_similar"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>ズームで自己相似？</button></p>
+    </div>
+  </details>
+
+  <div class="zoom-ov" id="zoom" role="dialog" aria-modal="true" aria-label="図の拡大表示">
+    <div class="zoom-stage">
+      <button class="zoom-close" id="zoom-close" aria-label="拡大を閉じる"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>閉じる</button>
+      <div id="zoom-host"></div>
+    </div>
+  </div>
+
+  <hr class="div">
+  <p class="foot">接線は引けない。それでも、増分の二乗を足すと道の粗さが測れる。次は、その和（二次変分）が T に落ちつくのを見る。</p>
+
+  <nav class="sernav" aria-label="ページ送り">
+    <a class="sn-prev" href="normal_moments.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>前：正規分布のモーメント（部分積分の型）</a>
+    <a class="sn-up" href="index.html">一覧へ</a>
+    <a class="sn-next" href="quadratic_variation.html">次：二乗の和はどこへ行くか（二次変分）<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+  </nav>
+</main>
+
+<!-- pop-out fundamentals. REQUIRED. Each section: prose + formula(s) + copy + (>=1 chart). -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <div class="modal-head">
+      <div><p class="mh-k">基礎解説</p><h2 id="modal-title">連続と微分可能は別物</h2></div>
+      <button class="modal-close" id="modal-close" aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <h3>1. 差分商とは ― 高校の微分の定義</h3>
+      <p>微分は、2 点を結ぶ直線の傾き（差分商）を、間隔 h を 0 に近づけた極限として定める。滑らかな関数なら、この差分商は接線の傾き f′(t) に収束する。だから接線が引ける。問いは、ブラウン運動でもこの極限が存在するか、である。</p>
+      <div class="mf"><span class="mf-math" id="fm-dq" data-latex=""></span><button class="cpy" data-from="fm-dq" aria-label="LaTeXをコピー"></button></div>
+      <div class="mnote">差分商が 1 つの値に収束すれば微分できる。収束しなければ、接線は引けない。</div>
+
+      <h3>2. 分散が 1/h で発散する</h3>
+      <p>増分 Wₜ₊ₕ−Wₜ の分散は h。差分商はそれを h で割ったものなので、分散は h² で割られて 1/h になる。h→0 で、この分散はいくらでも大きくなる。増分の分散 h は 0 へ向かうのに、割ったあとの分散 1/h は∞へ向かう。</p>
+      <div class="mf"><span class="mf-math" id="fm-var" data-latex=""></span><button class="cpy" data-from="fm-var" aria-label="LaTeXをコピー"></button></div>
+      <div class="legend" style="margin-top:2px">
+        <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><line x1="1" y1="10" x2="21" y2="9" stroke="#143150" stroke-width="2.4"/></svg>増分の分散 h（→0）</span>
+        <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><path d="M1 1 Q4 10 21 11" fill="none" stroke="#c2641f" stroke-width="2.4"/></svg>差分商の分散 1/h（→∞）</span>
+      </div>
+      <div class="chart-wrap" style="height:auto; max-width:340px; margin:2px auto 0"><canvas id="m-chart" role="img" aria-label="横軸が刻み h、縦軸が分散。増分の分散 h は原点へ向かう navy の直線。差分商の分散 1/h は h が小さくなるほど急に大きくなる暖色の曲線で、h→0 で発散する。">増分の分散 h（→0）と、差分商の分散 1/h（→∞）の比較。</canvas></div>
+      <div class="mnote">分子は h で 0 へ、分母は h² でより速く 0 へ。だから比 1/h は発散する。</div>
+
+      <h3>3. 連続 ≠ 微分可能</h3>
+      <p>増分そのものは h→0 で 0 に向かうので、道はつながっている（連続）。しかし h で割った差分商は 1 つの値に落ちつかず、分散が発散する（傾きが定まらない）。この 2 つは両立する。連続であることは、微分できることを保証しない。厳密には、標本路は確率 1 で至る所微分できない。</p>
+      <div class="mf"><span class="mf-math" id="fm-cont" data-latex=""></span><button class="cpy" data-from="fm-cont" aria-label="LaTeXをコピー"></button></div>
+      <div class="mnote">連続は「値のつながり」、微分可能は「傾きの収束」。ブラウン運動は前者だけをもち、後者をもたない。</div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+
+<script>
+/* ============================ Edu lib — KEEP VERBATIM ============================
+   data-latex rendering + copy buttons, modal, math + chart helpers, theme.
+   Material code (next <script>) uses window.Edu.* and window.setMath().
+   ================================================================================ */
+(function(){
+  var gpid=0;
+  function renderMath(el){ if(!el) return; var s=el.getAttribute('data-latex')||''; if(window.katex){ katex.render(s,el,{throwOnError:false}); } else { el.textContent=s; } }
+  function renderAllMath(root){ (root||document).querySelectorAll('[data-latex]').forEach(renderMath); }
+  function setMath(id,latex){ var el=document.getElementById(id); if(!el) return; el.setAttribute('data-latex',latex); renderMath(el); }
+
+  var ICO_COPY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
+  var ICO_OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+  var DEF=ICO_COPY+'<span>LaTeX</span>', OK=ICO_OK+'<span>コピー</span>';
+  function initCopy(){ document.querySelectorAll('.cpy').forEach(function(b){ b.innerHTML=DEF; }); }
+  function copyText(t){
+    if(navigator.clipboard&&navigator.clipboard.writeText){ return navigator.clipboard.writeText(t); }
+    return new Promise(function(res,rej){ var ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.focus(); ta.select(); try{ document.execCommand('copy'); res(); }catch(e){ rej(e); } document.body.removeChild(ta); });
+  }
+  function flash(b){ b.classList.add('done'); b.innerHTML=OK; setTimeout(function(){ b.classList.remove('done'); b.innerHTML=DEF; },1200); }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('.cpy'); if(!b) return;
+    var t=b.getAttribute('data-latex');
+    if(!t&&b.getAttribute('data-from')){ var src=document.getElementById(b.getAttribute('data-from')); t=src?src.getAttribute('data-latex'):''; }
+    copyText(t||'').then(function(){ flash(b); }).catch(function(){ flash(b); });
+  });
+
+  function EduModal(overlayId,onFirstOpen){
+    var ov=document.getElementById(overlayId); var opened=false;
+    function open(){ ov.classList.add('open'); document.body.style.overflow='hidden'; if(!opened){ opened=true; if(onFirstOpen) onFirstOpen(); } }
+    function close(){ ov.classList.remove('open'); document.body.style.overflow=''; }
+    ov.addEventListener('click',function(e){ if(e.target===ov) close(); });
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&ov.classList.contains('open')) close(); });
+    return { open:open, close:close, overlay:ov };
+  }
+
+  function round1(x){ var r=Math.round(x*10)/10; return (r%1===0)?r.toFixed(0):r.toFixed(1); }
+  function poissonPMF(lam,kMax){ var a=new Array(kMax+1); var p=Math.exp(-lam); a[0]=p; for(var k=1;k<=kMax;k++){ p=p*lam/k; a[k]=p; } return a; }
+  function factorial(n){ var f=1; for(var i=2;i<=n;i++) f*=i; return f; }
+  function binomPMF(n,p){ var a=new Array(n+1); var q=Math.pow(1-p,n); a[0]=q; for(var k=1;k<=n;k++){ q=q*((n-k+1)/k)*(p/(1-p)); a[k]=q; } return a; }
+
+  function pxForK(c,v){ var ar=c.chartArea,n=c.data.labels.length,k0=c.data.labels[0],idx=v-k0; if(idx<-0.5||idx>n-0.5) return null; var slot=(ar.right-ar.left)/n; return ar.left+(idx+0.5)*slot; }
+  function makeGuidePlugin(getGuides,isHidden){
+    return { id:'guides'+(gpid++), afterDatasetsDraw:function(c){
+      if(isHidden&&isHidden()) return; var ctx=c.ctx,ar=c.chartArea;
+      getGuides().forEach(function(g){ var px=pxForK(c,g.value); if(px==null) return;
+        ctx.save(); ctx.beginPath(); ctx.setLineDash([5,4]); ctx.lineWidth=1.5; ctx.strokeStyle=g.color;
+        ctx.moveTo(px,ar.top); ctx.lineTo(px,ar.bottom); ctx.stroke(); ctx.setLineDash([]);
+        if(g.label){ ctx.font='700 12px "Zen Kaku Gothic New",sans-serif'; ctx.fillStyle=g.color; ctx.textAlign='center'; ctx.textBaseline='top'; ctx.fillText(g.label,px,ar.top+3); }
+        ctx.restore();
+      });
+    }};
+  }
+  function makeStemsPlugin(thr){ thr=(thr==null)?0.001:thr;
+    return { id:'stems'+(gpid++), beforeDatasetsDraw:function(c){
+      var ctx=c.ctx,y0=c.scales.y.getPixelForValue(0);
+      c.data.datasets.forEach(function(ds,i){ var meta=c.getDatasetMeta(i); if(meta.hidden) return;
+        ctx.save(); ctx.strokeStyle=ds.borderColor; ctx.globalAlpha=0.5; ctx.lineWidth=1.4;
+        meta.data.forEach(function(pt,j){ if(ds.data[j]<thr) return; ctx.beginPath(); ctx.moveTo(pt.x,y0); ctx.lineTo(pt.x,pt.y); ctx.stroke(); });
+        ctx.restore();
+      });
+    }};
+  }
+
+  /* Drag-handles on a Chart.js scatter (mouse + touch). getHandles() returns the
+     grabbable tips [{x,y,id},…] in data space; onMove(id,x,y) fires during a drag
+     with clamped data coords, and the material redraws from its own state. Wire the
+     drag once, after the chart is built. Proven in dist/内積空間/{gram_schmidt,
+     orthonormal_basis}. opts: {radius=18, clampX:[min,max], clampY:[min,max]}. */
+  function makeDraggable(chart, getHandles, onMove, opts){
+    opts=opts||{}; var R=opts.radius||18, cv=chart.canvas, drag=null, cx=opts.clampX, cy=opts.clampY;
+    cv.style.touchAction='none';
+    function at(e){ var r=cv.getBoundingClientRect(); return [e.clientX-r.left, e.clientY-r.top]; }
+    function cl(v,b){ return !b?v:(v<b[0]?b[0]:(v>b[1]?b[1]:v)); }
+    function near(p){ var hs=getHandles(), id=null, bd=R, i, h, d;
+      for(i=0;i<hs.length;i++){ h=hs[i];
+        d=Math.hypot(chart.scales.x.getPixelForValue(h.x)-p[0], chart.scales.y.getPixelForValue(h.y)-p[1]);
+        if(d<=bd){ bd=d; id=h.id; } }
+      return id; }
+    cv.addEventListener('pointermove',function(e){ var p=at(e);
+      if(drag){ onMove(drag, cl(chart.scales.x.getValueForPixel(p[0]),cx), cl(chart.scales.y.getValueForPixel(p[1]),cy)); }
+      else { cv.style.cursor = near(p)?'grab':'default'; } });
+    cv.addEventListener('pointerdown',function(e){ var id=near(at(e)); if(!id) return; drag=id;
+      try{ cv.setPointerCapture(e.pointerId); }catch(_){} cv.style.cursor='grabbing'; e.preventDefault(); });
+    function end(){ drag=null; cv.style.cursor='default'; }
+    cv.addEventListener('pointerup',end); cv.addEventListener('pointercancel',end);
+    return { dragging:function(){ return !!drag; } };
+  }
+
+  var THEME={ NORMAL:'#2f5d8e', ANOM:'#c2641f', MEAN:'#143150', SIG:'#b45309', grid:'rgba(20,30,45,0.06)', tick:'#6b6a66' };
+
+  window.setMath=setMath;
+  window.Edu={ renderMath:renderMath, renderAllMath:renderAllMath, setMath:setMath, EduModal:EduModal,
+    MathLib:{ round1:round1, poissonPMF:poissonPMF, factorial:factorial, binomPMF:binomPMF },
+    pxForK:pxForK, makeGuidePlugin:makeGuidePlugin, makeStemsPlugin:makeStemsPlugin, makeDraggable:makeDraggable, THEME:THEME };
+
+  function initAdmin(){ var t=document.getElementById('admin-toggle'); if(!t) return;
+    t.addEventListener('click',function(){ var on=document.body.classList.toggle('admin'); t.setAttribute('aria-pressed', on?'true':'false'); }); }
+
+  initCopy();
+  renderAllMath();
+  initAdmin();
+})();
+</script>
+
+<script>
+/* ===================== MATERIAL CODE（FILL）— 07 連続なのに微分できない ==============
+   主図(Chart.js line・連続): 同じ中心 t=2 を拡大。滑らかな関数は接線(1 本の直線)に近づき、
+     ブラウン運動は拡大しても粗いまま(自己相似)。モード切替＋ズーム(2^level)＋例(×1/×4/×16/×64)
+     ＋中心/差分商トグル。BM は決定的(LCG 固定シード・高解像度)。縦軸は見えている窓に自動フィット
+     (BM は √ で縮み、自己相似の粗さが残る)。両端を結ぶ直線＝差分商で、BM では暖色で発散を示す。
+   基礎解説(Chart.js line): 増分の分散 h(→0) と 差分商の分散 1/h(→∞)。連続=line。暖色=発散(1/h)。
+   静的数式は init で setMath()（HTML 属性に \\ を残さない）。KaTeX は CJK 不可なので数式は記号のみ。
+   ============================================================================== */
+(function(){
+  var L=Edu.MathLib, r1=L.round1;
+  var GRAY='#8d8c87', NAVY='#143150', BLUE='#2f5d8e', TAN='#9a8f7e', WARM='#c2641f', TICK='#5b5a54';
+  var T=4, T0=2, M=8192, DT=T/M, SQ=Math.sqrt(DT);
+
+  function initStatics(){
+    Edu.setMath('q-x', '\\dfrac{W_{t+h}-W_t}{h}\\sim N\\!\\left(0,\\dfrac{1}{h}\\right),\\qquad \\operatorname{SD}=\\dfrac{1}{\\sqrt{h}}');
+    Edu.setMath('f-inc', 'W_{t+h}-W_t\\sim N(0,\\,h)');
+    Edu.setMath('f-dq', '\\dfrac{W_{t+h}-W_t}{h}\\sim N\\!\\left(0,\\dfrac{1}{h}\\right)');
+    Edu.setMath('f-var', '\\operatorname{Var}\\!\\left(\\dfrac{W_{t+h}-W_t}{h}\\right)=\\dfrac{h}{h^{2}}=\\dfrac{1}{h}\\ \\xrightarrow[h\\to0]{}\\ \\infty');
+    Edu.setMath('f-cont', '\\lim_{h\\to0}(W_{t+h}-W_t)=0\\quad\\text{but}\\quad \\lim_{h\\to0}\\dfrac{W_{t+h}-W_t}{h}\\ \\nexists');
+    Edu.setMath('fm-dq', '\\lim_{h\\to0}\\dfrac{f(t+h)-f(t)}{h}=f\'(t)\\quad(\\text{smooth }f)');
+    Edu.setMath('fm-var', '\\operatorname{Var}\\!\\left(\\dfrac{W_{t+h}-W_t}{h}\\right)=\\dfrac{\\operatorname{Var}(W_{t+h}-W_t)}{h^{2}}=\\dfrac{h}{h^{2}}=\\dfrac{1}{h}\\ \\xrightarrow[h\\to0]{}\\ \\infty');
+    Edu.setMath('fm-cont', '\\lim_{h\\to0}(W_{t+h}-W_t)=0\\ \\ \\text{(continuous)},\\qquad \\lim_{h\\to0}\\dfrac{W_{t+h}-W_t}{h}\\ \\nexists\\ \\ \\text{(not differentiable)}');
+  }
+  initStatics();
+
+  /* high-resolution deterministic BM (LCG, fixed seed; ±√Δt 増分) */
+  var BM=(function(){ var s=(2654435761*17+1013904223)>>>0, pos=0, a=[0], k;
+    for(k=1;k<=M;k++){ s=(Math.imul(s,1664525)+1013904223)>>>0; pos+=((s>>>17)&1)?SQ:-SQ; a.push(pos); } return a; })();
+  function bmAt(tt){ var x=tt/DT, i=Math.floor(x); if(i<0)i=0; if(i>=M)return BM[M]; var f=x-i; return BM[i]+(BM[i+1]-BM[i])*f; }
+  function fSmooth(tt){ return 1.3*Math.sin(0.8*(tt-1)); }
+  function yAt(tt){ return (state.mode==='bm')? bmAt(tt): fSmooth(tt); }
+
+  var state={ mode:'smooth', level:0, mark:true, chord:true };
+  var chart=null, ZOOM=1;
+  function aFac(){ return Math.pow(2,state.level); }
+  function halfWin(){ return (T/2)/aFac(); }
+  function winH(){ return T/aFac(); }
+
+  function curvePts(){ var hw=halfWin(), x0=T0-hw, x1=T0+hw, a=[], i;
+    if(state.mode==='bm'){ var i0=Math.max(0,Math.floor(x0/DT)), i1=Math.min(M,Math.ceil(x1/DT));
+      a.push({x:x0,y:bmAt(x0)});
+      for(i=i0;i<=i1;i++){ var tt=i*DT; if(tt>x0&&tt<x1) a.push({x:tt,y:BM[i]}); }
+      a.push({x:x1,y:bmAt(x1)});
+    } else { var N=200; for(i=0;i<=N;i++){ var t2=x0+(x1-x0)*i/N; a.push({x:t2,y:fSmooth(t2)}); } }
+    return a; }
+  function yfit(pts){ var mn=1e9,mx=-1e9,i; for(i=0;i<pts.length;i++){ var v=pts[i].y; if(v<mn)mn=v; if(v>mx)mx=v; }
+    var c=(mn+mx)/2, half=(mx-mn)/2; if(half<1e-4) half=1e-4; half*=1.18; return {min:c-half,max:c+half}; }
+  function dq(){ var hw=halfWin(); return (yAt(T0+hw)-yAt(T0-hw))/winH(); }
+
+  function datasets(){ var hw=halfWin(), x0=T0-hw, x1=T0+hw, pts=curvePts(), d=[];
+    if(state.chord){ var col=(state.mode==='bm')?WARM:TAN;
+      d.push({ label:'差分商', data:[{x:x0,y:yAt(x0)},{x:x1,y:yAt(x1)}], borderColor:col, borderWidth:2*ZOOM, borderDash:[6,4], pointRadius:0, showLine:true, tension:0, order:1 }); }
+    d.push({ label:'道', data:pts, borderColor:NAVY, borderWidth:1.7*ZOOM, pointRadius:0, showLine:true, tension:0, order:3 });
+    if(state.mark){ d.push({ label:'中心', data:[{x:T0,y:yAt(T0)}], borderColor:NAVY, backgroundColor:NAVY, pointRadius:4.5*ZOOM, pointBorderColor:'#fff', pointBorderWidth:1.4, showLine:false, order:0 }); }
+    return d; }
+
+  function fmtH(v){ if(v>=1) return r1(v); if(v>=0.1) return v.toFixed(2); return v.toFixed(3); }
+  function readouts(){ var a=aFac(), q=dq();
+    document.getElementById('out').textContent='×'+a;
+    document.getElementById('m-zoom').textContent='×'+a;
+    document.getElementById('m-win').textContent=fmtH(winH());
+    var lab=document.getElementById('m-dq-lab'), val=document.getElementById('m-dq');
+    if(state.mode==='bm'){ lab.textContent='差分商の大きさ（発散）'; val.textContent=r1(Math.abs(q)); val.style.color=WARM; }
+    else { lab.textContent='傾き（接線へ）'; val.textContent=r1(q); val.style.color=''; }
+    Edu.setMath('f-live', '\\dfrac{1}{\\sqrt{h}}\\approx '+r1(1/Math.sqrt(winH()))); }
+
+  function rebuild(){ readouts(); if(typeof Chart==='undefined') return;
+    var hw=halfWin(), yr=yfit(curvePts());
+    if(!chart){ chart=new Chart(document.getElementById('chart'),{ type:'line', data:{datasets:datasets()},
+      options:{ responsive:true, maintainAspectRatio:false, animation:false,
+        plugins:{ legend:{display:false}, tooltip:{enabled:false} },
+        scales:{ x:{ type:'linear', min:T0-hw, max:T0+hw, grid:{color:'rgba(20,30,45,0.06)'}, ticks:{color:TICK,font:{size:12},maxTicksLimit:7}, title:{display:true,text:'時刻 t',color:TICK,font:{size:12}} },
+                  y:{ type:'linear', min:yr.min, max:yr.max, grid:{color:'rgba(20,30,45,0.06)'}, ticks:{color:TICK,font:{size:12},maxTicksLimit:7}, title:{display:true,text:'位置',color:TICK,font:{size:12}} } } } });
+    } else { chart.data.datasets=datasets(); chart.options.scales.x.min=T0-hw; chart.options.scales.x.max=T0+hw; chart.options.scales.y.min=yr.min; chart.options.scales.y.max=yr.max; chart.update('none'); } }
+
+  var zsl=document.getElementById('zsl');
+  zsl.addEventListener('input',function(){ state.level=parseInt(this.value,10); syncQA(); rebuild(); });
+  function syncQA(){ document.querySelectorAll('.qa').forEach(function(b){ b.classList.toggle('active', parseInt(b.dataset.lv,10)===state.level); }); }
+  document.querySelectorAll('.qa').forEach(function(b){ b.addEventListener('click',function(){ state.level=parseInt(this.dataset.lv,10); zsl.value=state.level; syncQA(); rebuild(); }); });
+  document.querySelectorAll('.qm').forEach(function(b){ b.addEventListener('click',function(){ state.mode=this.dataset.mode; document.querySelectorAll('.qm').forEach(function(x){ x.classList.toggle('active', x===b); }); rebuild(); }); });
+  document.getElementById('t-mark').addEventListener('change',function(){ state.mark=this.checked; rebuild(); });
+  document.getElementById('t-chord').addEventListener('change',function(){ state.chord=this.checked; rebuild(); });
+  rebuild();
+
+  /* zoom (figure expand for recording) */
+  var zoomOv=document.getElementById('zoom'), zhost=document.getElementById('zoom-host'), curFig=null, phn=null;
+  function redrawZoom(){ if(!chart) return; var z=ZOOM, S=chart.options.scales;
+    S.x.ticks.font.size=Math.round(12*z); S.x.title.font.size=Math.round(12*z); S.y.ticks.font.size=Math.round(12*z); S.y.title.font.size=Math.round(12*z);
+    chart.data.datasets=datasets(); chart.resize(); chart.update('none'); }
+  function openZoom(id){ var fig=document.getElementById(id); if(!fig)return; curFig=fig; phn=document.createElement('div'); fig.parentNode.insertBefore(phn,fig);
+    zhost.appendChild(fig); fig.classList.add('zoomed'); zoomOv.classList.add('open'); document.body.style.overflow='hidden'; ZOOM=1.8; setTimeout(redrawZoom,40); }
+  function closeZoom(){ if(!curFig)return; curFig.classList.remove('zoomed'); phn.parentNode.insertBefore(curFig,phn); phn.remove(); zoomOv.classList.remove('open'); document.body.style.overflow=''; curFig=null; phn=null; ZOOM=1; setTimeout(redrawZoom,40); }
+  document.querySelectorAll('.fig-zoom').forEach(function(b){ b.addEventListener('click',function(){ openZoom(this.dataset.fig); }); });
+  var zc=document.getElementById('zoom-close'); if(zc) zc.addEventListener('click', closeZoom);
+  if(zoomOv) zoomOv.addEventListener('click',function(e){ if(e.target===zoomOv) closeZoom(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&zoomOv&&zoomOv.classList.contains('open')) closeZoom(); });
+
+  /* modal chart: increment variance h (→0) vs difference-quotient variance 1/h (→∞) */
+  var mchart=null;
+  function invCurve(){ var a=[],h; for(h=0.05;h<=1.0001;h+=0.02){ a.push({x:h,y:1/h}); } return a; }
+  function incCurve(){ var a=[],h; for(h=0.05;h<=1.0001;h+=0.02){ a.push({x:h,y:h}); } return a; }
+  function buildModalChart(){ if(mchart||typeof Chart==='undefined') return;
+    mchart=new Chart(document.getElementById('m-chart'),{ type:'line',
+      data:{ datasets:[ { label:'増分の分散 h', data:incCurve(), borderColor:NAVY, borderWidth:2.4, pointRadius:0, tension:0 },
+                        { label:'差分商の分散 1/h', data:invCurve(), borderColor:WARM, borderWidth:2.7, pointRadius:0, tension:0 } ] },
+      options:{ responsive:true, maintainAspectRatio:false, animation:false, plugins:{legend:{display:false},tooltip:{enabled:false}},
+        scales:{ x:{type:'linear',min:0,max:1,grid:{color:'rgba(20,30,45,0.06)'},ticks:{stepSize:0.25,color:TICK,font:{size:12}},title:{display:true,text:'刻み h',color:TICK,font:{size:12}}},
+                 y:{type:'linear',min:0,max:20,grid:{color:'rgba(20,30,45,0.06)'},ticks:{color:TICK,font:{size:12}},title:{display:true,text:'分散',color:TICK,font:{size:12}}} } } }); }
+  var modal=Edu.EduModal('overlay', function(){ buildModalChart(); if(mchart) setTimeout(function(){ mchart.resize(); },70); });
+  document.getElementById('open-basics').addEventListener('click', modal.open);
+  document.getElementById('modal-close').addEventListener('click', modal.close);
+})();
+</script>
+<div class="hk-ov" id="hk-ov" role="dialog" aria-modal="true" aria-label="補足">
+  <div class="hk-card">
+    <div class="hk-head"><div><p class="hk-k">補足</p><h4>—</h4></div>
+      <button class="hk-close" aria-label="補足を閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div class="hk-body"></div>
+  </div>
+</div>
+<script>
+/* ===================== HOSOKU（補足）— kit-native pop-outs（紺アカデミックに翻案した /hosoku 層）====
+   この <script> = 補足レイヤーのエンジン本体。helpers（rrect/plate/arrow/fit/para）と A バンドル、
+   open/close/P-scan/チップ配線は KEEP VERBATIM。差し替えるのは下の HK={...} の中身だけ（FILL）。
+   各エントリ: { k:小ラベル, title:大見出し, html:本文（prose+検算 hk-num+目から鱗 hk-key+図枠 FW()）,
+   fig:function(cv,A){ …動く canvas… } }。チップは本文中に <button class="hk-chip" data-hk="KEY">。
+   開いている間 P で本文 <b>/<strong> のマーカーが左→右に走る。詳細は reference/hosoku-layer.md。
+   ================================================================================================ */
+(function(){
+  if(!window.Edu) return;
+  var DEG=Math.PI/180, R2=Math.SQRT1_2;
+  var NAVY='#143150', BLUE='#2f5d8e', TAN='#9a8f7e', GRAY='#8d8c87', GREEN='#1f6f4f', SLATE='#8a8f9c';
+  function rrect(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+  function plate(c,t,x,y,col,b){ b=b||12.5; c.save(); c.font='700 '+b+'px "Zen Kaku Gothic New",sans-serif'; var w=c.measureText(t).width,p=b*0.42,ph=b+6;
+    c.fillStyle='rgba(255,255,255,0.95)'; rrect(c,x-w/2-p,y-ph/2,w+2*p,ph,6); c.fill(); c.strokeStyle='rgba(20,30,45,0.08)'; c.lineWidth=1; rrect(c,x-w/2-p,y-ph/2,w+2*p,ph,6); c.stroke();
+    c.fillStyle=col; c.textAlign='center'; c.textBaseline='middle'; c.fillText(t,x,y); c.restore(); }
+  function arrow(c,x1,y1,x2,y2,col,w,dash){ var a=Math.atan2(y2-y1,x2-x1),L=Math.hypot(x2-x1,y2-y1),h=Math.min(11,Math.max(6,L*0.26)),s=0.4,bx=x2-h*0.86*Math.cos(a),by=y2-h*0.86*Math.sin(a);
+    c.save(); c.strokeStyle=col; c.fillStyle=col; c.lineWidth=w; c.lineCap='round'; c.lineJoin='round'; c.setLineDash(dash||[]); c.beginPath(); c.moveTo(x1,y1); c.lineTo(bx,by); c.stroke(); c.setLineDash([]);
+    c.beginPath(); c.moveTo(x2,y2); c.lineTo(x2-h*Math.cos(a-s),y2-h*Math.sin(a-s)); c.lineTo(x2-h*Math.cos(a+s),y2-h*Math.sin(a+s)); c.closePath(); c.fill(); c.restore(); }
+  function fit(cv){ var wrap=cv.parentNode, w=wrap.clientWidth||340, W=Math.max(260,Math.min(w,380)), H=Math.round(W*0.72), dpr=window.devicePixelRatio||1;
+    cv.style.width=W+'px'; cv.style.height=H+'px'; cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); var c=cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0); return {ctx:c,W:W,H:H}; }
+  function para(c,W,H,fn,roots,curX){ var L0=-1,L1=6,pad=26;
+    function X(l){ return pad+(l-L0)/(L1-L0)*(W-2*pad); }
+    var ymin=1e9,ymax=-1e9,l,y; for(l=L0;l<=L1;l+=0.1){ y=fn(l); if(y<ymin)ymin=y; if(y>ymax)ymax=y; } ymin=Math.min(ymin,-0.8); ymax=Math.max(ymax,0.8); var yr=(ymax-ymin)||1;
+    function Y(y){ return H-pad-(y-ymin)/yr*(H-2*pad); }
+    c.clearRect(0,0,W,H);
+    c.strokeStyle='#c9c7c1'; c.lineWidth=1.3; c.beginPath(); c.moveTo(pad,Y(0)); c.lineTo(W-pad,Y(0)); c.stroke();
+    c.fillStyle='#74726b'; c.font='700 11px "Zen Kaku Gothic New",sans-serif'; c.textAlign='center'; c.textBaseline='middle';
+    for(l=0;l<=6;l++){ c.fillText(''+l, X(l), Y(0)+13); }
+    c.strokeStyle='#143150'; c.lineWidth=2.6; c.beginPath(); var f=true; for(l=L0;l<=L1+1e-9;l+=0.08){ y=fn(l); if(f){ c.moveTo(X(l),Y(y)); f=false; } else c.lineTo(X(l),Y(y)); } c.stroke();
+    (roots||[]).forEach(function(r){ c.fillStyle='#143150'; c.beginPath(); c.arc(X(r),Y(0),5,0,7); c.fill(); plate(c,'λ='+r,X(r),Y(0)+16,'#143150',11); });
+    if(curX!=null){ c.strokeStyle='#9a8f7e'; c.lineWidth=2; c.setLineDash([5,4]); c.beginPath(); c.moveTo(X(curX),pad-4); c.lineTo(X(curX),H-pad+4); c.stroke(); c.setLineDash([]); }
+    return {X:X,Y:Y}; }
+  var ov=document.getElementById('hk-ov'); if(!ov) return;
+  var elK=ov.querySelector('.hk-k'), elT=ov.querySelector('h4'), elBody=ov.querySelector('.hk-body'), running=false;
+  var A={ plate:plate, arrow:arrow, fit:fit, DEG:DEG, R2:R2, NAVY:NAVY, BLUE:BLUE, TAN:TAN, GRAY:GRAY, GREEN:GREEN, SLATE:SLATE,
+    raf:function(fn){ running=true; (function loop(){ if(!running) return; fn(); requestAnimationFrame(loop); })(); }, para:para };
+  var BULB='<span class="hk-ico"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1h6c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg></span>';
+  function FW(label){ return '<div class="hk-figwrap"><canvas class="hk-fig" role="img" aria-label="'+label+'">補足の図</canvas></div>'; }
+
+  var HK={
+    dq_dist:{ k:'補足 ・ 差分商の分布', title:'差分商はどんな分布になるか',
+      html:'<p>増分 Wₜ₊ₕ−Wₜ は N(0,h)。それを h で割った差分商は、<b>N(0,1/h) に従う</b>。h を小さくすると分散 1/h が大きくなり、釣鐘は横に広がっていく。つまり傾きは、どんな大きさもほぼ同じくらいありうる状態になり、<b>1 つに定まらない</b>。</p>'
+        +'<div class="hk-ctl"><label>刻み h</label><input class="hk-st" type="range" min="0.05" max="1" step="0.05" value="1" aria-label="刻み h"><span class="hk-out">1.00</span></div>'
+        +FW('刻み h を小さくすると、差分商の分布 N(0,1/h) の釣鐘が横に広がっていく図')
+        +'<div class="hk-num">SD=1/√h。h=1→SD=1。h=0.25→SD=2。h=0.04→SD=5。h を小さくするほど、傾きの散らばりが大きくなる。</div>'
+        +'<div class="hk-key">'+BULB+'<div>差分商の分散は h→0 で 1/h→∞。<b>どんな傾きも同程度にありうる</b>ので、極限が 1 つに決まらない。これが「微分できない」の中身である。</div></div>',
+      fig:function(cv,A){ var d=A.fit(cv),c=d.ctx,Wc=d.W,Hc=d.H; var root=cv.closest('.hk-card'), sl=root.querySelector('.hk-st'), out=root.querySelector('.hk-out');
+        function pdf(x,sd){ return Math.exp(-x*x/(2*sd*sd))/(sd*Math.sqrt(2*Math.PI)); }
+        function draw(){ var h=parseFloat(sl.value); out.textContent=h.toFixed(2); c.clearRect(0,0,Wc,Hc);
+          var pad=30, y0=Hc-pad, XL=8, sd=1/Math.sqrt(h), cx=Wc/2, href=pdf(0,1), maxh=Hc-2*pad-14;
+          function X(v){ return cx+(v/XL)*((Wc-2*pad)/2); }
+          c.strokeStyle='#c9c7c1'; c.lineWidth=1.2; c.beginPath(); c.moveTo(pad,y0); c.lineTo(Wc-pad,y0); c.stroke();
+          c.strokeStyle='#9a8f7e'; c.lineWidth=1.2; c.setLineDash([4,3]); c.beginPath(); c.moveTo(cx,pad-2); c.lineTo(cx,y0); c.stroke(); c.setLineDash([]);
+          c.strokeStyle=A.NAVY; c.lineWidth=2.6; c.beginPath(); var f=true, v;
+          for(v=-XL;v<=XL+1e-9;v+=0.1){ var yy=y0-(pdf(v,sd)/href)*maxh; if(f){ c.moveTo(X(v),yy); f=false; } else c.lineTo(X(v),yy); } c.stroke();
+          [-sd,sd].forEach(function(m){ if(Math.abs(m)<=XL){ c.strokeStyle=A.BLUE; c.lineWidth=1.4; c.setLineDash([3,3]); c.beginPath(); c.moveTo(X(m),y0); c.lineTo(X(m),y0-(pdf(m,sd)/href)*maxh); c.stroke(); c.setLineDash([]); } });
+          A.plate(c,'h='+h.toFixed(2)+' → SD=1/√h='+sd.toFixed(1),Wc/2,Hc-11,'#5b6675',12);
+          A.plate(c,'h を小さくすると横に広がる',Wc/2,14,'#5b6675',11.5); }
+        sl.addEventListener('input',draw); draw(); } },
+
+    why_diverge:{ k:'補足 ・ 発散のしくみ', title:'なぜ分散は発散するのか',
+      html:'<p>差分商は増分を h で割ったもの。分散でみると、増分の分散 h を h² で割るので <b>1/h</b> になる。<b>分子は h に比例して 0 へ、分母は h² でより速く 0 へ</b>。だから比 1/h は、h→0 でいくらでも大きくなる。増分が 0 へ向かうこと（連続）と、割ると発散すること（微分不可）が同時に起きる。</p>'
+        +'<div class="hk-ctl"><label>刻み h</label><input class="hk-st" type="range" min="0.02" max="1" step="0.02" value="1" aria-label="刻み h"><span class="hk-out">1.00</span></div>'
+        +FW('刻み h を小さくすると、1/h の値が急に大きくなって発散する曲線と、その上の現在点の図')
+        +'<div class="hk-num">1/h：h=1→1。h=0.1→10。h=0.02→50。h を 10 分の 1 にすると、分散は 10 倍になる。</div>'
+        +'<div class="hk-key">'+BULB+'<div>割り算のはやさの差が効く。<b>分母 h² が分子 h より速く 0 に落ちる</b>ので、比は 0 でなく∞へ。連続でも微分できない、の正体はこの一点である。</div></div>',
+      fig:function(cv,A){ var d=A.fit(cv),c=d.ctx,Wc=d.W,Hc=d.H; var root=cv.closest('.hk-card'), sl=root.querySelector('.hk-st'), out=root.querySelector('.hk-out'), WARM='#c2641f';
+        function draw(){ var h=parseFloat(sl.value); out.textContent=h.toFixed(2); c.clearRect(0,0,Wc,Hc);
+          var pad=34, x0=pad, x1=Wc-pad, y0=Hc-pad, y1=pad, YMAX=50;
+          function X(v){ return x0+v*(x1-x0); }
+          function Y(v){ return y0-Math.min(v,YMAX)/YMAX*(y0-y1); }
+          c.strokeStyle='#c9c7c1'; c.lineWidth=1.1; c.beginPath(); c.moveTo(x0,y0); c.lineTo(x1,y0); c.moveTo(x0,y0); c.lineTo(x0,y1); c.stroke();
+          c.strokeStyle=WARM; c.lineWidth=2.7; c.beginPath(); var f=true, v;
+          for(v=1/YMAX; v<=1.0001; v+=0.004){ var yy=1/v; if(yy>YMAX) continue; if(f){ c.moveTo(X(v),Y(yy)); f=false; } else c.lineTo(X(v),Y(yy)); } c.stroke();
+          var cur=1/h; c.strokeStyle='#8d8c87'; c.lineWidth=1; c.setLineDash([3,3]); c.beginPath(); c.moveTo(X(h),y0); c.lineTo(X(h),Y(cur)); c.stroke(); c.setLineDash([]);
+          c.fillStyle=WARM; c.beginPath(); c.arc(X(h),Y(cur),4.5,0,7); c.fill();
+          A.plate(c,'1/h='+(cur>=YMAX?'≥50':cur.toFixed(cur<10?1:0)),X(h),Y(cur)-13,WARM,11.5);
+          A.plate(c,'h→0 で 1/h→∞（発散）',Wc/2,14,'#5b6675',11.5);
+          A.plate(c,'h',x1-4,y0+13,'#74726b',11); }
+        sl.addEventListener('input',draw); draw(); } },
+
+    weierstrass:{ k:'補足 ・ 1872 年の関数', title:'ワイエルシュトラス関数とは',
+      html:'<p>1872 年、ワイエルシュトラスは f(x)=Σaⁿcos(bⁿπx) が<b>至る所連続なのに至る所微分できない</b>ことを示した（ここでは a=0.5, b=3）。項を増やすほど、細かい折れが無限に重なっていく。振幅は等比 aⁿ で収束するので連続、傾きは (ab)ⁿ で大きくなるので微分不可である。</p>'
+        +'<div class="hk-ctl"><label>項の数</label><input class="hk-st" type="range" min="1" max="4" step="1" value="3" aria-label="足し合わせる項の数"><span class="hk-out">3</span></div>'
+        +FW('項の数を増やすと、Σaⁿcos(bⁿπx) の有限和が細かく折れて、なめらかさを失っていく図')
+        +'<div class="hk-num">a=0.5, b=3。振幅の和 Σaⁿ=1+0.5+0.25+…=2（有界＝連続）。傾きの和 Σ(ab)ⁿ=Σ1.5ⁿ→∞（微分不可）。ab=1.5>1 が効く。</div>'
+        +'<div class="hk-key">'+BULB+'<div>連続を保つのは振幅が等比で収束するから。微分できないのは傾きが (ab)ⁿ で発散するから。<b>ab>1 のとき、連続かつ至る所微分不可</b>。ブラウン運動の道も同じ性質をもつ。</div></div>',
+      fig:function(cv,A){ var d=A.fit(cv),c=d.ctx,Wc=d.W,Hc=d.H; var root=cv.closest('.hk-card'), sl=root.querySelector('.hk-st'), out=root.querySelector('.hk-out');
+        var aa=0.5, bb=3;
+        function wf(x,N){ var s=0,n; for(n=0;n<N;n++){ s+=Math.pow(aa,n)*Math.cos(Math.pow(bb,n)*Math.PI*x); } return s; }
+        function draw(){ var N=parseInt(sl.value,10); out.textContent=N; c.clearRect(0,0,Wc,Hc);
+          var pad=26, x0=pad, x1=Wc-pad, ymid=Hc/2, Amax=Hc/2-pad;
+          c.strokeStyle='#e6e5df'; c.lineWidth=1; c.beginPath(); c.moveTo(x0,ymid); c.lineTo(x1,ymid); c.stroke();
+          c.strokeStyle=A.NAVY; c.lineWidth=1.9; c.beginPath(); var S=1500, i, f=true;
+          for(i=0;i<=S;i++){ var x=i/S, yy=ymid-wf(x,N)*(Amax/2); if(f){ c.moveTo(x0+x*(x1-x0),yy); f=false; } else c.lineTo(x0+x*(x1-x0),yy); } c.stroke();
+          A.plate(c,N+' 項まで足す',Wc/2,14,'#5b6675',11.5);
+          A.plate(c,'項を増やすほど細かく折れる',Wc/2,Hc-11,'#5b6675',11.5); }
+        sl.addEventListener('input',draw); draw(); } },
+
+    self_similar:{ k:'補足 ・ 自己相似', title:'ズームしても同じ粗さになる',
+      html:'<p>ブラウン運動は<b>自己相似</b>である。時間を a 倍に拡大したとき、縦を √a 倍にリスケールすると、分布として同じ道になる（W(at) と √a·W(t) は同じ分布）。だから<b>いくら拡大しても粗さが消えない</b>。時間 ×4 なら縦 ×2 で釣り合う。滑らかな関数はこの性質をもたず、拡大すれば必ず直線に見える。</p>'
+        +'<div class="hk-ctl"><label>ズーム</label><input class="hk-st" type="range" min="0" max="4" step="1" value="2" aria-label="ズーム倍率（中心を拡大）"><span class="hk-out">×4</span></div>'
+        +FW('中心を拡大し、時間 ×a に対して縦を ×√a にリスケールしても、ブラウン運動の粗さが変わらない図')
+        +'<div class="hk-num">SD(増分)=√(時間)。時間を ×4 → 縦を ×√4=×2。時間 ×16 → 縦 ×4。時間と縦が √ で釣り合うので、見た目が変わらない。</div>'
+        +'<div class="hk-key">'+BULB+'<div>自己相似だから、拡大しても新しい細部が同じ粗さで現れ続ける。<b>直線（接線）に落ちつく瞬間が来ない</b>。ここが滑らかな関数との決定的な違いである。</div></div>',
+      fig:function(cv,A){ var d=A.fit(cv),c=d.ctx,Wc=d.W,Hc=d.H; var root=cv.closest('.hk-card'), sl=root.querySelector('.hk-st'), out=root.querySelector('.hk-out');
+        var M2=4096, T2=4, DT2=T2/M2, SQ2=Math.sqrt(DT2), tc=2;
+        var P=(function(){ var s=(2654435761*5+1013904223)>>>0, pos=0, a=[0], k; for(k=1;k<=M2;k++){ s=(Math.imul(s,1664525)+1013904223)>>>0; pos+=((s>>>17)&1)?SQ2:-SQ2; a.push(pos); } return a; })();
+        function pAt(tt){ var x=tt/DT2, i=Math.floor(x); if(i<0)i=0; if(i>=M2)return P[M2]; var f=x-i; return P[i]+(P[i+1]-P[i])*f; }
+        function draw(){ var lv=parseInt(sl.value,10), a=Math.pow(2,lv); out.textContent='×'+a; c.clearRect(0,0,Wc,Hc);
+          var hw=(T2/2)/a, x0=tc-hw, x1=tc+hw, pad=28, i, i0=Math.max(0,Math.floor(x0/DT2)), i1=Math.min(M2,Math.ceil(x1/DT2)), pts=[];
+          pts.push({t:x0,y:pAt(x0)}); for(i=i0;i<=i1;i++){ var tt=i*DT2; if(tt>x0&&tt<x1) pts.push({t:tt,y:P[i]}); } pts.push({t:x1,y:pAt(x1)});
+          var mn=1e9,mx=-1e9; pts.forEach(function(p){ if(p.y<mn)mn=p.y; if(p.y>mx)mx=p.y; }); var cyv=(mn+mx)/2, hf=(mx-mn)/2; if(hf<1e-4)hf=1e-4; hf*=1.15;
+          function X(t){ return pad+(t-x0)/(x1-x0)*(Wc-2*pad); }
+          function Y(y){ return Hc-pad-(y-(cyv-hf))/(2*hf)*(Hc-2*pad); }
+          c.strokeStyle=A.NAVY; c.lineWidth=1.9; c.beginPath(); pts.forEach(function(p,k){ if(k===0)c.moveTo(X(p.t),Y(p.y)); else c.lineTo(X(p.t),Y(p.y)); }); c.stroke();
+          c.fillStyle=A.NAVY; c.beginPath(); c.arc(X(tc),Y(pAt(tc)),4,0,7); c.fill();
+          var rt=Math.sqrt(a); A.plate(c,'時間 ×'+a+' → 縦 ×'+(rt%1===0?rt:rt.toFixed(2)),Wc/2,14,'#5b6675',11.5);
+          A.plate(c,'拡大しても同じ粗さ（自己相似）',Wc/2,Hc-11,'#5b6675',11.5); }
+        sl.addEventListener('input',draw); draw(); } }
+  };
+
+  function open(key){ var e=HK[key]; if(!e) return; running=false;
+    elK.textContent=e.k||'補足'; elT.textContent=e.title; elBody.innerHTML=e.html; Edu.renderAllMath(elBody);
+    var cv=elBody.querySelector('canvas.hk-fig'); if(cv&&e.fig){ setTimeout(function(){ e.fig(cv,A); },20); }
+    ov.classList.add('open'); document.body.style.overflow='hidden'; }
+  function close(){ running=false; ov.classList.remove('open'); document.body.style.overflow=''; }
+  // P-scan: 本文 prose の <b>/<strong> の紺マーカーを左→右へ再走査する
+  function sweep(){ var bs=elBody.querySelectorAll('p b, p strong');
+    bs.forEach(function(b){ b.classList.remove('hk-pop'); b.style.removeProperty('--d'); });
+    void elBody.offsetWidth;
+    bs.forEach(function(b,k){ b.style.setProperty('--d',(k*0.08)+'s'); b.classList.add('hk-pop'); }); }
+  ov.addEventListener('click',function(e){ if(e.target===ov) close(); });
+  ov.querySelector('.hk-close').addEventListener('click', close);
+  document.addEventListener('keydown',function(e){ if(!ov.classList.contains('open')) return;
+    if(e.key==='Escape'){ close(); return; }
+    if(e.key==='p'||e.key==='P'){ e.preventDefault(); sweep(); } });
+  document.querySelectorAll('.hk-chip').forEach(function(c){ c.addEventListener('click',function(){ open(c.getAttribute('data-hk')); }); });
+})();
+
+</script>
+</body>
+</html>
