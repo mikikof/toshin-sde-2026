@@ -129,10 +129,11 @@
   .zoom-stage{background:var(--paper); border-radius:14px; box-shadow:0 18px 60px rgba(0,0,0,.34); max-width:97vw; max-height:96vh; overflow:auto; padding:18px 22px 22px; position:relative}
   .zoom-close{position:absolute; top:12px; right:14px; z-index:3; display:inline-flex; align-items:center; gap:6px; background:var(--navy); color:#fff; border:none; border-radius:8px; padding:7px 13px; font-family:inherit; font-size:13px; font-weight:700; cursor:pointer}
   .zoom-close:hover{background:var(--navy-deep)}
-  #zoom-host{margin-top:6px}
+  #zoom-host{margin-top:4px; width:100%}
   .figbox.zoomed .zoomrow{display:none}
-  .figbox.zoomed .chart-wrap{max-width:min(84vw,64vh) !important}
-  .figbox.zoomed .panel, .figbox.zoomed .metrics, .figbox.zoomed .legend{max-width:min(84vw,64vh); margin-left:auto; margin-right:auto}
+  /* 拡大の既定(狭幅/縦積みフォールバック) */
+  .figbox.zoomed .chart-wrap{max-width:min(92vw,72vh) !important; margin:0 auto}
+  .figbox.zoomed .panel, .figbox.zoomed .metrics, .figbox.zoomed .legend{max-width:min(92vw,72vh); margin-left:auto; margin-right:auto}
   /* 通常表示: 操作パネル(左)＋動的グラフ(右)を横並びで一画面に */
   .split2d{display:block}
   @media(min-width:760px){
@@ -142,19 +143,55 @@
     .split2d .zfig{max-width:360px; margin:0}
     .split2d .panel{padding:14px 16px}
   }
-  /* 拡大表示(収録用): 同じ横並びで、グラフを大きく一画面に収める */
+  /* 拡大表示(収録用): 図(大・左) ＋ 操作/指標(右) を横に並べ、凡例とキャプションは全幅で図の下に置く。
+     行1はサイド列の空き行で、右上の「閉じる」ボタンとの重なりを避けるためのもの。 */
+  @media(min-width:840px){
+    .figbox.zoomed:not(:has(.split2d)){
+      display:grid; grid-template-columns:minmax(0,1fr) clamp(268px,24vw,340px);
+      grid-template-rows:26px min-content min-content min-content min-content;
+      column-gap:26px; row-gap:10px;
+    }
+    .figbox.zoomed:not(:has(.split2d))::before{content:""; grid-column:2 / -1; grid-row:1}
+    .figbox.zoomed:not(:has(.split2d)) .chart-wrap{
+      grid-column:1; grid-row:1 / -3; align-self:center;
+      max-width:none !important; width:100%; height:min(70vh,50vw) !important; margin:0;
+    }
+    .figbox.zoomed:not(:has(.split2d)) > .panel,
+    .figbox.zoomed:not(:has(.split2d)) > .metrics{
+      grid-column:2; max-width:none; margin:0; align-self:start;
+    }
+    .figbox.zoomed:not(:has(.split2d)) > .metrics{grid-template-columns:1fr 1fr; gap:9px}
+    .figbox.zoomed:not(:has(.split2d)) > .metrics .mcard{padding:9px 11px}
+    .figbox.zoomed:not(:has(.split2d)) > .metrics .mval{font-size:22px}
+    .figbox.zoomed:not(:has(.split2d)) > .legend{
+      grid-column:1 / -1; grid-row:-3 / -2; justify-content:flex-start; flex-wrap:wrap;
+      max-width:none; margin:0; align-self:start;
+    }
+    .figbox.zoomed:not(:has(.split2d)) > .cap{
+      grid-column:1 / -1; grid-row:-2 / -1; max-width:none; margin:0; align-self:start;
+    }
+  }
+  /* 背の低い横長画面(ノートPC 1366x768 など): 操作と指標を横に並べ、縦の積み上がりを断つ */
+  @media(min-width:940px) and (max-height:860px){
+    .figbox.zoomed:not(:has(.split2d)){
+      grid-template-columns:minmax(0,1fr) clamp(206px,17vw,300px) clamp(192px,15vw,272px);
+      grid-template-rows:26px min-content min-content min-content;
+    }
+    .figbox.zoomed:not(:has(.split2d)) > .panel{grid-column:2; grid-row:2}
+    .figbox.zoomed:not(:has(.split2d)) > .metrics{grid-column:3; grid-row:2; grid-template-columns:1fr}
+  }
+  /* split2d 拡大(2D ドラッグ図) */
   .figbox.zoomed .split2d{ display:grid; grid-template-columns:330px 1fr; gap:26px; align-items:center; }
   .figbox.zoomed .split2d .panel, .figbox.zoomed .split2d .metrics, .figbox.zoomed .split2d .legend{ max-width:none; margin-left:0; margin-right:0; }
   .figbox.zoomed .split2d .metrics{ grid-template-columns:1fr 1fr; margin:14px 0 0; }
   .figbox.zoomed .split2d .zfig{ max-width:min(84vh,56vw) !important; margin:0 auto; }
-  /* 拡大時は文字・数値を大きく（図が大きくなるぶん相対的に小さく見えるのを防ぐ）。
-     canvas 内の軸フォント・線幅・矢じりは MATERIAL CODE の ZOOM 係数で別途拡大する。 */
-  .figbox.zoomed .mval{font-size:32px}
-  .figbox.zoomed .mlab{font-size:14px}
-  .figbox.zoomed .legend{font-size:15px}
-  .figbox.zoomed .cap{font-size:14.5px; line-height:1.7}
-  .figbox.zoomed .ctl-row label.sl, .figbox.zoomed .sl-out{font-size:17px}
-  .figbox.zoomed .qbtn{font-size:15px} .figbox.zoomed .qcap{font-size:13.5px} .figbox.zoomed .sw{font-size:15px}
+  /* 拡大時のフォント(canvas 軸は MATERIAL CODE の ZOOM 係数で別途拡大) */
+  .figbox.zoomed .mval{font-size:27px}
+  .figbox.zoomed .mlab{font-size:13px}
+  .figbox.zoomed .legend{font-size:14px}
+  .figbox.zoomed .cap{font-size:13.5px; line-height:1.6}
+  .figbox.zoomed .ctl-row label.sl, .figbox.zoomed .sl-out{font-size:15.5px}
+  .figbox.zoomed .qbtn{font-size:14px} .figbox.zoomed .qcap{font-size:12.5px} .figbox.zoomed .sw{font-size:14px}
   /* --- hosoku (補足) chip + focused pop-out, kit-native navy --- */
   .hk-chip{display:inline-flex; align-items:center; gap:5px; vertical-align:baseline; background:var(--navy-tint); border:1px solid var(--navy-tint-bd); color:var(--navy); border-radius:6px; padding:1px 9px 2px; font-family:inherit; font-size:.9em; font-weight:500; cursor:pointer; transition:.12s; line-height:1.55}
   .hk-chip:hover{background:#e3ecf8; border-color:var(--navy-mid); color:var(--navy-deep)}
