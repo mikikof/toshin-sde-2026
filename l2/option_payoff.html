@@ -3,19 +3,23 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>権利の値段 ― コールのペイオフ</title>
+<title>コール・オプション — 権利の値段はいくらか</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <style>
   :root{
-    --paper:#ffffff; --page-bg:#f5f4f1; --subtle:#f7f6f3;
-    --ink:#2b2a28; --ink-soft:#494843; --ink-faint:#74736e;
-    --line:#e8e7e3; --line-2:#dedcd6;
-    --navy:#1f3f63; --navy-deep:#143150; --navy-mid:#2f5d8e;
-    --navy-tint:#eef2f8; --navy-tint-bd:#d4dfee;
-    --warm:#b45309; --radius:8px;
+    --paper:#ffffff; --page-bg:#f2efe7; --subtle:#f7f4ec;
+    --ink:#1b2b33; --ink-soft:#4a5f6a; --ink-faint:#77878f;
+    --line:#e4ded1; --line-2:#d5cdba;
+    --navy:#3c728a; --navy-deep:#22505f; --navy-mid:#5c8ba1;
+    --navy-tint:#e8f0f3; --navy-tint-bd:#c5dae1;
+    --warm:#b8860b; --radius:10px;
+    --pink:#c0442c; --pink-deep:#8f2f1c; --pink-tint:#fbeee9; --pink-tint-bd:#f0d5cb;
+    --emerald:#12876e; --emerald-tint:#e7f2ee;
+    --violet:#7546b5;
+    --pop-grad:linear-gradient(90deg,#3c728a 0%,#5c8ba1 45%,#b8860b 100%);
   }
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
@@ -28,7 +32,7 @@
   h2{font-size:19px; font-weight:700; color:var(--navy-deep); margin:34px 0 14px; display:flex; align-items:center; gap:10px}
   h2 .bar{width:4px; height:18px; border-radius:2px; background:var(--navy); flex:none}
   p{margin:10px 0}
-  details{border:1px solid var(--line-2); border-radius:var(--radius); background:#fff; margin:16px 0}
+  details{border:1px solid var(--line-2); border-radius:var(--radius); background:var(--c-white); margin:16px 0}
   summary{list-style:none; cursor:pointer; padding:12px 16px; font-weight:500; color:var(--navy-deep); display:flex; align-items:center; gap:10px; user-select:none}
   summary::-webkit-details-marker{display:none}
   summary::before{content:""; width:0; height:0; border-left:6px solid var(--ink-faint); border-top:5px solid transparent; border-bottom:5px solid transparent; transition:transform .15s; flex:none}
@@ -41,7 +45,7 @@
   .callout .ttl{font-weight:700; color:var(--navy-deep); margin:0 0 3px; font-size:15px}
   .callout p{margin:0}
   .intro{align-items:center; flex-wrap:wrap}
-  .btn-primary{background:var(--navy); color:#fff; border:none; border-radius:8px; padding:9px 17px; font-family:inherit; font-size:14px; font-weight:500; cursor:pointer; white-space:nowrap; transition:.13s; display:inline-flex; align-items:center; gap:7px}
+  .btn-primary{background:var(--navy); color:var(--c-ink-on-accent); border:none; border-radius:8px; padding:9px 17px; font-family:inherit; font-size:14px; font-weight:500; cursor:pointer; white-space:nowrap; transition:.13s; display:inline-flex; align-items:center; gap:7px}
   .btn-primary:hover{background:var(--navy-deep)}
   .btn-primary svg{width:16px; height:16px}
   .fbox{background:var(--subtle); border:1px solid var(--line); border-radius:var(--radius); padding:8px 18px}
@@ -49,35 +53,35 @@
   .frow + .frow{border-top:1px dashed var(--line-2)}
   .flab{font-size:13px; color:var(--ink-soft); min-width:104px; font-weight:500}
   .fmath{font-size:17px; color:var(--ink)}
-  .cpy{margin-left:auto; display:inline-flex; align-items:center; gap:5px; border:1px solid var(--line-2); background:#fff; color:var(--ink-soft); border-radius:6px; padding:3px 9px; font-family:inherit; font-size:11.5px; cursor:pointer; transition:.12s; white-space:nowrap}
+  .cpy{margin-left:auto; display:inline-flex; align-items:center; gap:5px; border:1px solid var(--line-2); background:var(--c-white); color:var(--ink-soft); border-radius:6px; padding:3px 9px; font-family:inherit; font-size:11.5px; cursor:pointer; transition:.12s; white-space:nowrap}
   .cpy:hover{background:var(--subtle); border-color:var(--navy-mid); color:var(--navy)}
   .cpy.done{background:var(--navy-tint); border-color:var(--navy-tint-bd); color:var(--navy)}
   .cpy svg{width:13px; height:13px}
   /* admin mode: LaTeX copy buttons are hidden by default (clean for presentation);
      the top-right toggle reveals them for slide-making. */
   body:not(.admin) .cpy{display:none !important}
-  .admin-toggle{position:fixed; top:14px; right:16px; z-index:900; display:inline-flex; align-items:center; gap:7px; background:#fff; color:var(--ink-faint); border:1px solid var(--line-2); border-radius:999px; padding:6px 13px 6px 11px; font-family:inherit; font-size:12px; font-weight:700; letter-spacing:.02em; cursor:pointer; box-shadow:0 1px 3px rgba(20,30,45,.07); transition:.14s}
+  .admin-toggle{position:fixed; top:14px; right:16px; z-index:900; display:inline-flex; align-items:center; gap:7px; background:var(--c-white); color:var(--ink-faint); border:1px solid var(--line-2); border-radius:999px; padding:6px 13px 6px 11px; font-family:inherit; font-size:12px; font-weight:700; letter-spacing:.02em; cursor:pointer; box-shadow:0 1px 3px rgba(20,30,45,.07); transition:.14s}
   .admin-toggle:hover{color:var(--navy); border-color:var(--navy-mid)}
   .admin-toggle svg{width:14px; height:14px}
-  .admin-toggle .dot{width:7px; height:7px; border-radius:50%; background:#cfcdc7; transition:.14s; flex:none}
-  body.admin .admin-toggle{background:var(--navy); color:#fff; border-color:var(--navy); box-shadow:0 2px 8px rgba(20,30,45,.18)}
-  body.admin .admin-toggle .dot{background:#fff}
+  .admin-toggle .dot{width:7px; height:7px; border-radius:50%; background:#c9c0ab; transition:.14s; flex:none}
+  body.admin .admin-toggle{background:var(--navy); color:var(--c-ink-on-accent); border-color:var(--navy); box-shadow:0 2px 8px rgba(20,30,45,.18)}
+  body.admin .admin-toggle .dot{background:var(--c-white)}
   @media print{ .admin-toggle{display:none} }
-  .panel{border:1px solid var(--line-2); border-radius:10px; padding:18px 20px; background:#fff}
+  .panel{border:1px solid var(--line-2); border-radius:10px; padding:18px 20px; background:var(--c-white)}
   .ctl-row{display:flex; align-items:center; gap:14px; margin-bottom:14px}
   .ctl-row label.sl{font-size:14px; color:var(--ink-soft); white-space:nowrap; font-weight:500}
   input[type=range]{flex:1; accent-color:var(--navy); height:22px}
   .sl-out{font-size:16px; font-weight:700; color:var(--navy-deep); min-width:38px; text-align:right; font-feature-settings:"tnum"}
   .qrow{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:6px}
   .qcap{font-size:12px; color:var(--ink-faint); margin-right:2px}
-  .qbtn{font-size:13.5px; padding:5px 14px; border-radius:7px; border:1px solid var(--line-2); background:#fff; color:var(--ink); cursor:pointer; font-family:inherit; transition:.12s}
+  .qbtn{font-size:13.5px; padding:5px 14px; border-radius:7px; border:1px solid var(--line-2); background:var(--c-white); color:var(--ink); cursor:pointer; font-family:inherit; transition:.12s}
   .qbtn:hover{background:var(--subtle); border-color:var(--navy-mid)}
-  .qbtn.active{background:var(--navy); color:#fff; border-color:var(--navy)}
+  .qbtn.active{background:var(--navy); color:var(--c-ink-on-accent); border-color:var(--navy)}
   .switches{display:flex; flex-wrap:wrap; gap:22px; margin-top:16px; padding-top:15px; border-top:1px solid var(--line)}
   .sw{position:relative; display:inline-flex; align-items:center; gap:10px; cursor:pointer; font-size:14px; color:var(--ink)}
   .sw input{position:absolute; opacity:0; width:0; height:0}
-  .sw .track{width:38px; height:22px; border-radius:999px; background:#d6d5cf; transition:.18s; position:relative; flex:none}
-  .sw .track::after{content:""; position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%; background:#fff; transition:.18s; box-shadow:0 1px 2px rgba(0,0,0,.22)}
+  .sw .track{width:38px; height:22px; border-radius:999px; background:#d5cdba; transition:.18s; position:relative; flex:none}
+  .sw .track::after{content:""; position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%; background:var(--c-white); transition:.18s; box-shadow:0 1px 2px rgba(0,0,0,.22)}
   .sw input:checked + .track{background:var(--navy)}
   .sw input:checked + .track::after{transform:translateX(16px)}
   .sw input:focus-visible + .track{box-shadow:0 0 0 3px var(--navy-tint)}
@@ -102,7 +106,7 @@
   .modal-head{position:sticky; top:0; background:var(--paper); display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:20px 28px 14px; border-bottom:1px solid var(--line); z-index:2}
   .modal-head .mh-k{font-size:12px; color:var(--navy); font-weight:500; letter-spacing:.04em; margin:0 0 2px}
   .modal-head h2{margin:0; font-size:21px; display:block}
-  .modal-close{flex:none; border:1px solid var(--line-2); background:#fff; border-radius:8px; width:34px; height:34px; cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--ink-soft)}
+  .modal-close{flex:none; border:1px solid var(--line-2); background:var(--c-white); border-radius:8px; width:34px; height:34px; cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--ink-soft)}
   .modal-close:hover{background:var(--subtle); color:var(--navy)}
   .modal-close svg{width:18px; height:18px}
   .modal-body{padding:18px 28px 30px}
@@ -121,13 +125,13 @@
   /* --- figure expand (zoom) mode --- */
   .figbox{position:relative}
   .zoomrow{display:flex; justify-content:flex-end; margin-bottom:6px}
-  .fig-zoom{display:inline-flex; align-items:center; gap:6px; background:#fff; border:1px solid var(--line-2); color:var(--ink-soft); border-radius:8px; padding:5px 11px; font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer; box-shadow:0 1px 3px rgba(20,30,45,.06); transition:.13s}
+  .fig-zoom{display:inline-flex; align-items:center; gap:6px; background:var(--c-white); border:1px solid var(--line-2); color:var(--ink-soft); border-radius:8px; padding:5px 11px; font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer; box-shadow:0 1px 3px rgba(20,30,45,.06); transition:.13s}
   .fig-zoom:hover{color:var(--navy); border-color:var(--navy-mid)}
   .fig-zoom svg{width:14px; height:14px}
   .zoom-ov{position:fixed; inset:0; background:rgba(20,30,45,.62); display:none; align-items:center; justify-content:center; z-index:1200; padding:16px}
   .zoom-ov.open{display:flex}
   .zoom-stage{background:var(--paper); border-radius:14px; box-shadow:0 18px 60px rgba(0,0,0,.34); max-width:97vw; max-height:96vh; overflow:auto; padding:18px 22px 22px; position:relative}
-  .zoom-close{position:absolute; top:12px; right:14px; z-index:3; display:inline-flex; align-items:center; gap:6px; background:var(--navy); color:#fff; border:none; border-radius:8px; padding:7px 13px; font-family:inherit; font-size:13px; font-weight:700; cursor:pointer}
+  .zoom-close{position:absolute; top:12px; right:14px; z-index:3; display:inline-flex; align-items:center; gap:6px; background:var(--navy); color:var(--c-ink-on-accent); border:none; border-radius:8px; padding:7px 13px; font-family:inherit; font-size:13px; font-weight:700; cursor:pointer}
   .zoom-close:hover{background:var(--navy-deep)}
   #zoom-host{margin-top:4px; width:100%}
   .figbox.zoomed .zoomrow{display:none}
@@ -194,7 +198,7 @@
   .figbox.zoomed .qbtn{font-size:14px} .figbox.zoomed .qcap{font-size:12.5px} .figbox.zoomed .sw{font-size:14px}
   /* --- hosoku (補足) chip + focused pop-out, kit-native navy --- */
   .hk-chip{display:inline-flex; align-items:center; gap:5px; vertical-align:baseline; background:var(--navy-tint); border:1px solid var(--navy-tint-bd); color:var(--navy); border-radius:6px; padding:1px 9px 2px; font-family:inherit; font-size:.9em; font-weight:500; cursor:pointer; transition:.12s; line-height:1.55}
-  .hk-chip:hover{background:#e3ecf8; border-color:var(--navy-mid); color:var(--navy-deep)}
+  .hk-chip:hover{background:#dcebef; border-color:var(--navy-mid); color:var(--navy-deep)}
   .hk-chip svg{width:12px; height:12px; flex:none}
   .hk-ov{position:fixed; inset:0; background:rgba(20,30,45,.5); display:none; align-items:flex-start; justify-content:center; padding:30px 16px; z-index:1100; opacity:0; transition:opacity .16s}
   .hk-ov.open{display:flex; opacity:1}
@@ -203,7 +207,7 @@
   .hk-head{position:sticky; top:0; background:var(--paper); display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:16px 22px 12px; border-bottom:1px solid var(--line); z-index:2}
   .hk-head .hk-k{font-size:11.5px; color:var(--navy); font-weight:500; letter-spacing:.04em; margin:0 0 2px}
   .hk-head h4{margin:0; font-size:18px; font-weight:700; color:var(--navy-deep); line-height:1.34}
-  .hk-close{flex:none; border:1px solid var(--line-2); background:#fff; border-radius:8px; width:32px; height:32px; cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--ink-soft)}
+  .hk-close{flex:none; border:1px solid var(--line-2); background:var(--c-white); border-radius:8px; width:32px; height:32px; cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--ink-soft)}
   .hk-close:hover{background:var(--subtle); color:var(--navy)}
   .hk-close svg{width:17px; height:17px}
   .hk-body{padding:15px 22px 22px}
@@ -215,9 +219,9 @@
   .hk-ctl input[type=range]{flex:1; accent-color:var(--navy); height:22px}
   .hk-ctl .hk-out{font-size:15px; font-weight:700; color:var(--navy-deep); min-width:46px; text-align:right; font-feature-settings:"tnum"}
   .hk-qrow{display:flex; flex-wrap:wrap; gap:7px; margin:6px 0 2px}
-  .hk-qbtn{font-size:13px; padding:4px 12px; border-radius:7px; border:1px solid var(--line-2); background:#fff; color:var(--ink); cursor:pointer; font-family:inherit; transition:.12s}
+  .hk-qbtn{font-size:13px; padding:4px 12px; border-radius:7px; border:1px solid var(--line-2); background:var(--c-white); color:var(--ink); cursor:pointer; font-family:inherit; transition:.12s}
   .hk-qbtn:hover{background:var(--subtle); border-color:var(--navy-mid)}
-  .hk-qbtn.active{background:var(--navy); color:#fff; border-color:var(--navy)}
+  .hk-qbtn.active{background:var(--navy); color:var(--c-ink-on-accent); border-color:var(--navy)}
   .hk-num{background:var(--subtle); border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin:11px 0; font-size:14px; color:var(--ink); line-height:1.65; font-feature-settings:"tnum"}
   .hk-key{display:flex; gap:9px; background:var(--navy-tint); border:1px solid var(--navy-tint-bd); border-radius:8px; padding:10px 13px; margin:11px 0; font-size:14px; color:var(--navy-deep); line-height:1.6}
   .hk-key .hk-ico{flex:none; color:var(--navy); margin-top:1px}
@@ -230,15 +234,563 @@
   @media (prefers-reduced-motion:reduce){ .hk-body p b.hk-pop::after, .hk-body p strong.hk-pop::after{animation:none} }
   /* --- シリーズのページ送りナビ --- */
   .sernav{display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:10px; margin:26px 0 2px; padding-top:18px; border-top:1px solid var(--line); font-size:13.5px}
-  .sernav a{display:inline-flex; align-items:center; gap:7px; text-decoration:none; color:var(--ink-soft); border:1px solid var(--line-2); border-radius:8px; padding:8px 13px; background:#fff; transition:.13s; line-height:1.4}
+  .sernav a{display:inline-flex; align-items:center; gap:7px; text-decoration:none; color:var(--ink-soft); border:1px solid var(--line-2); border-radius:8px; padding:8px 13px; background:var(--c-white); transition:.13s; line-height:1.4}
   .sernav a:hover{color:var(--navy); border-color:var(--navy-mid); background:var(--subtle)}
   .sernav .sn-prev{justify-self:start} .sernav .sn-up{justify-self:center; font-weight:700} .sernav .sn-next{justify-self:end}
   .sernav svg{width:15px; height:15px; flex:none}
   @media(max-width:600px){ .sernav{grid-template-columns:1fr 1fr; gap:8px} .sernav .sn-up{grid-column:1 / -1; order:3} }
+
+  /* ===== POP OVERRIDES (SDE2026) — engine の後に上書き。specs/sde2026/COMMON.md が正本 ===== */
+  body{ background:var(--page-bg); }
+  .page{ position:relative; overflow:hidden; border-radius:20px; }
+  .page::before{ content:""; position:absolute; top:0; left:0; right:0; height:5px; background:var(--pop-grad); }
+  .badge, .mval, .hk-head h4{ font-family:"M PLUS Rounded 1c","Zen Kaku Gothic New",sans-serif; }
+  h1{ letter-spacing:-.015em; }
+  h2 .bar{ width:5px; background:var(--pop-grad); }
+  .badge{ border-radius:999px; font-weight:700; }
+  .badge.pk{ background:var(--pink-tint); border-color:var(--pink-tint-bd); color:var(--pink-deep); }
+  .badge.em{ background:var(--emerald-tint); border-color:#cfe5dd; color:var(--emerald); }
+  .hk-chip{ background:var(--pink-tint); border-color:var(--pink-tint-bd); color:var(--pink-deep); }
+  .hk-chip:hover{ background:#f6e2db; border-color:var(--pink); color:var(--pink-deep); }
+  .sernav a, .fig-zoom{ border-radius:999px; }
+  .qbtn{ border-radius:999px; }
+  .mcard{ border-top:3px solid var(--line-2); }
+  .mcard.hl{ border-top-color:var(--navy-mid); }
+  .mcard.pk{ background:var(--pink-tint); border-color:var(--pink-tint-bd); border-top-color:var(--pink); }
+  .mcard.pk .mval{ color:var(--pink-deep); }
+  .exbox{ border:1.5px solid var(--navy-tint-bd); border-radius:14px; background:var(--c-white); margin:16px 0; overflow:hidden; }
+  .exbox .exhead{ display:flex; align-items:center; gap:10px; padding:10px 16px; background:var(--navy-tint); }
+  .exbox .expill{ background:var(--navy); color:var(--c-ink-on-accent); font-family:"M PLUS Rounded 1c",sans-serif; font-weight:800; font-size:12.5px; border-radius:999px; padding:3px 13px; }
+  .exbox .extime{ background:var(--c-white); border:1px solid var(--navy-tint-bd); color:var(--navy); font-size:12px; font-weight:700; border-radius:999px; padding:2px 11px; }
+  .exbox .exbody{ padding:12px 18px 14px; }
+  .steps{ margin:12px 0 4px; }
+  .step{ display:flex; gap:12px; padding:9px 12px; border-radius:10px; border:1px solid transparent; opacity:.42; transition:.15s; }
+  .step .sno{ flex:none; width:26px; height:26px; border-radius:50%; background:var(--subtle); border:1px solid var(--line-2); color:var(--ink-soft); font-weight:800; font-size:13px; display:flex; align-items:center; justify-content:center; font-family:"M PLUS Rounded 1c",sans-serif; }
+  .step.on{ opacity:1; background:var(--navy-tint); border-color:var(--navy-tint-bd); }
+  .step.on .sno{ background:var(--navy); border-color:var(--navy); color:var(--c-ink-on-accent); }
+  .step.done{ opacity:1; }
+  .step.done .sno{ background:var(--c-white); border-color:var(--navy-mid); color:var(--navy); }
+  .step .sbody{ flex:1; min-width:0; }
+  .step .smath{ font-size:16px; }
+  .step .snote{ font-size:12.5px; color:var(--ink-soft); margin-top:2px; }
+  .stepctl{ display:flex; gap:8px; align-items:center; margin:10px 0 2px; flex-wrap:wrap; }
+  .ansbar{ display:flex; gap:10px; align-items:center; background:var(--emerald-tint); border:1px solid #cfe5dd; border-radius:10px; padding:10px 14px; margin:10px 0; }
+  .ansbar .anspill{ background:var(--emerald); color:var(--c-ink-on-accent); font-family:"M PLUS Rounded 1c",sans-serif; font-weight:800; font-size:12px; border-radius:999px; padding:3px 12px; flex:none; }
+  .chart-wrap canvas{ display:block; width:100% !important; height:100% !important; }
+
+  /* ===== WIDE LAYOUT (PC フルスクリーン) ===== */
+  details, .admin-toggle{ background:var(--paper); }
+  .panel{ background:var(--paper); border-color:var(--line-2); }
+  .ctl-row label.sl, .qcap{ color:var(--ink-soft); }
+  .qbtn, .cpy, .fig-zoom, .modal-close, .hk-close{ background:var(--subtle); }
+  .qbtn{ color:var(--ink); border-color:var(--line-2); }
+  summary:hover{ background:var(--subtle); }
+  .qbtn.active{ background:var(--navy); color:#0b0e18; border-color:var(--navy); }
+  .btn-primary{ color:#0b0e18; font-weight:700; }
+  .zoom-close{ color:#0b0e18; }
+  .step.on .sno{ color:#0b0e18; }
+  .exbox{ background:var(--paper); }
+  .exbox .extime{ background:var(--subtle); }
+  .expill, .anspill{ color:#0b0e18; }
+  .mcard{ background:var(--subtle); }
+  code{ background:var(--subtle); }
+  /* PC フルスクリーン: 本文(左) + 図とコントロール(右・sticky) の 2 カラム */
+  @media(min-width:1280px){
+    body{ font-size:17px; }
+    h1{ font-size:36px; }
+    .page:has(> .figbox){ max-width:1680px; display:grid;
+      grid-template-columns:minmax(460px,44%) minmax(0,1fr); column-gap:64px;
+      padding:56px 64px 48px; align-items:start; }
+    .page:has(> .figbox) > *{ grid-column:1; min-width:0; }
+    .page > .figbox{ grid-column:2 !important; grid-row:1/240; position:sticky; top:20px;
+      align-self:start; margin-top:4px; }
+    .page > .figbox ~ .figbox{ grid-column:1 !important; grid-row:auto; position:static; }
+    .page > .figbox .chart-wrap{ height:min(56vh,600px) !important; }
+    .page > .figbox ~ .figbox .chart-wrap{ height:340px !important; }
+    .page:has(> .figbox) > .sernav, .page:has(> .figbox) > hr.div,
+    .page:has(> .figbox) > .foot{ grid-column:1/-1; }
+    .page:not(:has(> .figbox)){ max-width:1240px; }
+  }
+
+  /* ===== LIGHT THEME (既定) — ティール #3c728a × サンド #e1dcce ===== */
+  :root{ --c-white:#ffffff; --c-ink-on-accent:#ffffff; }
+  body{ background:
+    radial-gradient(1100px 560px at 88% -10%, rgba(60,114,138,.10), transparent 58%),
+    radial-gradient(820px 460px at -6% -2%, rgba(184,134,11,.07), transparent 52%),
+    var(--page-bg); }
+  .page{ box-shadow:0 1px 2px rgba(34,80,95,.05), 0 24px 60px rgba(34,80,95,.09); }
+  .btn-primary:hover{ background:var(--navy-deep); }
+  .qbtn:hover{ background:var(--navy-tint); border-color:var(--navy-mid); }
+  .sw .track{ background:#cfc7b4; }
+  .step.done .sno{ background:var(--c-white); }
+  /* テーマ切替ボタン(admin トグルの左) */
+  .theme-toggle{ position:fixed; top:14px; right:120px; z-index:900; display:inline-flex;
+    align-items:center; gap:7px; background:var(--paper); color:var(--ink-soft);
+    border:1px solid var(--line-2); border-radius:999px; padding:6px 13px; font-family:inherit;
+    font-size:12px; font-weight:700; cursor:pointer; box-shadow:0 1px 3px rgba(34,80,95,.10); transition:.14s; }
+  .theme-toggle:hover{ color:var(--navy); border-color:var(--navy-mid); }
+  .theme-toggle svg{ width:14px; height:14px; }
+  @media print{ .theme-toggle{ display:none } }
+
+  /* ===== DARK THEME (トグルで有効) ===== */
+  html[data-theme="dark"]{ color-scheme:dark; }
+  html[data-theme="dark"] :root, html[data-theme="dark"]{
+    --paper:#12151f; --page-bg:#0a0c12; --subtle:#191d29;
+    --ink:#e8eaf4; --ink-soft:#b6bacc; --ink-faint:#8b90a6;
+    --line:#242938; --line-2:#303650;
+    --navy:#7c8cff; --navy-deep:#dfe4ff; --navy-mid:#6b78e8;
+    --navy-tint:#1b2038; --navy-tint-bd:#3a4468;
+    --warm:#f0a028; --pink:#f45c8c; --pink-deep:#ff9fbd;
+    --pink-tint:#2b1622; --pink-tint-bd:#5b2740;
+    --emerald:#2ec8b4; --emerald-tint:#0f2b28; --violet:#a184f8;
+    --pop-grad:linear-gradient(135deg,#7c8cff 0%,#a184f8 55%,#2bd4c8 100%);
+    --c-white:#12151f; --c-ink-on-accent:#0b0e18;
+  }
+  html[data-theme="dark"] body{ background:
+    radial-gradient(1200px 640px at 82% -12%, rgba(124,140,255,.11), transparent 55%),
+    radial-gradient(900px 520px at -8% -4%, rgba(43,212,200,.07), transparent 52%),
+    var(--page-bg); }
+  html[data-theme="dark"] .page{ box-shadow:0 0 0 1px rgba(255,255,255,.03), 0 30px 80px rgba(0,0,0,.55); }
+  html[data-theme="dark"] .qbtn:hover{ background:#232941; }
+  html[data-theme="dark"] .sw .track{ background:#39415a; }
+  html[data-theme="dark"] .overlay, html[data-theme="dark"] .hk-ov, html[data-theme="dark"] .zoom-ov{ background:rgba(3,5,10,.74); }
+  html[data-theme="dark"] .zoom-stage, html[data-theme="dark"] .modal, html[data-theme="dark"] .hk-card{ box-shadow:0 24px 80px rgba(0,0,0,.6); }
+  html[data-theme="dark"] .step.done .sno{ background:var(--subtle); }
+  html[data-theme="dark"] .btn-primary:hover{ background:#93a2ff; }
+
+  /* ===== canvas(JS)用のテーマ変数。JS は KC() で読む ===== */
+  :root{
+    --k-main:#0072a0;
+    --k-second:#d03a22;
+    --k-warn:#b8860b;
+    --k-ok:#12876e;
+    --k-accent:#7546b5;
+    --k-deep:#22505f;
+    --k-gray:#8a9aa2;
+    --k-tick:#5b6f78;
+    --k-navy:#3c728a;
+    --k-navymid:#5c8ba1;
+    --k-tint:#e8f0f3;
+    --k-tintbd:#c5dae1;
+    --k-ink:#1b2b33;
+    --k-inksoft:#4a5f6a;
+    --k-inkfaint:#77878f;
+    --k-line:#e4ded1;
+    --k-line2:#d5cdba;
+    --k-paper:#ffffff;
+    --k-subtle:#f7f4ec;
+    --k-tan:#9c8a63;
+    --k-pinkdeep:#8f2f1c;
+    --k-pink:#c0442c;
+    --k-soft2:#a9bcc4;
+    --k-soft3:#6b7f88;
+    --k-line3:#c9c0ab;
+    --k-tint2:#dcebef;
+    --k-pinktint2:#f6e2db;
+    --k-oktint2:#cfe5dd;
+  }
+  html[data-theme="dark"]{
+    --k-main:#647fff;
+    --k-second:#ee3d75;
+    --k-warn:#c98000;
+    --k-ok:#0d9488;
+    --k-accent:#8b67f2;
+    --k-deep:#dfe4ff;
+    --k-gray:#7f859c;
+    --k-tick:#9aa2bb;
+    --k-navy:#7c8cff;
+    --k-navymid:#6b78e8;
+    --k-tint:#1b2038;
+    --k-tintbd:#3a4468;
+    --k-ink:#e8eaf4;
+    --k-inksoft:#b6bacc;
+    --k-inkfaint:#8b90a6;
+    --k-line:#242938;
+    --k-line2:#303650;
+    --k-paper:#12151f;
+    --k-subtle:#191d29;
+    --k-tan:#c0ac82;
+    --k-pinkdeep:#ff9fbd;
+    --k-pink:#f45c8c;
+    --k-soft2:#55628a;
+    --k-soft3:#8f9ab5;
+    --k-line3:#4a5068;
+    --k-tint2:#232a45;
+    --k-pinktint2:#3a1c2c;
+    --k-oktint2:#1d4a45;
+  }
+
+  /* ===== PRESENT MODE (投影・収録用) — body.present ===== */
+  .pres-toggle{ position:fixed; top:14px; right:232px; z-index:900; display:inline-flex;
+    align-items:center; gap:7px; background:var(--paper); color:var(--ink-soft);
+    border:1px solid var(--line-2); border-radius:999px; padding:6px 13px; font-family:inherit;
+    font-size:12px; font-weight:700; cursor:pointer; box-shadow:0 1px 3px rgba(34,80,95,.10); transition:.14s; }
+  .pres-toggle:hover{ color:var(--navy); border-color:var(--navy-mid); }
+  .pres-toggle svg{ width:14px; height:14px; }
+  @media print{ .pres-toggle{ display:none } }
+
+  body.present{ overflow:hidden; }
+  body.present .page{ max-width:none !important; width:100vw; height:100vh; margin:0;
+    border:none; border-radius:0; box-shadow:none; padding:0; display:block !important; overflow:hidden; }
+  body.present .page::before{ height:6px; }
+  body.present .admin-toggle, body.present .theme-toggle{ opacity:.25; }
+  body.present .admin-toggle:hover, body.present .theme-toggle:hover{ opacity:1; }
+  /* 画面外に退避する既定要素 */
+  body.present .sernav, body.present hr.div, body.present .foot,
+  body.present .kicker .badge ~ span:not(.badge){ display:none !important; }
+
+  /* スライド器 */
+  .pres-stage{ display:none; }
+  body.present .pres-stage{ display:block; position:fixed; inset:0; z-index:60;
+    background:var(--page-bg); padding:64px 72px 96px; overflow:hidden; }
+  body.present .pres-slide{ display:none; height:100%; }
+  body.present .pres-slide.on{ display:grid; grid-template-rows:auto 1fr; gap:22px; height:100%; }
+  .pres-head{ display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  .pres-kick{ display:inline-flex; align-items:center; gap:8px; background:var(--navy-tint);
+    border:1px solid var(--navy-tint-bd); color:var(--navy-deep); border-radius:999px;
+    padding:6px 18px; font-size:19px; font-weight:700; letter-spacing:.02em; }
+  .pres-h{ font-size:clamp(30px,3.1vw,52px); font-weight:700; color:var(--navy-deep);
+    line-height:1.24; letter-spacing:-.015em; margin:0; }
+  .pres-body{ min-height:0; overflow:hidden; }
+  /* 投影用の文字寸法(遠くから読める) */
+  body.present .pres-body{ font-size:clamp(19px,1.55vw,27px); line-height:1.85; color:var(--ink); }
+  body.present .pres-body p{ margin:14px 0; }
+  body.present .pres-body .katex{ font-size:1.18em; }
+  body.present .pres-body .fmath, body.present .pres-body .mf-math{ font-size:1.15em; }
+  body.present .pres-body .exbox{ border-width:2px; border-radius:18px; }
+  body.present .pres-body .exbox .exhead{ padding:14px 24px; }
+  body.present .pres-body .expill{ font-size:19px; padding:5px 20px; }
+  body.present .pres-body .extime{ font-size:18px; padding:4px 16px; }
+  body.present .pres-body .exbody{ padding:20px 28px 24px; font-size:1em; }
+  body.present .pres-body .step{ padding:14px 18px; opacity:.3; }
+  body.present .pres-body .step.on{ opacity:1; }
+  body.present .pres-body .step .sno{ width:38px; height:38px; font-size:19px; }
+  body.present .pres-body .step .smath{ font-size:1.12em; }
+  body.present .pres-body .step .snote{ font-size:.72em; }
+  body.present .pres-body .ansbar{ padding:18px 26px; border-radius:14px; border-width:2px; font-size:1.05em; }
+  body.present .pres-body .anspill{ font-size:19px; padding:5px 18px; }
+  body.present .pres-body .callout{ padding:20px 24px; border-radius:14px; }
+  body.present .pres-body .callout .ttl{ font-size:1.05em; }
+  body.present .pres-body .hk-chip{ font-size:.8em; padding:2px 12px 3px; }
+  body.present .pres-body .cpy{ display:none !important; }
+  /* metrics: 投影で数値が主役 */
+  body.present .pres-body .metrics{ grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:20px; margin:0; }
+  body.present .pres-body .mcard{ padding:18px 22px; border-top-width:5px; border-radius:14px; }
+  body.present .pres-body .mlab{ font-size:19px; margin-bottom:8px; }
+  body.present .pres-body .mval{ font-size:clamp(38px,3.6vw,60px); line-height:1.1; }
+  /* 図: 画面いっぱい */
+  body.present .pres-body .figbox{ position:static !important; height:100%; display:grid;
+    grid-template-rows:auto 1fr auto auto; gap:14px; margin:0; }
+  body.present .pres-body .zoomrow{ display:none; }
+  body.present .pres-body .chart-wrap{ height:100% !important; max-width:none !important; margin:0; }
+  body.present .pres-body .panel{ padding:16px 20px; border-radius:14px; }
+  body.present .pres-body .panel .qbtn{ font-size:19px; padding:8px 20px; }
+  body.present .pres-body .panel .qcap, body.present .pres-body .ctl-row label.sl{ font-size:19px; }
+  body.present .pres-body .sl-out{ font-size:26px; min-width:64px; }
+  body.present .pres-body .sw{ font-size:19px; }
+  body.present .pres-body .legend{ font-size:19px; gap:26px; }
+  body.present .pres-body .cap{ font-size:18px; line-height:1.65; }
+  body.present .pres-body input[type=range]{ height:30px; }
+  /* 図とパネルの2段組(横長画面) */
+  @media(min-aspect-ratio:13/10){
+    body.present .pres-slide.has-fig .pres-body .figbox{
+      grid-template-columns:minmax(0,1fr) clamp(300px,24vw,420px);
+      grid-template-rows:1fr auto auto; column-gap:28px; }
+    body.present .pres-slide.has-fig .pres-body .chart-wrap{ grid-column:1; grid-row:1/3; }
+    body.present .pres-slide.has-fig .pres-body .panel{ grid-column:2; grid-row:1; align-self:start; }
+    body.present .pres-slide.has-fig .pres-body .metrics{ grid-column:2; grid-row:2; align-self:start;
+      grid-template-columns:1fr !important; }
+    body.present .pres-slide.has-fig .pres-body .legend{ grid-column:1/-1; grid-row:3; }
+    body.present .pres-slide.has-fig .pres-body .cap{ grid-column:1/-1; grid-row:4; }
+  }
+  /* 下部バー(進行・キー) */
+  .pres-bar{ display:none; }
+  body.present .pres-bar{ display:flex; position:fixed; left:0; right:0; bottom:0; z-index:61;
+    align-items:center; gap:18px; padding:12px 26px; background:var(--paper);
+    border-top:1px solid var(--line); font-size:17px; color:var(--ink-soft); }
+  .pres-dots{ display:flex; gap:8px; flex:1; }
+  .pres-dot{ height:6px; flex:1; border-radius:999px; background:var(--line-2); transition:.2s; }
+  .pres-dot.on{ background:var(--navy); }
+  .pres-dot.done{ background:var(--navy-mid); }
+  .pres-nav{ display:flex; gap:10px; }
+  .pres-nav button{ background:var(--subtle); border:1px solid var(--line-2); color:var(--ink);
+    border-radius:999px; padding:7px 18px; font-family:inherit; font-size:17px; font-weight:700; cursor:pointer; }
+  .pres-nav button:hover{ border-color:var(--navy-mid); color:var(--navy); }
+  .pres-count{ font-variant-numeric:tabular-nums; font-weight:700; color:var(--navy-deep); font-size:19px; }
+  .pres-hint{ font-size:15px; color:var(--ink-faint); }
+  @media(max-width:900px){ .pres-hint{ display:none } }
+
+  /* --- present 微調整(実測フィードバック) --- */
+  body.present .pres-slide.on{ grid-template-rows:auto minmax(0,1fr); }
+  body.present .pres-body{ display:flex; flex-direction:column; }
+  body.present .pres-body > *{ flex:none; }
+  body.present .pres-body > .figbox{ flex:1 1 auto; min-height:0; }
+  /* 表紙(1枚目)はリードを大きく中央に */
+  body.present .pres-slide:first-child .pres-body{ justify-content:center; }
+  body.present .pres-slide:first-child .lead{ font-size:clamp(24px,2.1vw,38px); line-height:1.75;
+    color:var(--ink); max-width:44em; }
+  /* ステッパー: 説明モードでは全手を読ませる(薄さを抑える) */
+  body.present .pres-body .step{ opacity:.62; }
+  body.present .pres-body .step.on{ opacity:1; }
+  body.present .pres-body .steps{ display:grid; gap:6px; }
+  /* metrics が縦に溢れるとき: 横並びに戻す */
+  @media(min-aspect-ratio:13/10){
+    body.present .pres-slide.has-fig .pres-body .metrics{ grid-template-columns:1fr !important; gap:12px; }
+    body.present .pres-slide.has-fig .pres-body .mval{ font-size:clamp(30px,2.6vw,44px); }
+    body.present .pres-slide.has-fig .pres-body .mlab{ font-size:17px; }
+    body.present .pres-slide.has-fig .pres-body .mcard{ padding:12px 16px; }
+  }
+  /* 答え・ポイントは中央に大きく */
+  body.present .pres-slide:has(.ansbar) .pres-body,
+  body.present .pres-slide:has(.callout) .pres-body{ justify-content:center; }
+  body.present .pres-body .ansbar{ font-size:1.25em; }
+
+  /* --- present: 右列(操作+指標)が多いページでも切れないように --- */
+  @media(min-aspect-ratio:13/10){
+    body.present .pres-slide.has-fig .pres-body .figbox{
+      grid-template-rows:minmax(0,1fr) auto auto; align-items:stretch; }
+    body.present .pres-slide.has-fig .pres-body .panel{
+      grid-row:1; align-self:stretch; overflow:auto; }
+    body.present .pres-slide.has-fig .pres-body .metrics{
+      grid-row:1; grid-column:3; align-self:stretch; overflow:auto; }
+    /* 右を2列(操作 / 指標)にして縦積みを断つ */
+    body.present .pres-slide.has-fig .pres-body .figbox{
+      grid-template-columns:minmax(0,1fr) clamp(230px,17vw,330px) clamp(200px,15vw,290px); }
+    body.present .pres-slide.has-fig .pres-body .chart-wrap{ grid-column:1; grid-row:1; }
+    body.present .pres-slide.has-fig .pres-body .legend{ grid-column:1/-1; grid-row:2; }
+    body.present .pres-slide.has-fig .pres-body .cap{ grid-column:1/-1; grid-row:3; }
+    body.present .pres-slide.has-fig .pres-body .mval{ font-size:clamp(28px,2.3vw,40px); }
+    body.present .pres-slide.has-fig .pres-body .mcard{ padding:11px 14px; }
+    body.present .pres-slide.has-fig .pres-body .mlab{ font-size:16px; margin-bottom:5px; }
+  }
+  /* 狭い/縦長の画面では従来どおり縦積み(スクロール可) */
+  body.present .pres-body .figbox{ overflow:hidden; }
+
+  /* --- present: 操作パネル内で数値読み出しが切れないように --- */
+  body.present .pres-body .ctl-row{ display:grid; grid-template-columns:1fr auto; gap:6px 12px; align-items:center; }
+  body.present .pres-body .ctl-row label.sl{ grid-column:1; grid-row:1; }
+  body.present .pres-body .ctl-row .sl-out{ grid-column:2; grid-row:1; min-width:0; white-space:nowrap; }
+  body.present .pres-body .ctl-row input[type=range]{ grid-column:1/-1; grid-row:2; width:100%; }
+
+  /* ===== PRESENT THEME (v6) — 書体・配色・動くアイコン ===================
+     地の文 = 游教科書体 横用 ボールド（大きく・太く・読ませる）
+     強調   = 凸版文久見出しゴシック EB（数と用語だけ立てる）
+     配色   = ディープティール × 生成り × 琥珀（クールで温かい）
+     ==================================================================== */
+  body.present{
+    --p-bg:#faf7f0;        /* 生成り(温かい紙) */
+    --p-bg2:#f3eee4;
+    --p-card:#fffdf8;      /* ほぼ白の紙 */
+    --p-ink:#1d3138;       /* 深い藍緑(黒より柔らかい) */
+    --p-ink2:#4a6068;
+    --p-teal:#276173;      /* ディープティール */
+    --p-teal-l:#3c8296;
+    --p-amber:#b3721a;     /* 琥珀(温かみの差し色) */
+    --p-terra:#a8452c;     /* テラコッタ(注意) */
+    --p-line:#e3dbca;
+    --p-tint:#e5eef0;      /* ティールの淡面 */
+    --p-tint-bd:#c4dbe1;
+    --p-amber-tint:#f6ecd8;
+  }
+  body.present .pres-stage{ background:
+    radial-gradient(1200px 700px at 78% -14%, rgba(39,97,115,.10), transparent 58%),
+    radial-gradient(900px 560px at -6% 4%, rgba(179,114,26,.09), transparent 55%),
+    var(--p-bg); }
+
+  /* --- 書体 --- */
+  body.present .pres-body,
+  body.present .pres-body p,
+  body.present .pres-body li,
+  body.present .pres-body .exbody,
+  body.present .pres-body .snote{
+    font-family:"YuKyokasho Yoko","游教科書体 横用","YuKyokasho","游教科書体",
+                "Hiragino Mincho ProN",serif;
+    font-weight:700;
+    color:var(--p-ink);
+    letter-spacing:.012em;
+  }
+  body.present .pres-h,
+  body.present .pres-kick,
+  body.present .pres-body b,
+  body.present .pres-body strong,
+  body.present .pres-body .mlab,
+  body.present .pres-body .mval,
+  body.present .pres-body .expill,
+  body.present .pres-body .extime,
+  body.present .pres-body .anspill,
+  body.present .pres-body .callout .ttl,
+  body.present .pres-body .qbtn,
+  body.present .pres-body .sl-out,
+  body.present .pres-count, body.present .pres-nav button{
+    font-family:"Toppan Bunkyu Midashi Gothic StdN","凸版文久見出しゴシック",
+                "Hiragino Sans","Zen Kaku Gothic New",sans-serif;
+    font-weight:800;
+  }
+  body.present .pres-body b, body.present .pres-body strong{ color:var(--p-teal); }
+  /* 教科書体は数字が細いので、数式と数値だけ欧文セリフに寄せる */
+  body.present .pres-body .katex{ font-size:1.2em; }
+
+  /* --- 配色の当て込み --- */
+  body.present .pres-h{ color:var(--p-ink); }
+  body.present .pres-kick{ background:var(--p-teal); color:#fffdf8; border:none;
+    box-shadow:0 2px 10px rgba(39,97,115,.28); }
+  body.present .pres-body .exbox{ background:var(--p-card); border-color:var(--p-tint-bd); }
+  body.present .pres-body .exbox .exhead{ background:var(--p-tint); }
+  body.present .pres-body .expill{ background:var(--p-teal); color:#fffdf8; }
+  body.present .pres-body .extime{ background:var(--p-card); border-color:var(--p-tint-bd); color:var(--p-teal); }
+  body.present .pres-body .fbox, body.present .pres-body .panel,
+  body.present .pres-body .mcard{ background:var(--p-card); border-color:var(--p-line); }
+  body.present .pres-body .mcard{ border-top-color:var(--p-teal); }
+  body.present .pres-body .mcard.hl{ background:var(--p-tint); border-color:var(--p-tint-bd); }
+  body.present .pres-body .mcard.pk{ background:var(--p-amber-tint); border-color:#e8d4ad;
+    border-top-color:var(--p-amber); }
+  body.present .pres-body .mcard.pk .mval{ color:var(--p-terra); }
+  body.present .pres-body .mval{ color:var(--p-teal); }
+  body.present .pres-body .mlab{ color:var(--p-ink2); }
+  body.present .pres-body .step.on{ background:var(--p-tint); border-color:var(--p-tint-bd); }
+  body.present .pres-body .step .sno{ background:var(--p-card); border-color:var(--p-line); color:var(--p-ink2); }
+  body.present .pres-body .step.on .sno{ background:var(--p-teal); border-color:var(--p-teal); color:#fffdf8; }
+  body.present .pres-body .step .snote{ color:var(--p-ink2); }
+  body.present .pres-body .ansbar{ background:var(--p-amber-tint); border-color:#e8d4ad; }
+  body.present .pres-body .anspill{ background:var(--p-amber); color:#fffdf8; }
+  body.present .pres-body .callout{ background:var(--p-card); border-color:var(--p-line); }
+  body.present .pres-body .callout.navy{ background:var(--p-tint); border-color:var(--p-tint-bd); }
+  body.present .pres-body .callout .ico{ color:var(--p-teal); }
+  body.present .pres-body .callout .ttl{ color:var(--p-teal); }
+  body.present .pres-body .qbtn{ background:var(--p-card); border-color:var(--p-line); color:var(--p-ink); }
+  body.present .pres-body .qbtn.active{ background:var(--p-teal); border-color:var(--p-teal); color:#fffdf8; }
+  body.present .pres-body .sl-out{ color:var(--p-teal); }
+  body.present .pres-body .cap, body.present .pres-body .legend{ color:var(--p-ink2); }
+  body.present .pres-body input[type=range]{ accent-color:var(--p-teal); }
+  body.present .pres-body .sw input:checked + .track{ background:var(--p-teal); }
+  body.present .pres-body .hk-chip{ background:var(--p-amber-tint); border-color:#e8d4ad; color:#8a5a12; }
+  body.present .pres-bar{ background:var(--p-card); border-top-color:var(--p-line); color:var(--p-ink2); }
+  body.present .pres-dot{ background:var(--p-line); }
+  body.present .pres-dot.on{ background:var(--p-teal); }
+  body.present .pres-dot.done{ background:var(--p-teal-l); }
+  body.present .pres-nav button{ background:var(--p-bg2); border-color:var(--p-line); color:var(--p-ink); }
+  body.present .pres-nav button:hover{ border-color:var(--p-teal); color:var(--p-teal); }
+  body.present .pres-count{ color:var(--p-teal); }
+
+  /* --- 動くアイコン(kicker の左に置く小飾り) --- */
+  .pres-ico{ width:26px; height:26px; flex:none; }
+  .pres-ico *{ transform-box:fill-box; transform-origin:center; }
+  @keyframes pi-walk{ 0%{transform:translateX(0) translateY(0)} 25%{transform:translateX(3px) translateY(-3px)}
+    50%{transform:translateX(6px) translateY(1px)} 75%{transform:translateX(9px) translateY(-2px)}
+    100%{transform:translateX(0) translateY(0)} }
+  @keyframes pi-pulse{ 0%,100%{opacity:.35; transform:scale(.86)} 50%{opacity:1; transform:scale(1.06)} }
+  @keyframes pi-dash{ to{ stroke-dashoffset:-28 } }
+  @keyframes pi-rise{ 0%{transform:scaleY(.35)} 50%{transform:scaleY(1)} 100%{transform:scaleY(.35)} }
+  @keyframes pi-spin{ to{ transform:rotate(360deg) } }
+  .pi-walk{ animation:pi-walk 2.4s ease-in-out infinite; }
+  .pi-pulse{ animation:pi-pulse 1.9s ease-in-out infinite; }
+  .pi-dash{ stroke-dasharray:6 5; animation:pi-dash 1.4s linear infinite; }
+  .pi-rise{ animation:pi-rise 2.1s ease-in-out infinite; }
+  .pi-rise2{ animation:pi-rise 2.1s ease-in-out infinite .25s; }
+  .pi-rise3{ animation:pi-rise 2.1s ease-in-out infinite .5s; }
+  .pi-spin{ animation:pi-spin 7s linear infinite; }
+  @media (prefers-reduced-motion:reduce){ .pres-ico *{ animation:none !important } }
+
+  /* ===== PRESENT PALETTES (4種・全て validate_palette 全PASS) ===== */
+  body.present[data-ptheme="shiro"]{
+    --p-bg:#faf7f0; --p-bg2:#f3eee4; --p-card:#fffdf8;
+    --p-ink:#1d3138; --p-ink2:#4a6068;
+    --p-teal:#276173; --p-teal-l:#3c8296;
+    --p-amber:#b3721a; --p-terra:#a8452c;
+    --p-line:#e3dbca; --p-tint:#e5eef0; --p-tint-bd:#c4dbe1;
+    --p-amber-tint:#f6ecd8;
+    --k-main:#0072a0; --k-second:#d03a22; --k-warn:#b8860b;
+    --k-ok:#12876e; --k-accent:#7546b5; --k-deep:#22505f;
+    --k-gray:#8a9aa2; --k-tick:#5b6f78;
+    --k-paper:#fffdf8; --k-subtle:#f3eee4; --k-line:#e3dbca; --k-line2:#c4dbe1;
+    --k-ink:#1d3138; --k-inksoft:#4a6068; --k-navy:#276173; --k-navymid:#3c8296;
+    --k-tint:#e5eef0; --k-tintbd:#c4dbe1;
+  }
+  body.present[data-ptheme="aizumi"]{
+    --p-bg:#f7f4ee; --p-bg2:#efeade; --p-card:#fffefb;
+    --p-ink:#1a2230; --p-ink2:#4c5769;
+    --p-teal:#2f5bc4; --p-teal-l:#5878d6;
+    --p-amber:#a8790a; --p-terra:#d0341f;
+    --p-line:#e0d9c9; --p-tint:#e9edfa; --p-tint-bd:#c8d3f2;
+    --p-amber-tint:#f7eed7;
+    --k-main:#2f5bc4; --k-second:#d0341f; --k-warn:#a8790a;
+    --k-ok:#0e8a6e; --k-accent:#8b3fbf; --k-deep:#24408c;
+    --k-gray:#8b91a0; --k-tick:#5b6478;
+    --k-paper:#fffefb; --k-subtle:#efeade; --k-line:#e0d9c9; --k-line2:#c8d3f2;
+    --k-ink:#1a2230; --k-inksoft:#4c5769; --k-navy:#2f5bc4; --k-navymid:#5878d6;
+    --k-tint:#e9edfa; --k-tintbd:#c8d3f2;
+  }
+  body.present[data-ptheme="mori"]{
+    --p-bg:#f6f5ef; --p-bg2:#eeeee4; --p-card:#fffefa;
+    --p-ink:#1c2b24; --p-ink2:#4a5c52;
+    --p-teal:#0b8a63; --p-teal-l:#3aa383;
+    --p-amber:#a8790a; --p-terra:#cf4a1e;
+    --p-line:#ddddcd; --p-tint:#e4f2eb; --p-tint-bd:#bfdfd0;
+    --p-amber-tint:#f7eed7;
+    --k-main:#0b8a63; --k-second:#cf4a1e; --k-warn:#a8790a;
+    --k-ok:#2b6fa8; --k-accent:#9a3fa8; --k-deep:#0a6349;
+    --k-gray:#8a958d; --k-tick:#556257;
+    --k-paper:#fffefa; --k-subtle:#eeeee4; --k-line:#ddddcd; --k-line2:#bfdfd0;
+    --k-ink:#1c2b24; --k-inksoft:#4a5c52; --k-navy:#0b8a63; --k-navymid:#3aa383;
+    --k-tint:#e4f2eb; --k-tintbd:#bfdfd0;
+  }
+  body.present[data-ptheme="yoru"]{
+    --p-bg:#141821; --p-bg2:#1c2130; --p-card:#1b202b;
+    --p-ink:#e9edf5; --p-ink2:#a8b2c4;
+    --p-teal:#4ea8de; --p-teal-l:#79c2ee;
+    --p-amber:#e0a52e; --p-terra:#f0768f;
+    --p-line:#2b3242; --p-tint:#1e2a3a; --p-tint-bd:#38485f;
+    --p-amber-tint:#2e2618;
+    --k-main:#4390d2; --k-second:#e14d79; --k-warn:#c08512;
+    --k-ok:#16a88f; --k-accent:#9273e6; --k-deep:#dbe8f8;
+    --k-gray:#7f8798; --k-tick:#9aa6bb;
+    --k-paper:#1b202b; --k-subtle:#1c2130; --k-line:#2b3242; --k-line2:#38485f;
+    --k-ink:#e9edf5; --k-inksoft:#a8b2c4; --k-navy:#4ea8de; --k-navymid:#79c2ee;
+    --k-tint:#1e2a3a; --k-tintbd:#38485f;
+  }
+
+  /* 夜テーマ: 影と面を暗い側に寄せる */
+  body.present[data-ptheme="yoru"] .pres-stage{ background:
+    radial-gradient(1200px 700px at 78% -14%, rgba(78,168,222,.13), transparent 58%),
+    radial-gradient(900px 560px at -6% 4%, rgba(224,165,46,.08), transparent 55%),
+    var(--p-bg); }
+  body.present[data-ptheme="yoru"] .pres-kick{ color:#0d1219; }
+  body.present[data-ptheme="yoru"] .pres-body .expill,
+  body.present[data-ptheme="yoru"] .pres-body .anspill,
+  body.present[data-ptheme="yoru"] .pres-body .step.on .sno,
+  body.present[data-ptheme="yoru"] .pres-body .qbtn.active{ color:#0d1219; }
+  body.present[data-ptheme="yoru"] .pres-body .mcard.pk .mval{ color:var(--p-terra); }
+  body.present[data-ptheme="yoru"] .pres-body .hk-chip{ background:var(--p-amber-tint);
+    border-color:#4a3d1e; color:#e8bd63; }
+
+  /* 配色ピッカー(説明モードの下部バー) */
+  .pres-pal{ display:flex; align-items:center; gap:8px; margin-right:4px; }
+  .pres-pal .pl{ font-size:14px; color:var(--p-ink2); }
+  .pres-swatch{ width:30px; height:30px; border-radius:50%; border:2px solid transparent;
+    cursor:pointer; padding:0; position:relative; box-shadow:0 1px 3px rgba(0,0,0,.18); transition:.14s; }
+  .pres-swatch:hover{ transform:translateY(-2px); }
+  .pres-swatch.on{ border-color:var(--p-ink); box-shadow:0 0 0 2px var(--p-card),0 2px 8px rgba(0,0,0,.25); }
+  .pres-swatch i{ position:absolute; inset:3px; border-radius:50%; display:block; }
+
+  /* 夜: 凡例・キャプション・軸まわりを暗面向けに持ち上げる */
+  body.present[data-ptheme="yoru"] .pres-body .legend,
+  body.present[data-ptheme="yoru"] .pres-body .cap{ color:#b9c4d6; }
+  body.present[data-ptheme="yoru"] .pres-body .mlab{ color:#aab6c9; }
+  body.present[data-ptheme="yoru"] .pres-body .panel,
+  body.present[data-ptheme="yoru"] .pres-body .mcard{ background:#1b202b; }
+  body.present[data-ptheme="yoru"] .pres-body .sw .track{ background:#3a4257; }
+
+  /* 夜: パネル内の文字を暗面向けに(トグル説明・スライダ見出し・クイック名) */
+  body.present[data-ptheme="yoru"] .pres-body .sw,
+  body.present[data-ptheme="yoru"] .pres-body .qcap,
+  body.present[data-ptheme="yoru"] .pres-body .ctl-row label.sl{ color:#cbd5e6; }
+  body.present[data-ptheme="yoru"] .pres-body .qbtn{ background:#232a38; color:#dfe6f2; border-color:#3a4257; }
+  body.present[data-ptheme="yoru"] .pres-body .qbtn.active{ background:var(--p-teal); border-color:var(--p-teal); }
+  body.present[data-ptheme="yoru"] .pres-body .sw .track{ background:#3a4257; }
 </style>
 
 </head>
-<body>
+<body data-ptheme="shiro">
 <!-- ============================================================================
   TEMPLATE-SERIES — シリーズ（講義連動）用の教材ページ雛形。これは完全に動く作例
   （スペクトル定理）で、そのまま scaffold を兼ねる。新規ページの作り方:
@@ -250,97 +802,123 @@
   単発（非シリーズ・統計など）の教材は template.html を使う。詳細は reference/series-orchestration.md。
   ============================================================================ -->
 <!-- admin toggle: reveal/hide the LaTeX copy buttons (hidden by default for presentation) -->
+<button id="pres-toggle" class="pres-toggle" title="説明モード（投影・収録用）">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+  <span>説明</span>
+</button>
+<button id="theme-toggle" class="theme-toggle" title="ライト／ダークの切り替え">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  <span id="theme-label">ダーク</span>
+</button>
 <button id="admin-toggle" class="admin-toggle" aria-pressed="false" title="管理者モード：数式の LaTeX コピーボタンを表示／非表示（スライド作成用）">
   <span class="dot"></span>
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 8-4 4 4 4M15 8l4 4-4 4"/></svg>
   <span>LaTeX</span>
 </button>
 <main class="page">
-  <div class="kicker"><span class="badge">夏期講習 第2回 ・ 2-8</span> 確率微分方程式への道</div>
-  <h1>権利の値段 ― コールのペイオフ</h1>
-  <p class="lead">いま 100 円の株を、1 年後に 100 円で買える権利（コール）を考える。満期（1 年後）の株価を Sₜ、行使価格を K とすると、満期の受け取りは max(Sₜ−K, 0)。上がれば差額をもらい、下がれば使わずに捨てればよい。では、この権利のいまの適正な値段はいくらか。ここから第3部・ブラック=ショールズに入る。</p>
+  <div class="kicker"><span class="badge">2日目後半 ・ S4-34〜38</span> 確率微分方程式</div>
+  <h1>コール・オプション — 権利の値段はいくらか</h1>
+  <p class="lead">いま100円の株を、1年後に100円で買える権利。損はしない代わりに、いま値段がつく。その値段は「当てる」のではなく「複製」して決める。</p>
 
-  <!-- fundamentals entry (pop-out). REQUIRED. -->
   <div class="callout navy intro">
     <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></span>
-    <div style="flex:1; min-width:200px"><p class="ttl">コールオプションとペイオフ</p><p>満期の受け取りは max(Sₜ−K, 0)。この折れ線を株価の分布と組み合わせ、割り引くと、いまの値段になる。ただし「どの確率で測るか」が問題として残る。基礎から順に説明する。</p></div>
+    <div style="flex:1; min-width:200px"><p class="ttl">権利の値段とは — 複製という決め方</p><p>満期に受け取るものの式から、「同じ動きは同じ値段」まで、一から積む。</p></div>
     <button class="btn-primary" id="open-basics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>基礎解説をひらく</button>
   </div>
 
-  <!-- problem statement (collapsible) -->
-  <details>
-    <summary>問題</summary>
-    <div class="d-body">
-      <p>行使価格 K=100 円のコール（買う権利）を考える。満期の株価を Sₜ とするとき、満期の受け取り（ペイオフ）を式で書け。また Sₜ=80, 100, 130 円のとき、それぞれの受け取りはいくらか。さらに、このオプションのいまの値段は何を計算すれば求まるかを述べよ。</p>
-      <div class="mf"><span class="mf-math" id="q-x" data-latex=""></span><button class="cpy" data-from="q-x" aria-label="LaTeXをコピー"></button></div>
-      <p style="color:var(--ink-soft)">ヒント：権利であって義務ではない。K より下では買わずに捨てる（受け取り 0）、K より上では Sₜ−K を受け取る。「大きいほう」を選ぶのが max である。</p>
-    </div>
-  </details>
-
-  <!-- approach: formulas with copy buttons -->
-  <h2><span class="bar"></span>考え方</h2>
-  <div class="fbox">
-    <div class="frow"><span class="flab">ペイオフ</span><span class="fmath" id="f-payoff" data-latex=""></span><button class="cpy" data-from="f-payoff" aria-label="LaTeXをコピー"></button></div>
-    <div class="frow"><span class="flab">場合分け</span><span class="fmath" id="f-cases" data-latex=""></span><button class="cpy" data-from="f-cases" aria-label="LaTeXをコピー"></button></div>
-    <div class="frow"><span class="flab">記号（行使価格 K・満期 T）</span><span class="fmath" id="f-sym" data-latex=""></span><button class="cpy" data-from="f-sym" aria-label="LaTeXをコピー"></button></div>
-    <div class="frow"><span class="flab">受け取り例（Sₜ=130）</span><span class="fmath" id="f-live" data-latex=""></span><button class="cpy" data-from="f-live" aria-label="LaTeXをコピー"></button></div>
+  <h2><span class="bar"></span>言葉を四つ — 権利の中身</h2>
+  <p>主役は「株を買う権利」である。いまの株価は100円、買える値段も100円、期限は1年後とする。まず言葉をそろえる。</p>
+  <div class="metrics" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+    <div class="mcard hl"><p class="mval" style="font-size:17px">コール</p><p class="mlab" style="margin:5px 0 0">株を「買う」ことができる権利。買う義務ではない。</p></div>
+    <div class="mcard"><p class="mval" style="font-size:17px">行使価格 K</p><p class="mlab" style="margin:5px 0 0">権利を使うときに払う値段。今回は K=100円。</p></div>
+    <div class="mcard"><p class="mval" style="font-size:17px">満期 T・残存期間 τ</p><p class="mlab" style="margin:5px 0 0">権利の期限が満期 T。満期までの残り時間が τ=T−t。</p></div>
+    <div class="mcard"><p class="mval" style="font-size:17px">ヨーロッパ型</p><p class="mlab" style="margin:5px 0 0">満期にだけ権利を使える型。今回はこれを扱う。</p></div>
   </div>
 
-  <div class="callout navy" style="margin-top:16px">
-    <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M13 5l7 7-7 7"/></svg></span>
-    <div><p class="ttl">高校から大学へ</p><p>高校では、場合分けと max 関数で「大きいほうを選ぶ」折れ線を扱う。大学では、この折れ線をデリバティブ（派生証券）の受け取りとみて、株価の分布と組み合わせ、いまの適正な値段を決める。折れ線そのものは高校の道具である。</p></div>
-  </div>
-
-  <!-- interactive figure -->
-  <h2><span class="bar"></span>インタラクティブ図</h2>
-  <p>紺の折れ線が満期の受け取り max(Sₜ−K, 0)。行使価格 K で折れ、K より上でだけ Sₜ−K を受け取る。灰色の山は満期の株価の散らばり（対数正規・イメージ）。青は「受け取り×確率」で、その面積が受け取りの期待にあたる。K を動かして、折れる位置と青い面積の変化を見る。</p>
-  <div class="figbox" id="fig2d">
-  <div class="zoomrow"><button class="fig-zoom" data-fig="fig2d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>拡大して見る</button></div>
+  <h2><span class="bar"></span>動かして見る — 満期の価値と、μ が消える仕組み</h2>
+  <p>モード「満期の価値」では、行使価格 K の縦線をドラッグする。満期の受け取りは、K より左では 0 のまま、K より右でだけ 45 度に折れて伸びる。損はしない代わりに、得だけが片側に残る形である。 <button class="hk-chip" data-hk="noloss"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>損はしない、のからくり</button></p>
+  <div class="mf"><span class="mf-math" id="f-payoff" data-latex="\text{満期の価値}=\max(S_T-K,\ 0)"></span><button class="cpy" data-from="f-payoff" aria-label="LaTeXをコピー"></button></div>
+  <p>モード「株を混ぜると μ が消える」に切り替えると、権利のいまの価値 C(S) の曲線が出る（τ=1年・σ=0.2・r=0.05・K=100円で内部計算している。式は次のページで読む）。いまの株価 S₀ の点をドラッグすると接線がついてくる。接線の傾きが Δ で、株価が少し動いたときの「C の変化」と「Δ株の損益」は、下の数字のとおりほぼ一致する。この二つを逆向きに持てば、揺れが打ち消える。</p>
+  <div class="figbox" id="fig-main">
+  <div class="zoomrow"><button class="fig-zoom" data-fig="fig-main"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>拡大して見る</button></div>
   <div class="panel">
-    <div class="ctl-row">
-      <label class="sl">行使価格 K</label>
-      <input type="range" id="ksl" min="80" max="120" step="5" value="100" aria-label="行使価格 K">
-      <span class="sl-out" id="out">100</span>
-    </div>
     <div class="qrow">
-      <span class="qcap">例：</span>
-      <button class="qbtn qa" data-a="80">80</button>
-      <button class="qbtn qa active" data-a="100">100</button>
-      <button class="qbtn qa" data-a="120">120</button>
+      <span class="qcap">見る：</span>
+      <button class="qbtn mode active" data-mode="pay">満期の価値</button>
+      <button class="qbtn mode" data-mode="rep">株を混ぜると μ が消える</button>
     </div>
-    <div class="switches">
-      <label class="sw"><input type="checkbox" id="t-dist" checked><span class="track"></span><span>満期の分布 f(Sₜ)</span></label>
-      <label class="sw"><input type="checkbox" id="t-prod" checked><span class="track"></span><span>受け取り×確率（価値の素）</span></label>
+    <div class="qrow" id="row-k" style="margin-top:8px">
+      <span class="qcap">行使価格 K：</span>
+      <button class="qbtn qk" data-k="90">90円</button>
+      <button class="qbtn qk active" data-k="100">100円</button>
+      <button class="qbtn qk" data-k="110">110円</button>
+      <span class="qcap">図の縦線をドラッグしてもよい</span>
+    </div>
+    <div class="qrow" id="row-s0" style="display:none; margin-top:8px">
+      <span class="qcap">いまの株価 S₀：</span>
+      <button class="qbtn qs" data-s="90">90円</button>
+      <button class="qbtn qs active" data-s="100">100円</button>
+      <button class="qbtn qs" data-s="120">120円</button>
+      <span class="qcap">図の点をドラッグしてもよい</span>
+    </div>
+    <div class="switches" id="row-dens">
+      <label class="sw"><input type="checkbox" id="show-dens"><span class="track"></span>満期の株価 S<sub>T</sub> の分布をうっすら重ねる（前ページ）</label>
     </div>
   </div>
-
-  <div class="metrics">
-    <div class="mcard"><p class="mlab">行使価格 K（円）</p><p class="mval" id="m-k">100</p></div>
-    <div class="mcard"><p class="mlab">いまの株価 S₀（円）</p><p class="mval" id="m-s0">100</p></div>
-    <div class="mcard hl"><p class="mlab">受け取り例 Sₜ=130 →（円）</p><p class="mval" id="m-ex">30</p></div>
+  <div class="legend" id="leg-a">
+    <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><polyline points="1,9 11,9 21,2" fill="none" stroke="#0072a0" stroke-width="2.6"/></svg>満期の価値 max(S<sub>T</sub>−K, 0)</span>
+    <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><line x1="11" y1="1" x2="11" y2="11" stroke="#b8860b" stroke-width="2.4" stroke-dasharray="4 3"/></svg>行使価格 K（ドラッグ）</span>
+    <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><path d="M1,11 Q11,-6 21,11" fill="rgba(124,58,237,.14)" stroke="#7546b5" stroke-width="1.6" stroke-dasharray="3 2"/></svg>S<sub>T</sub> の分布（トグルで表示）</span>
+  </div>
+  <div class="legend" id="leg-b" style="display:none">
+    <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><path d="M1,11 C9,10 15,4 21,1" fill="none" stroke="#0072a0" stroke-width="2.6"/></svg>権利のいまの価値 C(S)</span>
+    <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><line x1="1" y1="10" x2="21" y2="2" stroke="#d03a22" stroke-width="2.2" stroke-dasharray="5 3"/></svg>複製（株 Δ株＋現金）＝接線</span>
+    <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><circle cx="11" cy="6" r="4" fill="#fff" stroke="#0072a0" stroke-width="2.4"/></svg>いまの株価 S₀（ドラッグ）</span>
+  </div>
+  <div class="chart-wrap" style="height:340px"><canvas id="chart" role="img" aria-label="満期の価値モードでは、満期の株価に対する受け取り max(S_T−K,0) の折れ線と、ドラッグできる行使価格 K の縦線、トグルで満期の株価の対数正規分布。株を混ぜると μ が消えるモードでは、いまの株価に対する権利の価値 C(S) の曲線と、ドラッグできる点 S₀ とその接線（複製）。">コール・オプションの満期の価値と、複製の接線を切り替えて見る図。</canvas></div>
+  <p class="cap" id="cap-main">満期の価値：K より左では権利を使わず 0、右では S<sub>T</sub>−K。分布を重ねると、どのあたりが起こりやすいかも見える。株を混ぜると μ が消える：接線の傾き Δ の分だけ株を逆向きに持つと、小さな揺れの損益が打ち消し合う。打ち消しに μ は要らない — これが次のページで μ が式から落ちる理由である。</p>
+  <div class="metrics" id="mx-a">
+    <div class="mcard hl"><p class="mlab">行使価格 K</p><p class="mval" id="ma-k">100円</p></div>
+    <div class="mcard"><p class="mlab">満期の価値（S<sub>T</sub>=120円のとき）</p><p class="mval" id="ma-p120">20円</p></div>
+    <div class="mcard pk"><p class="mlab">満期の価値（S<sub>T</sub>=90円のとき）</p><p class="mval" id="ma-p90">0円</p></div>
+  </div>
+  <div class="metrics" id="mx-b" style="display:none">
+    <div class="mcard"><p class="mlab">接線の傾き Δ</p><p class="mval" id="mb-d">0.64</p></div>
+    <div class="mcard hl"><p class="mlab">C の変化（ΔS=+2円）</p><p class="mval" id="mb-dc">+1.31円</p></div>
+    <div class="mcard hl"><p class="mlab">Δ株の損益（同じ +2円）</p><p class="mval" id="mb-hedge">+1.27円</p></div>
+    <div class="mcard pk"><p class="mlab">差し引き（打ち消し後）</p><p class="mval" id="mb-res">0.04円</p></div>
+  </div>
   </div>
 
-  <div class="legend">
-    <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><path d="M1 10 L11 10 L21 2" fill="none" stroke="#143150" stroke-width="2.2"/></svg>受け取り max(Sₜ−K,0)</span>
-    <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><path d="M1 11 C6 11 7 2 11 2 C15 2 16 11 21 11" fill="none" stroke="#8d8c87" stroke-width="1.7"/></svg>満期の分布（対数正規）</span>
-    <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><path d="M1 11 L9 11 C13 11 14 4 16 4 C18 4 19 9 21 11" fill="none" stroke="#2f5d8e" stroke-width="2.2"/></svg>受け取り×確率（価値の素）</span>
-  </div>
-  <div class="chart-wrap" style="height:340px"><canvas id="chart" role="img" aria-label="横軸が満期の株価 Sₜ、左の縦軸が受け取り（円）。紺の折れ線は受け取り max(Sₜ−K,0) で、行使価格 K の縦線で折れ、そこから右へ傾き1で上がる。灰色の山は満期の株価の対数正規分布。青の山は受け取り×確率で、その塗った面積が受け取りの期待にあたる。K を上げると青の面積は小さくなる。">満期の受け取り max(Sₜ−K,0) の折れ線と、満期の分布・受け取り×確率の重ね描き。</canvas></div>
-  <p class="cap">受け取りは行使価格 K で折れ、K より上でだけ Sₜ−K を受け取る。青は「受け取り×確率」で、その面積が受け取りの期待にあたる。K を上げると青い面積は小さくなり、値段は安くなる。ただし、どの確率で測るかは次からの問題である。</p>
+  <h2><span class="bar"></span>値段の決め方は二つある — 生き残るのは複製</h2>
+  <p>満期の受け取りが決まっても、いまの値段はまだ決まらない。決め方は二つある。 <button class="hk-chip" data-hk="mudrop"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>μ が消える、の意味</button></p>
+  <div class="metrics" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+    <div class="mcard"><p class="mlab">素朴な決め方</p><p class="mval" style="font-size:17px">平均で値付けする</p><p class="mlab" style="margin:6px 0 0">満期の受け取りの平均を、株の成長率の見立て μ で計算する。μ は人によって違うから、値段も人によって変わってしまう。</p></div>
+    <div class="mcard pk"><p class="mlab">市場が許す決め方</p><p class="mval" style="font-size:17px">複製で値付けする</p><p class="mlab" style="margin:6px 0 0">株 Δ株と現金で権利と同じ動きを作る。μ が式から落ち、金利 r と変動の大きさ σ だけで決まる。誰が計算しても同じ値段になる。</p></div>
   </div>
 
-  <!-- answer (collapsible) -->
+  <h2><span class="bar"></span>残るのは確実な分だけ</h2>
+  <p>図で見た打ち消しを、ことばで並べ直す。四つで公式の入り口に着く。 <button class="hk-chip" data-hk="arb"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>裁定（ただ儲け）とは</button></p>
+  <div class="steps">
+    <div class="step done"><span class="sno">1</span><div class="sbody"><div style="font-size:15px">株価が動くと、権利の損益と Δ株の損益が互いに打ち消し合う。</div><div class="snote">接線の傾き Δ の分だけ株を逆向きに持つ。図の数字では +1.31円 と +1.27円。</div></div></div>
+    <div class="step done"><span class="sno">2</span><div class="sbody"><div style="font-size:15px">打ち消したあとの組には、確実に増える分だけが残る。</div><div class="snote">揺れが消えたのだから、残りは偶然に左右されない。</div></div></div>
+    <div class="step done"><span class="sno">3</span><div class="sbody"><div style="font-size:15px">確実に増えるものの利率は、金利 r と等しいはずである。</div><div class="snote">銀行預金と同じ確実さには、同じ利率しか許されない。</div></div></div>
+    <div class="step done"><span class="sno">4</span><div class="sbody"><div style="font-size:15px">等しくなければ、ただ儲け（裁定）が出て、すぐに直される。</div><div class="snote">「裁定が出ない」という条件が、C の値段をひとつに決める。</div></div></div>
+  </div>
+
+  <h2><span class="bar"></span>満期のお金は、割り引いていまと比べる</h2>
+  <p>行使価格 K を払うのは満期である。満期の K 円は、いまの Ke<sup>−rτ</sup> 円と同じ価値しかない。 <button class="hk-chip" data-hk="timevalue"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>お金の時間価値</button></p>
+  <div class="mf"><span class="mf-math" id="f-disc" data-latex="\underbrace{100\ \text{円}}_{\text{満期}}\ \times e^{-r\tau}=100\,e^{-0.05}\approx 95.12\ \text{円（いまの価値）}"></span><button class="cpy" data-from="f-disc" aria-label="LaTeXをコピー"></button></div>
+
   <details>
-    <summary>答え・解説</summary>
+    <summary>考え方（式のまとめ）</summary>
     <div class="d-body">
-      <div class="callout navy">
-        <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
-        <div><p class="ttl">受け取りは max(Sₜ−K,0)。Sₜ=80→0、Sₜ=100→0、Sₜ=130→30。いまの値段は、この受け取りを確率で平均し割り引いた期待値</p><p>Sₜ>K なら Sₜ−K を受け取り、Sₜ≤K なら使わず 0。いまの値段は将来の受け取りの割引期待値になる。ただし「どの確率で測るか」が、ここから先の問題である。</p></div>
+      <div class="fbox">
+        <div class="frow"><span class="flab">満期の価値</span><span class="fmath" id="f-sum1" data-latex="\max(S_T-K,\ 0)"></span><button class="cpy" data-from="f-sum1" aria-label="LaTeXをコピー"></button></div>
+        <div class="frow"><span class="flab">複製</span><span class="fmath" id="f-sum2" data-latex="\text{権利}\ \approx\ \Delta\,\text{株}+\text{現金}\quad(\text{傾き }\Delta\text{ を合わせる})"></span><button class="cpy" data-from="f-sum2" aria-label="LaTeXをコピー"></button></div>
+        <div class="frow"><span class="flab">割引</span><span class="fmath" id="f-sum3" data-latex="K\ \longrightarrow\ K\,e^{-r\tau}"></span><button class="cpy" data-from="f-sum3" aria-label="LaTeXをコピー"></button></div>
       </div>
-      <p>受け取りは K を境に「0」と「Sₜ−K」が切り替わる。だから折れ線になり、K のところで傾きが 0 から 1 に変わる。 <button class="hk-chip" data-hk="max_fold"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>なぜ K で折れる ？</button></p>
-      <p>K が高いほど、受け取りが出る株価の範囲がせまくなり、受け取り額も減る。だから K が高いコールほど、いまの値段は安い。 <button class="hk-chip" data-hk="strike_role"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>K を上げると値段は ？</button></p>
-      <p>コールは買う権利であって義務ではない。Sₜ が K を下回れば、使わずに捨てればよい。損は権利の代金だけで、受け取りが負に落ちることはない。 <button class="hk-chip" data-hk="downside_zero"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>なぜ下がっても 0 ？</button></p>
-      <p>いまの値段は、将来の受け取りを確率で平均し、割り引いた期待値である。ところが素朴に平均すると、株価の見通し μ に依存してしまう。μ をどう扱うかが、次のヘッジの話につながる。 <button class="hk-chip" data-hk="price_question"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>いまの値段はどう決まる ？</button></p>
+      <p style="margin-top:10px">揺れは Δ株で打ち消し、確実な分は金利 r で割り引く。この二つを端から端まで式にしたものが、次のページのブラック–ショールズ公式である。</p>
     </div>
   </details>
 
@@ -352,12 +930,12 @@
   </div>
 
   <hr class="div">
-  <p class="foot">受け取りは max(Sₜ−K,0)。次は、株を組み合わせてこの受け取りを複製し、見通し μ を消す。</p>
+  <p class="foot">揺れを打ち消すと、値段はひとつに決まる。仕上げは公式を読むだけである。</p>
 
   <nav class="sernav" aria-label="ページ送り">
-    <a class="sn-prev" href="lognormal.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>前：対数正規分布 ― log をとると正規</a>
+    <a class="sn-prev" href="lognormal_prob.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>前：閾値を超える確率</a>
     <a class="sn-up" href="index.html">一覧へ</a>
-    <a class="sn-next" href="delta_hedge.html">次：ヘッジで μ が消える（複製の考え）<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <a class="sn-next" href="black_scholes.html">次：ブラック–ショールズ公式<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
   </nav>
 </main>
 
@@ -365,33 +943,60 @@
 <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
   <div class="modal">
     <div class="modal-head">
-      <div><p class="mh-k">基礎解説</p><h2 id="modal-title">コールオプションとペイオフ</h2></div>
+      <div><p class="mh-k">基礎解説</p><h2 id="modal-title">権利の値段とは — 複製という決め方</h2></div>
       <button class="modal-close" id="modal-close" aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     </div>
     <div class="modal-body">
-      <h3>1. コールの権利とペイオフ</h3>
-      <p>コールは「決めた値段 K で買える権利」である。使うかどうかは満期に選べる。Sₜ>K なら K で買って市場で Sₜ に売れば Sₜ−K の得になる。Sₜ≤K なら使わなければよく、受け取りは 0。まとめると、満期の受け取りは max(Sₜ−K, 0) になる。</p>
-      <div class="mf"><span class="mf-math" id="fm-payoff" data-latex=""></span><button class="cpy" data-from="fm-payoff" aria-label="LaTeXをコピー"></button></div>
-      <div class="mnote">「買う権利」であって「買う義務」ではない。この選べる自由が、受け取りの下側を 0 で止める。</div>
-
-      <h3>2. 満期の受け取りと分布</h3>
-      <p>横軸を満期の株価 Sₜ にとると、受け取りは K で折れる線になる。株価がどのあたりに来るか（満期の分布）を重ねると、受け取りが出る Sₜ>K は分布の右側にあたる。いまの値段は、この受け取りを分布で平均した期待値を割り引いたものである。</p>
-      <div class="mf"><span class="mf-math" id="fm-region" data-latex=""></span><button class="cpy" data-from="fm-region" aria-label="LaTeXをコピー"></button></div>
-      <div class="legend" style="margin-top:2px">
-        <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><path d="M1 10 L11 10 L21 2" fill="none" stroke="#143150" stroke-width="2.4"/></svg>受け取り max(Sₜ−K,0)</span>
-        <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><path d="M1 11 C6 11 7 2 11 2 C15 2 16 11 21 11" fill="none" stroke="#8d8c87" stroke-width="1.7"/></svg>満期の分布</span>
+      <h3>1. 満期に受け取るものを式にする</h3>
+      <p>満期の株価が S<sub>T</sub> のとき、K=100円で買える権利はいくらの価値を持つか。S<sub>T</sub> が K より高ければ、権利を使って K 円で買い、市場で S<sub>T</sub> 円で売れる。差の S<sub>T</sub>−K 円が受け取りである。S<sub>T</sub> が K 以下なら、使わなければよい。受け取りは 0 で、マイナスにはならない。</p>
+      <div class="mf"><span class="mf-math" id="fm-payoff" data-latex="\text{満期の価値}=\max(S_T-K,\ 0)"></span><button class="cpy" data-from="fm-payoff" aria-label="LaTeXをコピー"></button></div>
+      <p>下の図で K を動かす。K より左の棒はすべて 0、右の棒だけが差の分だけ立つ。</p>
+      <div class="ctl-row" style="margin-top:8px">
+        <label class="sl">行使価格 K</label>
+        <input type="range" id="mk" min="80" max="120" step="5" value="100" aria-label="行使価格K">
+        <span class="sl-out" id="mk-out">100</span>
       </div>
-      <div class="chart-wrap" style="height:auto; max-width:360px; margin:2px auto 0"><canvas id="m-chart" role="img" aria-label="横軸が満期の株価、左軸が受け取り（円）。紺の折れ線は受け取り max(Sₜ−K,0) で K=100 の縦線で折れる。灰色の山は満期の分布、青の山は受け取り×確率で、その面積が受け取りの期待にあたる。">受け取りの折れ線と満期の分布、受け取り×確率の重ね描き（K=100）。</canvas></div>
-      <div class="mnote">受け取りが大きく、かつ株価がそこに来やすいほど、いまの値段への効きが大きい。青い面積が受け取りの期待にあたる。</div>
+      <div class="legend" style="margin-top:2px">
+        <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><rect x="5" y="2" width="12" height="9" fill="#0072a0"/></svg>権利を使う（S<sub>T</sub>&gt;K）</span>
+        <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><rect x="5" y="7" width="12" height="4" fill="#8a9aa2"/></svg>使わない（受け取り 0）</span>
+      </div>
+      <div class="chart-wrap" style="height:270px"><canvas id="m-chart" role="img" aria-label="満期の株価の例ごとに権利の受け取りを棒グラフで示した図。行使価格より左の棒はすべて高さ0で、右の棒だけが株価との差の分だけ立つ。">満期の受け取りは、行使価格の右側だけ立つ棒グラフになる。</canvas></div>
+      <div class="mnote">受け取りが 0 以上に片寄っている。この片寄りが、権利にいま正の値段がつく理由である。</div>
 
-      <h3>3. いまの値段と、確率の測り方</h3>
-      <p>いまの値段 C は、満期の受け取りを確率で平均し、金利 r で現在価値へ割り引いた期待値である。ところが「起こりやすさ」を素朴に使うと、株価の期待成長 μ が値段に紛れこむ。μ に依存しない測り方をどう作るかが、次ページ以降の主題になる。答えは、株でヘッジして μ を消すことである。</p>
-      <div class="mf"><span class="mf-math" id="fm-price" data-latex=""></span><button class="cpy" data-from="fm-price" aria-label="LaTeXをコピー"></button></div>
-      <div class="mnote">この E の「?」＝どの確率で測るか、がまだ決まっていない。素朴な平均（物理確率 ℙ）は μ を含む。複製（ヘッジ）で μ を消し、金利 r だけで測る確率にすり替えるのが次の一手。ここでは値段の数字はまだ出さない。</div>
+      <h3>2. では、いくらか — 平均では決まらない</h3>
+      <p>まず思いつくのは、満期の受け取りの平均を値段にする案である。しかし平均を計算するには、株が1年に何%育つかという見立て μ が要る。μ は人によって違うから、この案では値段が人によって変わってしまう。市場の値段は、そういう決め方をしていない。</p>
+      <div class="mf"><span class="mf-math" id="fm-naive" data-latex="\text{素朴な案：}\ C\overset{?}{=}\mathbb{E}[\max(S_T-K,\ 0)]\quad(\mu\ \text{の見立てに依存する})"></span><button class="cpy" data-from="fm-naive" aria-label="LaTeXをコピー"></button></div>
+
+      <h3>3. 複製 — 同じ動きをするものは、同じ値段</h3>
+      <p>本文の図のモード「株を混ぜると μ が消える」で見たとおり、株を Δ株と現金（足りなければ借入）で組むと、株価の小さな揺れに対して権利とほぼ同じだけ動く組が作れる。これが複製である。複製が権利と同じ動きをするなら、二つの値段は一致するしかない。違えば、安い方を買って高い方を売るだけで確実な差額が残り（裁定）、その注文が値段を一致させる。</p>
+      <div class="mf"><span class="mf-math" id="fm-rep" data-latex="C=\underbrace{\Delta\times S_0}_{\text{株の分}}+\underbrace{B}_{\text{現金の分（負なら借入）}}"></span><button class="cpy" data-from="fm-rep" aria-label="LaTeXをコピー"></button></div>
+      <div class="mnote">複製の考え方だけで値段が決まる。見立て μ はどこにも入っていない — 次のページの公式に μ が出てこないのは、この決め方の帰結である。</div>
     </div>
   </div>
 </div>
 
+<script>
+/* KC(name): CSS 変数から色を読む(canvas は CSS 変数を直接使えないため)。
+   THEME_SYNC(): テーマ切替時にキャッシュを捨てて、登録済みの再描画関数を呼ぶ。 */
+(function(){
+  var cache={};
+  window.KC=function(n){ if(cache[n]) return cache[n];
+    var v=getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+    return (cache[n]=v||'#000'); };
+  window.__redraws=[];
+/* 説明モード: canvas 内の文字と線を投影用に拡大する係数 */
+window.PRES_Z=function(){ return document.body.classList.contains('present')?1.75:1; };
+
+  window.THEME_SYNC=function(){ cache={};
+    (window.__redraws||[]).forEach(function(f){ try{ f(); }catch(e){} }); };
+/* テーマ切替時の再描画登録(存在する関数だけを拾う) */
+(function(){ if(!window.__redraws) return;
+  ['draw','rebuild','render','redraw','drawMain','drawAll','update','refresh','drawModal','drawFig']
+    .forEach(function(n){ try{ if(typeof eval(n)==='function') window.__redraws.push(eval(n)); }catch(e){} });
+})();
+
+})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 
@@ -443,7 +1048,7 @@
       getGuides().forEach(function(g){ var px=pxForK(c,g.value); if(px==null) return;
         ctx.save(); ctx.beginPath(); ctx.setLineDash([5,4]); ctx.lineWidth=1.5; ctx.strokeStyle=g.color;
         ctx.moveTo(px,ar.top); ctx.lineTo(px,ar.bottom); ctx.stroke(); ctx.setLineDash([]);
-        if(g.label){ ctx.font='700 12px "Zen Kaku Gothic New",sans-serif'; ctx.fillStyle=g.color; ctx.textAlign='center'; ctx.textBaseline='top'; ctx.fillText(g.label,px,ar.top+3); }
+        if(g.label){ ctx.font='700 '+fs(12)+'px "Zen Kaku Gothic New",sans-serif'; ctx.fillStyle=g.color; ctx.textAlign='center'; ctx.textBaseline='top'; ctx.fillText(g.label,px,ar.top+3); }
         ctx.restore();
       });
     }};
@@ -484,7 +1089,7 @@
     return { dragging:function(){ return !!drag; } };
   }
 
-  var THEME={ NORMAL:'#2f5d8e', ANOM:'#c2641f', MEAN:'#143150', SIG:'#b45309', grid:'rgba(20,30,45,0.06)', tick:'#6b6a66' };
+  var THEME={ NORMAL:KC('--k-navy'), ANOM:'#c2641f', MEAN:KC('--k-deep'), SIG:'#b45309', grid:'rgba(20,30,45,0.06)', tick:KC('--k-tick') };
 
   window.setMath=setMath;
   window.Edu={ renderMath:renderMath, renderAllMath:renderAllMath, setMath:setMath, EduModal:EduModal,
@@ -501,122 +1106,237 @@
 </script>
 
 <script>
-/* ===================== MATERIAL CODE（FILL）— 08 権利の値段（コールのペイオフ） ==============
-   主図(Chart.js line・連続＋折れ線): 満期ペイオフ max(S_T−K,0) の折れ線（左軸・円）＋満期の
-     対数正規分布 f(S_T)（右軸・非表示）＋受け取り×確率 max(S_T−K,0)·f(S_T)（右軸・非表示。
-     面積＝受け取りの期待の目安）。K スライダ(80〜120)＋例(80/100/120)＋分布/積トグル。
-     決定的（解析的な対数正規・乱数不使用）。K・S₀ の縦線と受け取り例を更新。
-   基礎解説(Chart.js line): ペイオフ折れ線＋満期分布＋受け取り×確率（K=100 固定）。連続=line。
-   BS 規律: 値付けの数値は出さない（C は page10）。μ を含む確率の数値も出さない。静的数式は
-     init で setMath()（HTML 属性に \\ を残さない・KaTeX に日本語を入れない）。
-   ============================================================================== */
+/* ===================== MATERIAL CODE — コール・オプション（満期の価値と複製）====================
+   主図(自作canvas・モード切替): pay=満期の価値 max(S_T−K,0)（K ドラッグ・対数正規の分布トグル）/
+   rep=権利のいまの価値 C(S) と接点 S₀ ドラッグ・接線(傾き Δ)。C は BS 値(τ=1,σ=0.2,r=0.05,K=100)を
+   内部計算し、式は見せない。metrics: ΔC と Δ×ΔS がほぼ一致し、差し引きがほぼ 0。
+   基礎解説: 満期の受け取りの棒グラフ(K スライダ)。色は COMMON.md の THEME（順番固定）。乱数は不使用。
+   ============================================================================================ */
 (function(){
-  var L=Edu.MathLib, r1=L.round1;
-  var GRAY='#8d8c87', NAVY='#143150', BLUE='#2f5d8e', TAN='#9a8f7e', TICK='#5b5a54', TANDK='#7a6f5c';
-  var S0=100, SIG=0.2, TAU=1, SQ2PI=Math.sqrt(2*Math.PI), XMAX=240;
-  var MU_LN=Math.log(S0), SD_LN=SIG*Math.sqrt(TAU);
+  var TH={ main:KC('--k-main'), second:KC('--k-second'), warn:KC('--k-warn'), ok:KC('--k-ok'), accent:KC('--k-accent'),
+    deep:KC('--k-deep'), gray:KC('--k-gray'), grid:'rgba(27,43,51,.07)', tick:KC('--k-tick'), tint:KC('--k-tint') };
 
-  function initStatics(){
-    Edu.setMath('q-x', '\\max(S_T-K,\\,0)');
-    Edu.setMath('f-payoff', '\\max(S_T-K,\\,0)');
-    Edu.setMath('f-cases', 'S_T>K:\\ \\ S_T-K,\\qquad S_T\\le K:\\ \\ 0');
-    Edu.setMath('f-sym', 'K,\\quad T,\\quad \\tau=T-t');
-    Edu.setMath('fm-payoff', '\\max(S_T-K,0)=\\begin{cases}S_T-K & (S_T>K)\\\\ 0 & (S_T\\le K)\\end{cases}');
-    Edu.setMath('fm-region', 'S_T>K\\ \\Rightarrow\\ S_T-K,\\qquad S_T\\le K\\ \\Rightarrow\\ 0');
-    Edu.setMath('fm-price', 'C=e^{-r\\tau}\\,\\mathbb{E}_{?}\\big[\\max(S_T-K,0)\\big]');
+  /* ---- Black–Scholes の内部計算（画面には式を出さない） ---- */
+  var SIG=0.2, RATE=0.05, TAU=1, KB=100;
+  function Phi(x){ var t=1/(1+0.2316419*Math.abs(x)), d=Math.exp(-x*x/2)/Math.sqrt(2*Math.PI);
+    var pr=d*t*(0.319381530+t*(-0.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));
+    return x>=0? 1-pr : pr; }
+  function d1of(S){ return (Math.log(S/KB)+(RATE+SIG*SIG/2)*TAU)/(SIG*Math.sqrt(TAU)); }
+  function callC(S){ var d1=d1of(S), d2=d1-SIG*Math.sqrt(TAU);
+    return S*Phi(d1)-KB*Math.exp(-RATE*TAU)*Phi(d2); }
+  function callDelta(S){ return Phi(d1of(S)); }
+  /* 前ページの対数正規（S0=100, μ=0.05, σ=0.2, t=1）: ln S_T 〜 N(ln100+0.03, 0.2²) */
+  function lnpdf(x){ var m=Math.log(100)+0.03, s=0.2;
+    return Math.exp(-Math.pow(Math.log(x)-m,2)/(2*s*s))/(x*s*Math.sqrt(2*Math.PI)); }
+
+  /* ---- state ---- */
+  var state={ mode:'pay', K:100, S0:100, dens:false };
+  var ZOOM=1, geo=null, dragId=null;
+
+  /* ---- canvas fit ---- */
+  var cv=document.getElementById('chart');
+  function fit(){
+    var wrap=cv.parentNode, W=wrap.clientWidth||760, H=wrap.clientHeight||340, dpr=window.devicePixelRatio||1;
+    cv.style.width=W+'px'; cv.style.height=H+'px'; cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
+    var c=cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0);
+    return {c:c,W:W,H:H};
   }
-  initStatics();
+  function fs(px){ return Math.round(px*ZOOM*(window.PRES_Z?window.PRES_Z():1)); }
+  function plate(c,t,x,y,col,b){ b=b||12; b=fs(b);
+    c.save(); c.font='700 '+b+'px "Zen Kaku Gothic New",sans-serif';
+    var w=c.measureText(t).width,p=b*0.42,ph=b+7;
+    c.fillStyle='rgba(255,255,255,0.94)';
+    c.beginPath(); c.moveTo(x-w/2-p+6,y-ph/2); c.arcTo(x+w/2+p,y-ph/2,x+w/2+p,y+ph/2,6); c.arcTo(x+w/2+p,y+ph/2,x-w/2-p,y+ph/2,6); c.arcTo(x-w/2-p,y+ph/2,x-w/2-p,y-ph/2,6); c.arcTo(x-w/2-p,y-ph/2,x+w/2+p,y-ph/2,6); c.closePath(); c.fill();
+    c.strokeStyle='rgba(27,43,51,0.10)'; c.lineWidth=1; c.stroke();
+    c.fillStyle=col; c.textAlign='center'; c.textBaseline='middle'; c.fillText(t,x,y+0.5); c.restore(); }
 
-  function pdf(s){ if(s<=0) return 0; var z=(Math.log(s)-MU_LN)/SD_LN; return Math.exp(-z*z/2)/(s*SD_LN*SQ2PI); }
-  function payoff(s,K){ return s>K ? s-K : 0; }
+  /* ================= mode: pay（満期の価値） ================= */
+  function drawPay(){
+    var d=fit(), c=d.c, W=d.W, H=d.H;
+    var padL=52, padR=16, padT=14, padB=fs(42);
+    var SMIN=40, SMAX=180, YMAX=90;
+    var X=function(s){ return padL+(s-SMIN)/(SMAX-SMIN)*(W-padL-padR); };
+    var Y=function(v){ return padT+(YMAX-v)/YMAX*(H-padT-padB); };
+    geo={smin:SMIN,smax:SMAX,padL:padL,padR:padR,padT:padT,padB:padB,W:W,H:H,X:X,Y:Y};
+    c.clearRect(0,0,W,H);
+    // region tints
+    c.fillStyle='rgba(141,140,154,0.08)'; c.fillRect(X(SMIN),padT,X(state.K)-X(SMIN),H-padT-padB);
+    c.fillStyle='rgba(0,114,160,0.06)';  c.fillRect(X(state.K),padT,X(SMAX)-X(state.K),H-padT-padB);
+    // grid + ticks
+    c.font='500 '+fs(12)+'px "Zen Kaku Gothic New",sans-serif'; c.fillStyle=TH.tick;
+    for(var gv=0; gv<=YMAX; gv+=30){ c.strokeStyle=(gv===0)?'rgba(27,43,51,.22)':TH.grid; c.lineWidth=(gv===0)?1.4:1;
+      c.beginPath(); c.moveTo(padL,Y(gv)); c.lineTo(W-padR,Y(gv)); c.stroke();
+      c.textAlign='right'; c.textBaseline='middle'; c.fillText(''+gv, padL-7, Y(gv)); }
+    for(var sx=SMIN; sx<=SMAX; sx+=20){ c.textAlign='center'; c.textBaseline='top'; c.fillText(''+sx, X(sx), H-padB+8); }
+    c.textAlign='center'; c.fillText('満期の株価 S_T（円）', padL+(W-padL-padR)/2, H-padB+8+fs(12)+fs(6));
+    c.save(); c.translate(15,padT+(H-padT-padB)/2); c.rotate(-Math.PI/2); c.textBaseline='middle'; c.fillText('満期に受け取る価値（円）',0,0); c.restore();
+    // density (toggle)
+    if(state.dens){
+      var hgt=(H-padT-padB)*0.45/0.019749;
+      c.fillStyle='rgba(124,58,237,0.08)';
+      c.beginPath(); c.moveTo(X(SMIN),Y(0));
+      for(var xx=SMIN;xx<=SMAX;xx+=2){ c.lineTo(X(xx), Y(0)-lnpdf(xx)*hgt); }
+      c.lineTo(X(SMAX),Y(0)); c.closePath(); c.fill();
+      c.strokeStyle=TH.accent; c.setLineDash([4,3]); c.lineWidth=1.6;
+      c.beginPath(); for(xx=SMIN;xx<=SMAX;xx+=2){ var py=Y(0)-lnpdf(xx)*hgt; (xx===SMIN?c.moveTo:c.lineTo).call(c,X(xx),py); } c.stroke(); c.setLineDash([]);
+      var dlx=(state.K>=100)?76:131;  /* 山の左肩/右肩のうち、K 線・折れ線と重ならない側に置く */
+      plate(c,'S_T の分布（前ページ）', X(dlx), Y(0)-hgt*lnpdf(dlx)-fs(14), TH.accent, 11.5);
+    }
+    // payoff line
+    c.save(); c.beginPath(); c.rect(padL,padT,W-padL-padR,H-padT-padB); c.clip();
+    c.strokeStyle=TH.main; c.lineWidth=3; c.lineJoin='round';
+    c.beginPath(); c.moveTo(X(SMIN),Y(0)); c.lineTo(X(state.K),Y(0)); c.lineTo(X(SMAX),Y(SMAX-state.K)); c.stroke();
+    c.restore();
+    c.fillStyle=TH.main; c.beginPath(); c.arc(X(state.K),Y(0),4.5,0,7); c.fill();
+    // K line (drag)
+    c.strokeStyle=TH.warn; c.lineWidth=2; c.setLineDash([6,4]);
+    c.beginPath(); c.moveTo(X(state.K),padT); c.lineTo(X(state.K),H-padB); c.stroke(); c.setLineDash([]);
+    plate(c,'K='+state.K+'円（ドラッグ）', X(state.K), padT+fs(12), TH.warn, 12);
+    // region labels
+    plate(c,'権利を使わない（受け取り 0）', X((SMIN+state.K)/2), padT+fs(40), TH.gray, 12);
+    plate(c,'権利を使う（S_T−K）', X((state.K+SMAX)/2), padT+fs(40), TH.main, 12);
+  }
 
-  var state={ K:100, dist:true, prod:true };
-  var chart=null, ZOOM=1;
+  /* ================= mode: rep（複製・接線） ================= */
+  function drawRep(){
+    var d=fit(), c=d.c, W=d.W, H=d.H;
+    var padL=52, padR=16, padT=14, padB=fs(42);
+    var SMIN=60, SMAX=160, YMAX=70;
+    var X=function(s){ return padL+(s-SMIN)/(SMAX-SMIN)*(W-padL-padR); };
+    var Y=function(v){ return padT+(YMAX-v)/YMAX*(H-padT-padB); };
+    geo={smin:SMIN,smax:SMAX,padL:padL,padR:padR,padT:padT,padB:padB,W:W,H:H,X:X,Y:Y};
+    c.clearRect(0,0,W,H);
+    // grid + ticks
+    c.font='500 '+fs(12)+'px "Zen Kaku Gothic New",sans-serif'; c.fillStyle=TH.tick;
+    for(var gv=0; gv<=YMAX; gv+=20){ c.strokeStyle=(gv===0)?'rgba(27,43,51,.22)':TH.grid; c.lineWidth=(gv===0)?1.4:1;
+      c.beginPath(); c.moveTo(padL,Y(gv)); c.lineTo(W-padR,Y(gv)); c.stroke();
+      c.textAlign='right'; c.textBaseline='middle'; c.fillText(''+gv, padL-7, Y(gv)); }
+    for(var sx=SMIN; sx<=SMAX; sx+=20){ c.textAlign='center'; c.textBaseline='top'; c.fillText(''+sx, X(sx), H-padB+8); }
+    c.textAlign='center'; c.fillText('いまの株価 S（円）', padL+(W-padL-padR)/2, H-padB+8+fs(12)+fs(6));
+    c.save(); c.translate(15,padT+(H-padT-padB)/2); c.rotate(-Math.PI/2); c.textBaseline='middle'; c.fillText('権利のいまの価値 C（円）',0,0); c.restore();
+    var C0=callC(state.S0), DL=callDelta(state.S0);
+    // tangent (replication) pink dashed, clipped
+    c.save(); c.beginPath(); c.rect(padL,padT,W-padL-padR,H-padT-padB); c.clip();
+    c.strokeStyle=TH.second; c.lineWidth=2.2; c.setLineDash([7,5]);
+    c.beginPath(); c.moveTo(X(SMIN),Y(C0+DL*(SMIN-state.S0))); c.lineTo(X(SMAX),Y(C0+DL*(SMAX-state.S0))); c.stroke(); c.setLineDash([]);
+    // C(S) curve blue
+    c.strokeStyle=TH.main; c.lineWidth=2.5;
+    c.beginPath(); for(var s2=SMIN;s2<=SMAX;s2+=1){ (s2===SMIN?c.moveTo:c.lineTo).call(c,X(s2),Y(callC(s2))); } c.stroke();
+    c.restore();
+    // Δ plate below the tangent (curve lies above the tangent, so below is free)
+    var lx=Math.max(SMIN+20,Math.min(SMAX-16,state.S0+28)), ly=C0+DL*(lx-state.S0);
+    plate(c,'接線の傾き Δ='+DL.toFixed(2), X(lx), Math.min(Y(4),Y(ly)+fs(18)), TH.second, 12);
+    // handle point
+    c.fillStyle='#fff'; c.beginPath(); c.arc(X(state.S0),Y(C0),7,0,7); c.fill();
+    c.strokeStyle=TH.main; c.lineWidth=2.6; c.beginPath(); c.arc(X(state.S0),Y(C0),7,0,7); c.stroke();
+    c.fillStyle=TH.main; c.beginPath(); c.arc(X(state.S0),Y(C0),3,0,7); c.fill();
+    var plY=(C0<10)?(Y(C0)-fs(20)):(Y(C0)+fs(20));
+    plate(c,'S₀='+state.S0+'円（ドラッグ）', X(state.S0), plY, TH.deep, 12);
+  }
 
-  function payoffPts(K){ var a=[],s; for(s=0;s<=XMAX+1e-9;s+=2){ a.push({x:s,y:payoff(s,K)}); } a.push({x:K,y:0}); a.sort(function(p,q){return p.x-q.x;}); return a; }
-  function densPts(){ var a=[],s; for(s=0;s<=XMAX+1e-9;s+=2){ a.push({x:s,y:pdf(s)}); } return a; }
-  function prodPts(K){ var a=[],s; for(s=0;s<=XMAX+1e-9;s+=2){ a.push({x:s,y:payoff(s,K)*pdf(s)}); } a.push({x:K,y:0}); a.sort(function(p,q){return p.x-q.x;}); return a; }
+  function draw(){ if(state.mode==='pay') drawPay(); else drawRep(); }
 
-  function datasets(){ var K=state.K, d=[];
-    if(state.dist){ d.push({ label:'満期の分布', data:densPts(), yAxisID:'yD', borderColor:GRAY, borderWidth:1.6*ZOOM, pointRadius:0, showLine:true, tension:0, fill:'origin', backgroundColor:'rgba(141,140,135,0.16)', order:6 }); }
-    if(state.prod){ d.push({ label:'受け取り×確率', data:prodPts(K), yAxisID:'yP', borderColor:BLUE, borderWidth:2.0*ZOOM, pointRadius:0, showLine:true, tension:0, fill:'origin', backgroundColor:'rgba(47,93,142,0.15)', order:4 }); }
-    d.push({ label:'受け取り', data:payoffPts(K), yAxisID:'y', borderColor:NAVY, borderWidth:2.8*ZOOM, pointRadius:0, showLine:true, tension:0, order:2 });
-    return d; }
+  /* ---- metrics ---- */
+  function metrics(){
+    document.getElementById('ma-k').textContent=state.K+'円';
+    document.getElementById('ma-p120').textContent=Math.max(120-state.K,0)+'円';
+    document.getElementById('ma-p90').textContent=Math.max(90-state.K,0)+'円';
+    var dl=callDelta(state.S0), dc=callC(state.S0+2)-callC(state.S0), hedge=2*dl;
+    document.getElementById('mb-d').textContent=dl.toFixed(2);
+    document.getElementById('mb-dc').textContent='+'+dc.toFixed(2)+'円';
+    document.getElementById('mb-hedge').textContent='+'+hedge.toFixed(2)+'円';
+    document.getElementById('mb-res').textContent=(dc-hedge).toFixed(2)+'円';
+  }
 
-  function rrect(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
-  function plate(c,txt,x,y,col,b){ b=b||12; c.save(); c.font='700 '+b+'px "Zen Kaku Gothic New",sans-serif'; var w=c.measureText(txt).width,p=b*0.42,ph=b+6;
-    c.fillStyle='rgba(255,255,255,0.94)'; rrect(c,x-w/2-p,y-ph/2,w+2*p,ph,6); c.fill(); c.strokeStyle='rgba(20,30,45,0.10)'; c.lineWidth=1; rrect(c,x-w/2-p,y-ph/2,w+2*p,ph,6); c.stroke();
-    c.fillStyle=col; c.textAlign='center'; c.textBaseline='middle'; c.fillText(txt,x,y); c.restore(); }
+  /* ---- wiring ---- */
+  function syncQk(){ document.querySelectorAll('.qk').forEach(function(b){ b.classList.toggle('active', parseInt(b.dataset.k,10)===state.K); }); }
+  function syncQs(){ document.querySelectorAll('.qs').forEach(function(b){ b.classList.toggle('active', parseInt(b.dataset.s,10)===state.S0); }); }
+  document.querySelectorAll('.qk').forEach(function(b){ b.addEventListener('click',function(){ state.K=parseInt(this.dataset.k,10); syncQk(); metrics(); draw(); }); });
+  document.querySelectorAll('.qs').forEach(function(b){ b.addEventListener('click',function(){ state.S0=parseInt(this.dataset.s,10); syncQs(); metrics(); draw(); }); });
+  document.getElementById('show-dens').addEventListener('change',function(){ state.dens=this.checked; draw(); });
+  document.querySelectorAll('.mode').forEach(function(b){ b.addEventListener('click',function(){ setMode(this.dataset.mode); }); });
+  function setMode(m){ state.mode=m;
+    document.querySelectorAll('.mode').forEach(function(x){ x.classList.toggle('active', x.dataset.mode===m); });
+    document.getElementById('leg-a').style.display=(m==='pay')?'':'none';
+    document.getElementById('leg-b').style.display=(m==='rep')?'':'none';
+    document.getElementById('row-k').style.display=(m==='pay')?'':'none';
+    document.getElementById('row-dens').style.display=(m==='pay')?'':'none';
+    document.getElementById('row-s0').style.display=(m==='rep')?'':'none';
+    document.getElementById('mx-a').style.display=(m==='pay')?'':'none';
+    document.getElementById('mx-b').style.display=(m==='rep')?'':'none';
+    metrics(); draw(); }
 
-  var markPlugin={ id:'p08mark', afterDatasetsDraw:function(c){
-    var ar=c.chartArea, ctx=c.ctx, K=state.K, xs=c.scales.x;
-    function vline(val,col,dash,w){ var px=xs.getPixelForValue(val); ctx.save(); ctx.beginPath(); ctx.setLineDash(dash); ctx.lineWidth=w*ZOOM; ctx.strokeStyle=col; ctx.moveTo(px,ar.top+2); ctx.lineTo(px,ar.bottom); ctx.stroke(); ctx.restore(); return px; }
-    var pxs=vline(S0,TAN,[4,3],1.5);
-    var pxk=vline(K,NAVY,[5,4],1.8);
-    var near=Math.abs(K-S0)<14;
-    plate(ctx,'K='+K, pxk, ar.top+12*ZOOM, NAVY, 12*ZOOM);
-    plate(ctx,'S₀=100', pxs, ar.top+(near?32:12)*ZOOM, TANDK, 11.5*ZOOM);
-    var ay=ar.bottom-14*ZOOM, ax1=pxk+8*ZOOM, ax2=Math.min(pxk+54*ZOOM, ar.right-6);
-    if(ax2>ax1+14){ ctx.save(); ctx.strokeStyle=NAVY; ctx.fillStyle=NAVY;
-      ctx.lineWidth=1.6*ZOOM; ctx.beginPath(); ctx.moveTo(ax1,ay); ctx.lineTo(ax2,ay); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(ax2,ay); ctx.lineTo(ax2-6*ZOOM,ay-4*ZOOM); ctx.lineTo(ax2-6*ZOOM,ay+4*ZOOM); ctx.closePath(); ctx.fill(); ctx.restore();
-      plate(ctx,'受け取り', (ax1+ax2)/2, ay-11*ZOOM, NAVY, 10.5*ZOOM); }
-  } };
+  /* ---- drag: K line (pay) / S₀ point (rep) ---- */
+  cv.style.touchAction='none';
+  function pos(e){ var r=cv.getBoundingClientRect(); return {x:e.clientX-r.left, y:e.clientY-r.top}; }
+  function hitTest(p){ if(!geo) return null;
+    if(state.mode==='pay'){ if(Math.abs(p.x-geo.X(state.K))<=16 && p.y>=geo.padT-6 && p.y<=geo.H-geo.padB+6) return 'K'; return null; }
+    var c0=callC(state.S0);
+    return (Math.hypot(p.x-geo.X(state.S0), p.y-geo.Y(c0))<=22)?'S0':null; }
+  cv.addEventListener('pointerdown',function(e){ var hit=hitTest(pos(e)); if(!hit) return; dragId=hit;
+    try{ cv.setPointerCapture(e.pointerId); }catch(_){} cv.style.cursor='grabbing'; e.preventDefault(); });
+  cv.addEventListener('pointermove',function(e){ var p=pos(e);
+    if(dragId){ var s=Math.round(geo.smin+(p.x-geo.padL)/(geo.W-geo.padL-geo.padR)*(geo.smax-geo.smin));
+      if(dragId==='K'){ state.K=Math.max(80,Math.min(120,s)); syncQk(); }
+      else{ state.S0=Math.max(70,Math.min(150,s)); syncQs(); }
+      metrics(); draw(); }
+    else{ cv.style.cursor=hitTest(p)?'grab':'default'; } });
+  function endDrag(){ dragId=null; cv.style.cursor='default'; }
+  cv.addEventListener('pointerup',endDrag); cv.addEventListener('pointercancel',endDrag);
 
-  function readouts(){ var K=state.K, ex=Math.max(130-K,0);
-    document.getElementById('out').textContent=K;
-    document.getElementById('m-k').textContent=K;
-    document.getElementById('m-ex').textContent=ex;
-    Edu.setMath('f-live', '\\max(130-'+K+',0)='+ex); }
+  metrics(); syncQk(); syncQs(); draw();
+  window.addEventListener('resize',function(){ draw(); });
 
-  function rebuild(){ readouts(); if(typeof Chart==='undefined') return;
-    if(!chart){ chart=new Chart(document.getElementById('chart'),{ type:'line', data:{datasets:datasets()}, plugins:[markPlugin],
-      options:{ responsive:true, maintainAspectRatio:false, animation:false,
-        plugins:{ legend:{display:false}, tooltip:{enabled:false} },
-        scales:{ x:{ type:'linear', min:0, max:XMAX, grid:{color:'rgba(20,30,45,0.06)'}, ticks:{color:TICK,font:{size:12},stepSize:40}, title:{display:true,text:'満期の株価 Sₜ（円）',color:TICK,font:{size:12}} },
-                  y:{ type:'linear', position:'left', min:0, max:185, grid:{color:'rgba(20,30,45,0.06)'}, ticks:{color:TICK,font:{size:12},stepSize:40}, title:{display:true,text:'受け取り（円）',color:TICK,font:{size:12}} },
-                  yD:{ type:'linear', position:'right', min:0, max:0.06, display:false },
-                  yP:{ type:'linear', position:'right', min:0, max:0.52, display:false } } } });
-    } else { chart.data.datasets=datasets(); chart.update('none'); } }
-
-  var ksl=document.getElementById('ksl');
-  ksl.addEventListener('input',function(){ state.K=parseInt(this.value,10); syncQA(); rebuild(); });
-  function syncQA(){ document.querySelectorAll('.qa').forEach(function(b){ b.classList.toggle('active', parseInt(b.dataset.a,10)===state.K); }); }
-  document.querySelectorAll('.qa').forEach(function(b){ b.addEventListener('click',function(){ state.K=parseInt(this.dataset.a,10); ksl.value=state.K; syncQA(); rebuild(); }); });
-  document.getElementById('t-dist').addEventListener('change',function(){ state.dist=this.checked; rebuild(); });
-  document.getElementById('t-prod').addEventListener('change',function(){ state.prod=this.checked; rebuild(); });
-  rebuild();
-
-  /* zoom */
+  /* ---- zoom (custom canvas: refit on open/close) ---- */
   var zoomOv=document.getElementById('zoom'), zhost=document.getElementById('zoom-host'), curFig=null, phn=null;
-  function redrawZoom(){ if(!chart) return; var z=ZOOM, S=chart.options.scales;
-    S.x.ticks.font.size=Math.round(12*z); S.x.title.font.size=Math.round(12*z); S.y.ticks.font.size=Math.round(12*z); S.y.title.font.size=Math.round(12*z);
-    chart.data.datasets=datasets(); chart.resize(); chart.update('none'); }
   function openZoom(id){ var fig=document.getElementById(id); if(!fig)return; curFig=fig; phn=document.createElement('div'); fig.parentNode.insertBefore(phn,fig);
-    zhost.appendChild(fig); fig.classList.add('zoomed'); zoomOv.classList.add('open'); document.body.style.overflow='hidden'; ZOOM=1.8; setTimeout(redrawZoom,40); }
-  function closeZoom(){ if(!curFig)return; curFig.classList.remove('zoomed'); phn.parentNode.insertBefore(curFig,phn); phn.remove(); zoomOv.classList.remove('open'); document.body.style.overflow=''; curFig=null; phn=null; ZOOM=1; setTimeout(redrawZoom,40); }
+    zhost.appendChild(fig); fig.classList.add('zoomed'); zoomOv.classList.add('open'); document.body.style.overflow='hidden'; ZOOM=1.6; setTimeout(draw,40); }
+  function closeZoom(){ if(!curFig)return; curFig.classList.remove('zoomed'); phn.parentNode.insertBefore(curFig,phn); phn.remove(); zoomOv.classList.remove('open'); document.body.style.overflow=''; curFig=null; phn=null; ZOOM=1; setTimeout(draw,40); }
   document.querySelectorAll('.fig-zoom').forEach(function(b){ b.addEventListener('click',function(){ openZoom(this.dataset.fig); }); });
   var zc=document.getElementById('zoom-close'); if(zc) zc.addEventListener('click', closeZoom);
   if(zoomOv) zoomOv.addEventListener('click',function(e){ if(e.target===zoomOv) closeZoom(); });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&zoomOv&&zoomOv.classList.contains('open')) closeZoom(); });
 
-  /* modal chart: payoff + distribution + product at K=100 */
-  var mchart=null;
-  var mMark={ id:'p08mmark', afterDatasetsDraw:function(c){ var ar=c.chartArea,ctx=c.ctx,px=c.scales.x.getPixelForValue(100);
-    ctx.save(); ctx.setLineDash([5,4]); ctx.lineWidth=1.6; ctx.strokeStyle=NAVY; ctx.beginPath(); ctx.moveTo(px,ar.top+2); ctx.lineTo(px,ar.bottom); ctx.stroke(); ctx.restore();
-    plate(ctx,'K=100',px,ar.top+12,NAVY,11.5); } };
-  function buildModalChart(){ if(mchart||typeof Chart==='undefined') return; var K=100;
-    mchart=new Chart(document.getElementById('m-chart'),{ type:'line', plugins:[mMark],
-      data:{ datasets:[
-        { label:'満期の分布', data:densPts(), yAxisID:'yD', borderColor:GRAY, borderWidth:1.5, pointRadius:0, tension:0, fill:'origin', backgroundColor:'rgba(141,140,135,0.16)' },
-        { label:'受け取り×確率', data:prodPts(K), yAxisID:'yP', borderColor:BLUE, borderWidth:1.9, pointRadius:0, tension:0, fill:'origin', backgroundColor:'rgba(47,93,142,0.15)' },
-        { label:'受け取り', data:payoffPts(K), yAxisID:'y', borderColor:NAVY, borderWidth:2.4, pointRadius:0, tension:0 } ] },
-      options:{ responsive:true, maintainAspectRatio:false, animation:false, plugins:{legend:{display:false},tooltip:{enabled:false}},
-        scales:{ x:{type:'linear',min:0,max:XMAX,grid:{color:'rgba(20,30,45,0.06)'},ticks:{stepSize:60,color:TICK,font:{size:12}},title:{display:true,text:'満期の株価 Sₜ（円）',color:TICK,font:{size:12}}},
-                 y:{type:'linear',position:'left',min:0,max:185,grid:{color:'rgba(20,30,45,0.06)'},ticks:{stepSize:60,color:TICK,font:{size:12}},title:{display:true,text:'受け取り（円）',color:TICK,font:{size:12}}},
-                 yD:{type:'linear',position:'right',min:0,max:0.06,display:false},
-                 yP:{type:'linear',position:'right',min:0,max:0.52,display:false} } } }); }
-  var modal=Edu.EduModal('overlay', function(){ buildModalChart(); if(mchart) setTimeout(function(){ mchart.resize(); },70); });
+  /* ---- fundamentals modal: 満期の受け取りの棒グラフ（K スライダ） ---- */
+  var mcv=null;
+  function drawModal(){
+    mcv=mcv||document.getElementById('m-chart'); if(!mcv) return;
+    var wrap=mcv.parentNode, W=wrap.clientWidth||620, H=wrap.clientHeight||270, dpr=window.devicePixelRatio||1;
+    mcv.style.width=W+'px'; mcv.style.height=H+'px'; mcv.width=Math.round(W*dpr); mcv.height=Math.round(H*dpr);
+    var c=mcv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0);
+    var K=parseInt(document.getElementById('mk').value,10);
+    document.getElementById('mk-out').textContent=''+K;
+    var padL=16, padR=16, padT=30, padB=46, YMAX=55;
+    var X=function(s){ return padL+(s-60)/(140-60)*(W-padL-padR); };
+    var Y=function(v){ return padT+(YMAX-v)/YMAX*(H-padT-padB); };
+    c.clearRect(0,0,W,H);
+    c.strokeStyle='rgba(27,43,51,.22)'; c.lineWidth=1.4;
+    c.beginPath(); c.moveTo(padL,Y(0)); c.lineTo(W-padR,Y(0)); c.stroke();
+    var bw=Math.min(34,(W-padL-padR)/80*8);
+    c.font='500 '+fs(12)+'px "Zen Kaku Gothic New",sans-serif';
+    for(var st=70; st<=130; st+=10){
+      var v=Math.max(st-K,0), x=X(st);
+      if(v>0){ c.fillStyle=TH.main; c.fillRect(x-bw/2, Y(v), bw, Y(0)-Y(v));
+        c.fillStyle=TH.deep; c.font='700 '+fs(12)+'px "Zen Kaku Gothic New",sans-serif'; c.textAlign='center'; c.textBaseline='alphabetic';
+        c.fillText('+'+v+'円', x, Y(v)-5); }
+      else{ c.fillStyle=TH.gray; c.fillRect(x-bw/2, Y(0)-3, bw, 3);
+        c.fillStyle=TH.gray; c.font='700 '+fs(12)+'px "Zen Kaku Gothic New",sans-serif'; c.textAlign='center'; c.textBaseline='alphabetic';
+        c.fillText('0円', x, Y(0)-8); }
+      c.fillStyle=TH.tick; c.font='500 '+fs(12)+'px "Zen Kaku Gothic New",sans-serif'; c.textAlign='center'; c.textBaseline='top';
+      c.fillText(''+st, x, Y(0)+7);
+    }
+    c.fillStyle=TH.tick; c.textAlign='center'; c.textBaseline='top';
+    c.fillText('満期の株価 S_T（円）', padL+(W-padL-padR)/2, H-20);
+    c.strokeStyle=TH.warn; c.lineWidth=2; c.setLineDash([6,4]);
+    c.beginPath(); c.moveTo(X(K),padT-4); c.lineTo(X(K),Y(0)); c.stroke(); c.setLineDash([]);
+    c.save(); c.font='700 '+fs(12)+'px "Zen Kaku Gothic New",sans-serif';
+    var lb='K='+K+'円', w=c.measureText(lb).width;
+    c.fillStyle='rgba(255,255,255,0.94)'; c.fillRect(X(K)-w/2-6, padT-16, w+12, 19);
+    c.strokeStyle='rgba(27,43,51,0.10)'; c.lineWidth=1; c.strokeRect(X(K)-w/2-6, padT-16, w+12, 19);
+    c.fillStyle=TH.warn; c.textAlign='center'; c.textBaseline='middle'; c.fillText(lb, X(K), padT-6); c.restore();
+  }
+  var mkIn=document.getElementById('mk'); if(mkIn) mkIn.addEventListener('input',drawModal);
+  var modal=Edu.EduModal('overlay', function(){ setTimeout(drawModal,60); });
   document.getElementById('open-basics').addEventListener('click', modal.open);
   document.getElementById('modal-close').addEventListener('click', modal.close);
 })();
@@ -639,10 +1359,10 @@
 (function(){
   if(!window.Edu) return;
   var DEG=Math.PI/180, R2=Math.SQRT1_2;
-  var NAVY='#143150', BLUE='#2f5d8e', TAN='#9a8f7e', GRAY='#8d8c87', GREEN='#1f6f4f', SLATE='#8a8f9c';
+  var NAVY=KC('--k-deep'), BLUE=KC('--k-navy'), TAN=KC('--k-tan'), GRAY=KC('--k-gray'), GREEN=KC('--k-ok'), SLATE=KC('--k-tick');
   function rrect(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
   function plate(c,t,x,y,col,b){ b=b||12.5; c.save(); c.font='700 '+b+'px "Zen Kaku Gothic New",sans-serif'; var w=c.measureText(t).width,p=b*0.42,ph=b+6;
-    c.fillStyle='rgba(255,255,255,0.95)'; rrect(c,x-w/2-p,y-ph/2,w+2*p,ph,6); c.fill(); c.strokeStyle='rgba(20,30,45,0.08)'; c.lineWidth=1; rrect(c,x-w/2-p,y-ph/2,w+2*p,ph,6); c.stroke();
+    c.fillStyle='rgba(255,255,255,0.94)'; rrect(c,x-w/2-p,y-ph/2,w+2*p,ph,6); c.fill(); c.strokeStyle='rgba(20,30,45,0.08)'; c.lineWidth=1; rrect(c,x-w/2-p,y-ph/2,w+2*p,ph,6); c.stroke();
     c.fillStyle=col; c.textAlign='center'; c.textBaseline='middle'; c.fillText(t,x,y); c.restore(); }
   function arrow(c,x1,y1,x2,y2,col,w,dash){ var a=Math.atan2(y2-y1,x2-x1),L=Math.hypot(x2-x1,y2-y1),h=Math.min(11,Math.max(6,L*0.26)),s=0.4,bx=x2-h*0.86*Math.cos(a),by=y2-h*0.86*Math.sin(a);
     c.save(); c.strokeStyle=col; c.fillStyle=col; c.lineWidth=w; c.lineCap='round'; c.lineJoin='round'; c.setLineDash(dash||[]); c.beginPath(); c.moveTo(x1,y1); c.lineTo(bx,by); c.stroke(); c.setLineDash([]);
@@ -654,12 +1374,12 @@
     var ymin=1e9,ymax=-1e9,l,y; for(l=L0;l<=L1;l+=0.1){ y=fn(l); if(y<ymin)ymin=y; if(y>ymax)ymax=y; } ymin=Math.min(ymin,-0.8); ymax=Math.max(ymax,0.8); var yr=(ymax-ymin)||1;
     function Y(y){ return H-pad-(y-ymin)/yr*(H-2*pad); }
     c.clearRect(0,0,W,H);
-    c.strokeStyle='#c9c7c1'; c.lineWidth=1.3; c.beginPath(); c.moveTo(pad,Y(0)); c.lineTo(W-pad,Y(0)); c.stroke();
-    c.fillStyle='#74726b'; c.font='700 11px "Zen Kaku Gothic New",sans-serif'; c.textAlign='center'; c.textBaseline='middle';
+    c.strokeStyle=KC('--k-line2'); c.lineWidth=1.3; c.beginPath(); c.moveTo(pad,Y(0)); c.lineTo(W-pad,Y(0)); c.stroke();
+    c.fillStyle=KC('--k-tick'); c.font='700 11px "Zen Kaku Gothic New",sans-serif'; c.textAlign='center'; c.textBaseline='middle';
     for(l=0;l<=6;l++){ c.fillText(''+l, X(l), Y(0)+13); }
-    c.strokeStyle='#143150'; c.lineWidth=2.6; c.beginPath(); var f=true; for(l=L0;l<=L1+1e-9;l+=0.08){ y=fn(l); if(f){ c.moveTo(X(l),Y(y)); f=false; } else c.lineTo(X(l),Y(y)); } c.stroke();
-    (roots||[]).forEach(function(r){ c.fillStyle='#143150'; c.beginPath(); c.arc(X(r),Y(0),5,0,7); c.fill(); plate(c,'λ='+r,X(r),Y(0)+16,'#143150',11); });
-    if(curX!=null){ c.strokeStyle='#9a8f7e'; c.lineWidth=2; c.setLineDash([5,4]); c.beginPath(); c.moveTo(X(curX),pad-4); c.lineTo(X(curX),H-pad+4); c.stroke(); c.setLineDash([]); }
+    c.strokeStyle=KC('--k-deep'); c.lineWidth=2.6; c.beginPath(); var f=true; for(l=L0;l<=L1+1e-9;l+=0.08){ y=fn(l); if(f){ c.moveTo(X(l),Y(y)); f=false; } else c.lineTo(X(l),Y(y)); } c.stroke();
+    (roots||[]).forEach(function(r){ c.fillStyle=KC('--k-deep'); c.beginPath(); c.arc(X(r),Y(0),5,0,7); c.fill(); plate(c,'λ='+r,X(r),Y(0)+16,KC('--k-deep'),11); });
+    if(curX!=null){ c.strokeStyle=KC('--k-tan'); c.lineWidth=2; c.setLineDash([5,4]); c.beginPath(); c.moveTo(X(curX),pad-4); c.lineTo(X(curX),H-pad+4); c.stroke(); c.setLineDash([]); }
     return {X:X,Y:Y}; }
   var ov=document.getElementById('hk-ov'); if(!ov) return;
   var elK=ov.querySelector('.hk-k'), elT=ov.querySelector('h4'), elBody=ov.querySelector('.hk-body'), running=false;
@@ -669,118 +1389,90 @@
   function FW(label){ return '<div class="hk-figwrap"><canvas class="hk-fig" role="img" aria-label="'+label+'">補足の図</canvas></div>'; }
 
   var HK={
-    max_fold:{ k:'補足 ・ max の折れ線', title:'なぜ K で折れるのか',
-      html:'<p>受け取りは、二つの直線 y=0（Sₜ≤K のとき）と y=Sₜ−K（Sₜ>K のとき）を、K でつないだものである。max は「大きいほう」を選ぶだけで、<b>Sₜ−K が負なら 0、正ならそのまま</b>受け取る。折れ点は Sₜ−K=0、すなわち Sₜ=K。そこで傾きが 0 から 1 に変わる。</p>'
-        +'<div class="hk-ctl"><label>行使価格 K</label><input class="hk-st" type="range" min="70" max="130" step="5" value="100" aria-label="行使価格 K"><span class="hk-out">100</span></div>'
-        +FW('受け取り max(Sₜ−K,0) の折れ線。K を動かすと折れ点が左右に動き、K のところで傾きが 0 から 1 に変わる図')
-        +'<div class="hk-num">K=100：Sₜ=90→0、Sₜ=100→0、Sₜ=110→10、Sₜ=130→30。K より下はすべて 0、K より上は傾き 1 で増える。</div>'
-        +'<div class="hk-key">'+BULB+'<div>max(a,0) は「a と 0 の大きいほう」。a=Sₜ−K が<b>負なら 0、正ならそのまま</b>。折れ点は a=0（Sₜ=K）で、そこで傾きが切り替わる。これが受け取りを折れ線にする。</div></div>',
-      fig:function(cv,A){ var d=A.fit(cv),c=d.ctx,W=d.W,H=d.H; var root=cv.closest('.hk-card'), sl=root.querySelector('.hk-st'), out=root.querySelector('.hk-out');
-        var Smin=40,Smax=190,Rmax=120,pad=34;
-        function X(s){ return pad+(s-Smin)/(Smax-Smin)*(W-2*pad); }
-        function Y(r){ return (H-pad) - r/Rmax*(H-2*pad-8); }
-        function draw(){ var K=parseInt(sl.value,10); out.textContent=K; c.clearRect(0,0,W,H); var y0=Y(0);
-          c.strokeStyle='#c9c7c1'; c.lineWidth=1.2; c.beginPath(); c.moveTo(pad,y0); c.lineTo(W-pad,y0); c.stroke();
-          c.fillStyle='#a7a59e'; c.font='700 10px "Zen Kaku Gothic New",sans-serif'; c.textAlign='center'; c.textBaseline='middle';
-          [50,100,150].forEach(function(s){ c.fillText(''+s, X(s), y0+13); });
-          var Sa=Math.max(Smin,K-26);
-          c.strokeStyle='#c3b7a3'; c.setLineDash([5,4]); c.lineWidth=1.4; c.beginPath(); c.moveTo(X(Sa),Y(Sa-K)); c.lineTo(X(Smax),Y(Smax-K)); c.stroke(); c.setLineDash([]);
-          c.strokeStyle=A.NAVY; c.lineWidth=2.8; c.beginPath(); c.moveTo(X(Smin),Y(0)); c.lineTo(X(K),Y(0)); c.lineTo(X(Smax),Y(Smax-K)); c.stroke();
-          c.fillStyle=A.NAVY; c.beginPath(); c.arc(X(K),Y(0),5,0,7); c.fill();
-          A.plate(c,'0（使わない）', X((Smin+K)/2), y0-13, A.NAVY, 11);
-          var Smid=(K+Smax)/2, Rmid=(Smax-K)/2;
-          A.plate(c,'Sₜ−K（使う）', X(Smid), Y(Rmid)-13, A.NAVY, 11);
-          A.plate(c,'K='+K, X(K), y0-13-18, A.NAVY, 11.5);
-          A.plate(c,'折れ点は Sₜ=K（傾き 0→1）', W/2, 15, '#5b6675', 11.5); }
+    timevalue:{ k:'補足 ・ S4-38', title:'お金の時間価値 — ×e^(−rτ) で割り引く',
+      html:'<p>満期の100円と、いまの100円は同じではない。いまの100円は金利 r で運用でき、満期には 100e<sup>rτ</sup> 円になっている。だから逆向きに、満期の100円は <b>いまの 100e<sup>−rτ</sup> 円</b> と同じ価値である。下のスライダで r を動かして、割引の深さを見る。</p>'
+        +'<div class="hk-ctl"><label>金利 r</label><input class="hk-r" type="range" min="0" max="10" step="1" value="5" aria-label="金利r"><span class="hk-out">5%</span></div>'
+        +FW('満期の100円といまの価値を2本の棒で並べ、掛け算 e のマイナスrタウ乗で割り引くことを矢印で示す図')
+        +'<div class="hk-num">r=5%・τ=1年：e<sup>−0.05</sup>=0.9512…。満期の100円 = いまの95.12円。行使価格 K=100円 も、いまの値段の計算では 95.12円 の重さで現れる。</div>'
+        +'<div class="hk-key">'+BULB+'<div>満期のお金は<b>割り引いてから</b>いまのお金と比べる。次のページの公式にある Ke<sup>−rτ</sup> は、この操作そのものである。</div></div>',
+      fig:function(cv,A){ var d=A.fit(cv),c=d.ctx,W=d.W,H=d.H;
+        var root=cv.closest('.hk-card'), sl=root.querySelector('.hk-r'), out=root.querySelector('.hk-out');
+        function draw(){ var r=parseInt(sl.value,10)/100; out.textContent=(r*100).toFixed(0)+'%';
+          var now=100*Math.exp(-r);
+          c.clearRect(0,0,W,H);
+          var base=H-42, maxh=H-100, x1=W*0.30, x2=W*0.72, bw=62;
+          function bar(x,v,col,name){ var h=v/100*maxh;
+            c.fillStyle=col; c.fillRect(x-bw/2, base-h, bw, h);
+            A.plate(c, v.toFixed(2)+'円', x, base-h-13, col, 12);
+            c.fillStyle=KC('--k-inksoft'); c.font='700 12px "Zen Kaku Gothic New",sans-serif'; c.textAlign='center'; c.textBaseline='alphabetic'; c.fillText(name, x, base+16); }
+          bar(x2, 100, KC('--k-gray'), '満期の100円');
+          bar(x1, now, KC('--k-main'), 'いまの価値');
+          A.arrow(c, x2-bw/2-8, base-maxh*0.55, x1+bw/2+8, base-maxh*0.55, KC('--k-second'), 2.2);
+          A.plate(c,'×e^(−rτ) で割り引く', (x1+x2)/2, base-maxh*0.55-16, KC('--k-pinkdeep'), 11.5);
+          c.fillStyle=KC('--k-inkfaint'); c.font='500 11px "Zen Kaku Gothic New",sans-serif'; c.textAlign='left'; c.textBaseline='alphabetic'; c.fillText('τ=1年', 10, 16); }
         sl.addEventListener('input',draw); draw(); } },
 
-    strike_role:{ k:'補足 ・ 行使価格 K', title:'K を上げると値段はどうなるか',
-      html:'<p>K を上げると、受け取りが出る株価 Sₜ>K の範囲が右へずれてせまくなり、同じ Sₜ でも受け取り額が減る。つまり<b>受け取りが出る「窓」が小さくなる</b>。青く塗った、株価がその窓に来る部分（受け取り×確率の素）が痩せるので、いまの値段は安くなる。K が高いコールほど安い。</p>'
-        +'<div class="hk-ctl"><label>行使価格 K</label><input class="hk-st" type="range" min="80" max="130" step="5" value="110" aria-label="行使価格 K"><span class="hk-out">110</span></div>'
-        +FW('満期の分布に、行使価格 K の縦線を引き、Sₜ>K の側（受け取りが出る窓）を青く塗る。K を上げると青い窓が右へせまくなる図')
-        +'<div class="hk-num">満期の分布は同じでも、K=90 なら受け取りが出る窓は広く、K=120 ならせまい。受け取りが出る株価が右へずれ、受け取り額も減るので、値段は K とともに下がる。</div>'
-        +'<div class="hk-key">'+BULB+'<div>K は「どこから受け取りが出るか」の<b>境目</b>。上げるほど、受け取りが出る株価が減り、額も減る。だから値段は K の減少関数になる。K=0 なら株そのもの、K が十分に大きいと値段はほぼ 0。</div></div>',
-      fig:function(cv,A){ var d=A.fit(cv),c=d.ctx,W=d.W,H=d.H; var root=cv.closest('.hk-card'), sl=root.querySelector('.hk-st'), out=root.querySelector('.hk-out');
-        var Smin=40,Smax=200,pad=32;
-        function pdf0(s){ if(s<=0)return 0; var z=(Math.log(s)-Math.log(100))/0.2; return Math.exp(-z*z/2)/(s*0.2*Math.sqrt(2*Math.PI)); }
-        function X(s){ return pad+(s-Smin)/(Smax-Smin)*(W-2*pad); }
-        function draw(){ var K=parseInt(sl.value,10); out.textContent=K; c.clearRect(0,0,W,H);
-          var y0=H-pad-6, peak=0.034, htop=H-2*pad-16;
-          function Y(v){ return y0 - v/peak*htop; }
-          c.strokeStyle='#c9c7c1'; c.lineWidth=1.2; c.beginPath(); c.moveTo(pad,y0); c.lineTo(W-pad,y0); c.stroke();
-          c.fillStyle='#a7a59e'; c.font='700 10px "Zen Kaku Gothic New",sans-serif'; c.textAlign='center'; c.textBaseline='middle';
-          [60,100,140,180].forEach(function(s){ c.fillText(''+s, X(s), y0+13); });
-          var s;
-          c.beginPath(); c.moveTo(X(K),y0); var f=true;
-          for(s=K;s<=Smax+1e-9;s+=2){ var yy=Y(pdf0(s)); if(f){ c.lineTo(X(s),yy); f=false; } else c.lineTo(X(s),yy); }
-          c.lineTo(X(Smax),y0); c.closePath(); c.fillStyle='rgba(47,93,142,0.20)'; c.fill();
-          c.strokeStyle=A.GRAY; c.lineWidth=1.8; c.beginPath(); f=true;
-          for(s=Smin;s<=Smax+1e-9;s+=2){ var yy2=Y(pdf0(s)); if(f){ c.moveTo(X(s),yy2); f=false; } else c.lineTo(X(s),yy2); } c.stroke();
-          var yTop=Y(0.030), near=Math.abs(K-100)<20;
-          c.strokeStyle=A.TAN; c.setLineDash([3,3]); c.lineWidth=1.3; c.beginPath(); c.moveTo(X(100),y0); c.lineTo(X(100),yTop); c.stroke(); c.setLineDash([]);
-          c.strokeStyle=A.NAVY; c.setLineDash([5,4]); c.lineWidth=1.8; c.beginPath(); c.moveTo(X(K),y0); c.lineTo(X(K),yTop); c.stroke(); c.setLineDash([]);
-          A.plate(c,'K='+K, X(K), yTop-9, A.NAVY, 11.5);
-          A.plate(c,'S₀=100', X(100), yTop-9-(near?16:0), '#7a6f5c', 10.5);
-          A.plate(c,'受け取りが出る窓', X(Math.min((K+Smax)/2+6,Smax-26)), y0-15, A.BLUE, 10.5);
-          A.plate(c,'K↑ → 窓せまく → 値段は安い', W/2, 15, '#5b6675', 11.5); }
-        sl.addEventListener('input',draw); draw(); } },
+    noloss:{ k:'補足 ・ 非対称', title:'損はしない、のからくり',
+      html:'<p>権利は、満期に「使う」「使わない」を選べる。不利なら使わない。だから受け取りは <b>0 で下から切られている</b>。株をそのまま持つと上下対称に損も得も出るのと比べると、権利は下半分だけを切り落とした形になっている。</p>'
+        +FW('満期の株価に対して、株を持った場合の損益の直線と、権利の受け取りの折れ線を重ねた図。権利は0より下に行かない')
+        +'<div class="hk-num">K=100円のとき。S<sub>T</sub>=120円：権利 +20円・株 +20円。S<sub>T</sub>=80円：権利 0円・株 −20円。上側は同じで、下側だけが違う。</div>'
+        +'<div class="hk-key">'+BULB+'<div>選べる側が得をする。この<b>片側だけの受け取り</b>が、権利がタダで手に入らない理由であり、値段の源泉である。</div></div>',
+      fig:function(cv,A){ var d=A.fit(cv),c=d.ctx,W=d.W,H=d.H; c.clearRect(0,0,W,H);
+        var pad=30, K=100, SMIN=60, SMAX=140, YMIN=-44, YMAX=44;
+        function X(s){ return pad+(s-SMIN)/(SMAX-SMIN)*(W-2*pad); }
+        function Y(v){ return (H-26)-(v-YMIN)/(YMAX-YMIN)*(H-52); }
+        c.strokeStyle=KC('--k-line2'); c.lineWidth=1.3; c.beginPath(); c.moveTo(X(SMIN),Y(0)); c.lineTo(X(SMAX),Y(0)); c.stroke();
+        c.fillStyle=KC('--k-tick'); c.font='700 11px "Zen Kaku Gothic New",sans-serif'; c.textAlign='center'; c.textBaseline='top';
+        [60,100,140].forEach(function(s){ c.fillText(''+s, X(s), Y(0)+5); });
+        c.fillText('満期の株価 S_T（円）', W/2, H-16);
+        c.strokeStyle=KC('--k-gray'); c.lineWidth=2; c.setLineDash([5,4]);
+        c.beginPath(); c.moveTo(X(60),Y(-40)); c.lineTo(X(140),Y(40)); c.stroke(); c.setLineDash([]);
+        c.strokeStyle=KC('--k-main'); c.lineWidth=2.8; c.lineJoin='round';
+        c.beginPath(); c.moveTo(X(60),Y(0)); c.lineTo(X(100),Y(0)); c.lineTo(X(140),Y(40)); c.stroke();
+        A.plate(c,'株：下にも伸びる', X(78), Y(-30), KC('--k-gray'), 11.5);
+        A.plate(c,'権利：下は 0 で止まる', X(82), Y(10), KC('--k-deep'), 11.5);
+        A.plate(c,'右側は同じ動き', X(122), Y(36), KC('--k-tick'), 11.5); } },
 
-    downside_zero:{ k:'補足 ・ 権利と義務', title:'なぜ下がっても 0 なのか',
-      html:'<p>コールは買う<b>権利</b>であって義務ではない。Sₜ が K を下回れば、市場で安く買える株を、わざわざ高い K で買う理由はない。使わなければ受け取りは 0。だから損は権利の代金だけで済む。もし<b>買う義務</b>（先渡し）なら、Sₜ−K が負にもなり、下がるほど損が膨らむ。権利は下側を 0 で止める。</p>'
-        +'<div class="hk-ctl"><label>満期の株価 Sₜ</label><input class="hk-st" type="range" min="60" max="160" step="5" value="80" aria-label="満期の株価"><span class="hk-out">80</span></div>'
-        +FW('横軸が満期の株価、縦軸が受け取り。義務（先渡し）Sₜ−100 は下がると負に落ちるが、権利（コール）max(Sₜ−100,0) は 0 で止まる図。K=100')
-        +'<div class="hk-num">K=100。Sₜ=80：コール=max(−20,0)=0（捨てる）／義務なら −20。Sₜ=130：どちらも 30。権利は下側が 0 で止まり、義務は負に落ちる。</div>'
-        +'<div class="hk-key">'+BULB+'<div>権利は「<b>使わない自由</b>」がある。だから受け取りは max(・,0) で下を 0 に切る。義務（先渡し）にはこの折れがなく、直線 Sₜ−K のまま。この「折れ」こそが、オプションに値段を生む源である。</div></div>',
-      fig:function(cv,A){ var d=A.fit(cv),c=d.ctx,W=d.W,H=d.H; var root=cv.closest('.hk-card'), sl=root.querySelector('.hk-st'), out=root.querySelector('.hk-out');
-        var K=100, Smin=60,Smax=160,Rmin=-45,Rmax=65,pad=34;
-        function X(s){ return pad+(s-Smin)/(Smax-Smin)*(W-2*pad); }
-        function Y(r){ return (H-pad) - (r-Rmin)/(Rmax-Rmin)*(H-2*pad-6); }
-        function draw(){ var S=parseInt(sl.value,10); out.textContent=S; c.clearRect(0,0,W,H); var y0=Y(0);
-          c.strokeStyle='#c9c7c1'; c.lineWidth=1.2; c.beginPath(); c.moveTo(pad,y0); c.lineTo(W-pad,y0); c.stroke();
-          c.fillStyle='#a7a59e'; c.font='700 10px "Zen Kaku Gothic New",sans-serif'; c.textAlign='center'; c.textBaseline='middle';
-          [80,100,120,140].forEach(function(s){ c.fillText(''+s, X(s), y0+13); });
-          c.strokeStyle=A.SLATE; c.setLineDash([]); c.lineWidth=1.2; c.setLineDash([3,3]); c.beginPath(); c.moveTo(X(K),Y(Rmin)); c.lineTo(X(K),Y(Rmax)); c.stroke(); c.setLineDash([]);
-          c.strokeStyle='#c2641f'; c.lineWidth=2.2; c.beginPath(); c.moveTo(X(Smin),Y(Smin-K)); c.lineTo(X(Smax),Y(Smax-K)); c.stroke();
-          c.strokeStyle=A.NAVY; c.lineWidth=2.8; c.beginPath(); c.moveTo(X(Smin),Y(0)); c.lineTo(X(K),Y(0)); c.lineTo(X(Smax),Y(Smax-K)); c.stroke();
-          var call=Math.max(S-K,0), obl=S-K, diff=Math.abs(obl-call)>0.5, lx=Math.min(X(S)+3, W-50);
-          c.strokeStyle='#9a8f7e'; c.setLineDash([4,3]); c.lineWidth=1.4; c.beginPath(); c.moveTo(X(S),Y(call)); c.lineTo(X(S),Y(obl)); c.stroke(); c.setLineDash([]);
-          c.fillStyle=A.NAVY; c.beginPath(); c.arc(X(S),Y(call),5,0,7); c.fill();
-          if(diff){ c.fillStyle='#c2641f'; c.beginPath(); c.arc(X(S),Y(obl),5,0,7); c.fill(); }
-          A.plate(c,'権利 '+call, lx, Y(call)-13, A.NAVY, 11);
-          if(diff){ A.plate(c,'義務 '+obl, lx, Y(obl)+14, '#b45309', 11); }
-          A.plate(c,'権利（紺）は 0 で止まる／義務（茶）は負に落ちる', W/2, 15, '#5b6675', 10.5); }
-        sl.addEventListener('input',draw); draw(); } },
+    mudrop:{ k:'補足 ・ S4-36', title:'μ が消える、の意味',
+      html:'<p>μ を r に付け替えたのではない。複製の値付けには最初から μ が現れず、<b>結果として式から落ちる</b>。満期の受け取りの平均をそのまま値段にする素朴な案と並べると、差がはっきり見える。</p>'
+        +FW('見立ての成長率が2%の場合と10%の場合について、平均で付けた値段と複製で付けた値段を棒グラフで並べた図。平均は見立てで動くが複製は動かない')
+        +'<div class="hk-num">S₀=K=100円・σ=0.2・r=0.05・τ=1年。満期の受け取りの平均：μ=2% で 9.10円、μ=10% で 14.67円 — 見立てで値段が動く。複製の値段：どちらの見立てでも 10.45円。</div>'
+        +'<div class="hk-key">'+BULB+'<div>平均は μ に揺さぶられるが、複製の手続きは μ に一度も触れない。だから<b>式に μ が残らない</b>。</div></div>',
+      fig:function(cv,A){ var d=A.fit(cv),c=d.ctx,W=d.W,H=d.H; c.clearRect(0,0,W,H);
+        var base=H-44, maxh=H-118, maxv=16, bw=42, gap=10;
+        var groups=[{name:'見立て μ=2%', x:W*0.28, naive:9.10},{name:'見立て μ=10%', x:W*0.72, naive:14.67}];
+        function bar(x,v,col){ var h=v/maxv*maxh; c.fillStyle=col; c.fillRect(x-bw/2, base-h, bw, h);
+          A.plate(c, v.toFixed(2), x, base-h-12, col, 11.5); }
+        groups.forEach(function(g){
+          bar(g.x-(bw+gap)/2, g.naive, KC('--k-warn'));
+          bar(g.x+(bw+gap)/2, 10.45, KC('--k-ok'));
+          c.fillStyle=KC('--k-inksoft'); c.font='700 11.5px "Zen Kaku Gothic New",sans-serif'; c.textAlign='center'; c.textBaseline='alphabetic';
+          c.fillText(g.name, g.x, base+16); });
+        c.font='700 11px "Zen Kaku Gothic New",sans-serif'; c.textAlign='left'; c.textBaseline='middle';
+        c.fillStyle=KC('--k-warn'); c.fillRect(10,10,10,10); c.fillStyle=KC('--k-inksoft'); c.fillText('平均で値付け（円）', 25, 15);
+        c.fillStyle=KC('--k-ok'); c.fillRect(10,26,10,10); c.fillStyle=KC('--k-inksoft'); c.fillText('複製で値付け（円）', 25, 31); } },
 
-    price_question:{ k:'補足 ・ 値段への問い', title:'いまの値段はどう決まるか',
-      html:'<p>いまの値段は、満期の受け取り max(Sₜ−K,0) を確率で平均し、金利で割り引いた期待値である。青く塗った「受け取り×確率」の<b>面積が受け取りの期待</b>にあたる。ところが「起こりやすさ」を素朴に使うと、株価の見通し μ が入りこむ。μ を上げると分布が右へ寄り、面積が増える。<b>素朴な値段は μ 次第</b>で動いてしまう。</p>'
-        +'<div class="hk-ctl"><label>見通し μ（%）</label><input class="hk-st" type="range" min="-10" max="20" step="2" value="6" aria-label="見通し μ"><span class="hk-out">6</span></div>'
-        +FW('満期の分布（灰）と受け取り×確率（青）。見通し μ を上げると分布が右へ寄り、青い面積が増える図。K=100・数値は出さない')
-        +'<div class="hk-num">いまの値段 = e^(−rτ)·（受け取りの平均）。この平均は μ を含み、μ↑ で株価が高く出やすく、受け取りも増える。だから素朴な値段は μ 次第。ブラック=ショールズはこの μ を複製（ヘッジ）で消す。</div>'
-        +'<div class="hk-key">'+BULB+'<div>値段は「<b>起こりやすさ×受け取り</b>」の面積。ところが起こりやすさに μ が紛れる。次章では、株でヘッジして μ を消し、<b>金利 r だけで測る確率</b>にすり替える。μ は「r に置きかえる」のではなく、複製の結果として消える。</div></div>',
-      fig:function(cv,A){ var d=A.fit(cv),c=d.ctx,W=d.W,H=d.H; var root=cv.closest('.hk-card'), sl=root.querySelector('.hk-st'), out=root.querySelector('.hk-out');
-        var K=100, Smin=20,Smax=220,pad=30;
-        function pdfm(s,mu){ if(s<=0)return 0; var med=100*Math.exp((mu-0.5*0.04)*1); var z=(Math.log(s)-Math.log(med))/0.2; return Math.exp(-z*z/2)/(s*0.2*Math.sqrt(2*Math.PI)); }
-        function X(s){ return pad+(s-Smin)/(Smax-Smin)*(W-2*pad); }
-        function draw(){ var mp=parseInt(sl.value,10), mu=mp/100; out.textContent=mp; c.clearRect(0,0,W,H);
-          var y0=H-pad-6; var dPeak=0.024, dTop=(H-2*pad-14)*0.62; var pPeak=0.5, pTop=(H-2*pad-14)*0.92;
-          function YD(v){ return y0 - v/dPeak*dTop; }
-          function YP(v){ return y0 - v/pPeak*pTop; }
-          c.strokeStyle='#c9c7c1'; c.lineWidth=1.2; c.beginPath(); c.moveTo(pad,y0); c.lineTo(W-pad,y0); c.stroke();
-          c.fillStyle='#a7a59e'; c.font='700 10px "Zen Kaku Gothic New",sans-serif'; c.textAlign='center'; c.textBaseline='middle';
-          [60,100,140,180].forEach(function(s){ c.fillText(''+s, X(s), y0+13); });
-          var s,f;
-          c.beginPath(); c.moveTo(X(K),y0); f=true;
-          for(s=K;s<=Smax+1e-9;s+=2){ var pv=Math.max(s-K,0)*pdfm(s,mu); var yy=YP(pv); if(f){ c.lineTo(X(s),yy); f=false; } else c.lineTo(X(s),yy); }
-          c.lineTo(X(Smax),y0); c.closePath(); c.fillStyle='rgba(47,93,142,0.18)'; c.fill();
-          c.strokeStyle=A.GRAY; c.lineWidth=1.7; c.beginPath(); f=true;
-          for(s=Smin;s<=Smax+1e-9;s+=2){ var yy2=YD(pdfm(s,mu)); if(f){ c.moveTo(X(s),yy2); f=false; } else c.lineTo(X(s),yy2); } c.stroke();
-          c.strokeStyle=A.BLUE; c.lineWidth=2.1; c.beginPath(); f=true;
-          for(s=Smin;s<=Smax+1e-9;s+=2){ var pv2=Math.max(s-K,0)*pdfm(s,mu); var yy3=YP(pv2); if(f){ c.moveTo(X(s),yy3); f=false; } else c.lineTo(X(s),yy3); } c.stroke();
-          c.strokeStyle=A.NAVY; c.setLineDash([5,4]); c.lineWidth=1.5; c.beginPath(); c.moveTo(X(K),y0); c.lineTo(X(K),pad+2); c.stroke(); c.setLineDash([]);
-          A.plate(c,'K=100', X(K), pad+8, A.NAVY, 11);
-          A.plate(c,'受け取り×確率（面積＝期待）', X(Math.min((K+Smax)/2+8,Smax-30)), y0-16, A.BLUE, 10.5);
-          A.plate(c,'μ↑ → 分布が右へ → 面積↑', W/2, 15, '#5b6675', 11.5); }
-        sl.addEventListener('input',draw); draw(); } }
+    arb:{ k:'補足 ・ ただ儲け', title:'裁定 — 同じものに二つの値段は続かない',
+      html:'<p>同じ動きをするものに、95円と105円の二つの値段がついたとする。安い方を買い、高い方を売れば、<b>差の10円が確実に残る</b>。動きが同じだから、満期にどちらへ転んでも損は出ない。この注文が殺到すると、安い方は買われて上がり、高い方は売られて下がり、値段は一致する。</p>'
+        +FW('95円の値札と105円の値札から矢印が中央に集まり、差額10円が確実に残ること、注文で値段が一致することを示す図')
+        +'<div class="hk-num">買い 95円 → 売り 105円 = +10円。リスクのない儲け（裁定）である。市場ではこの機会はすぐに食い尽くされて消える。</div>'
+        +'<div class="hk-key">'+BULB+'<div>「裁定が出ない」ことを要求すると、値段は<b>ひとつに決まる</b>。複製の議論の土台はこの一点である。</div></div>',
+      fig:function(cv,A){ var d=A.fit(cv),c=d.ctx,W=d.W,H=d.H; c.clearRect(0,0,W,H);
+        var y0=34, bw2=134, bh=44, x1=W*0.26, x2=W*0.74;
+        function tag(x,label,bg,bd,tcol){ c.fillStyle=bg; c.fillRect(x-bw2/2,y0-bh/2,bw2,bh);
+          c.strokeStyle=bd; c.lineWidth=1.5; c.strokeRect(x-bw2/2,y0-bh/2,bw2,bh);
+          c.fillStyle=tcol; c.font='700 16px "Zen Kaku Gothic New",sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(label,x,y0); }
+        tag(x1,'95円で売り出し',KC('--k-tint'),KC('--k-tintbd'),KC('--k-deep'));
+        tag(x2,'105円で売り出し','#fbeee9','#f0d5cb',KC('--k-pinkdeep'));
+        c.fillStyle=KC('--k-inksoft'); c.font='700 12px "Zen Kaku Gothic New",sans-serif'; c.textAlign='center'; c.textBaseline='alphabetic';
+        c.fillText('こちらで買う', x1, y0+bh/2+16);
+        c.fillText('こちらで売る', x2, y0+bh/2+16);
+        var cy=H*0.62;
+        A.arrow(c, x1, y0+bh/2+24, W/2-14, cy-14, KC('--k-main'), 2.2);
+        A.arrow(c, x2, y0+bh/2+24, W/2+14, cy-14, KC('--k-second'), 2.2);
+        A.plate(c,'差額 10円 が確実に残る', W/2, cy, KC('--k-pinkdeep'), 13);
+        A.arrow(c, W/2, cy+14, W/2, H-38, KC('--k-ok'), 2.2);
+        A.plate(c,'注文が殺到 → 値段は一致する', W/2, H-24, KC('--k-ok'), 12); } }
   };
 
   function open(key){ var e=HK[key]; if(!e) return; running=false;
@@ -801,6 +1493,194 @@
   document.querySelectorAll('.hk-chip').forEach(function(c){ c.addEventListener('click',function(){ open(c.getAttribute('data-hk')); }); });
 })();
 
+</script>
+<script>
+/* テーマ切替(ライト既定)。storage 禁止のためページ内のみで保持。JS 側の色は THEME_SYNC で追従。 */
+(function(){
+  var b=document.getElementById('theme-toggle'), l=document.getElementById('theme-label');
+  if(!b) return;
+  b.addEventListener('click',function(){
+    var dark=document.documentElement.getAttribute('data-theme')==='dark';
+    document.documentElement.setAttribute('data-theme', dark?'light':'dark');
+    l.textContent = dark?'ダーク':'ライト';
+    if(window.THEME_SYNC) window.THEME_SYNC();
+  });
+})();
+</script>
+<script>
+/* ============ PRESENT MODE — 1画面1ブロックの投影・収録モード ============
+   ページ内の既存ブロック(タイトル/例題/図/ステッパー/答え/ポイント)を DOM から集め、
+   スライドに割り付ける。図は元の位置から借りて、閉じるときに返す。
+   キー: → / ← / Space / PageUp / PageDown / Home / End / Esc / f(全画面)
+   ======================================================================== */
+(function(){
+  var page=document.querySelector('main.page'); if(!page) return;
+  var stage=null, bar=null, slides=[], idx=0, borrowed=[];
+
+  function h1txt(){ var h=page.querySelector('h1'); return h?h.textContent.trim():''; }
+  function kicker(){
+    var k=page.querySelector('.kicker'); if(!k) return '';
+    return Array.prototype.map.call(k.querySelectorAll('.badge'),function(b){return b.textContent.trim();}).join(' ・ ');
+  }
+  var PRES_PALS=[{k:'shiro',n:'白磁',a:'#276173',b:'#b3721a',c:'#faf7f0'},{k:'aizumi',n:'藍墨',a:'#2f5bc4',b:'#a8790a',c:'#f7f4ee'},{k:'mori',n:'森',a:'#0b8a63',b:'#a8790a',c:'#f6f5ef'},{k:'yoru',n:'夜',a:'#4ea8de',b:'#e0a52e',c:'#141821'}];
+  var PRES_ICONS={"title": "<svg class='pres-ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path class='pi-dash' d='M2 17c3-6 5 4 8-3s5 6 12-5'/><circle class='pi-pulse' cx='20' cy='6' r='2.4' fill='currentColor' stroke='none'/></svg>", "ex": "<svg class='pres-ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='3' width='18' height='18' rx='3'/><path class='pi-dash' d='M7 9h10M7 13h7'/><circle class='pi-pulse' cx='17.5' cy='16.5' r='2' fill='currentColor' stroke='none'/></svg>", "fig": "<svg class='pres-ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 21V3M3 21h18'/><rect class='pi-rise' x='6' y='11' width='3.2' height='8' rx='1' fill='currentColor' stroke='none'/><rect class='pi-rise2' x='11' y='7' width='3.2' height='12' rx='1' fill='currentColor' stroke='none'/><rect class='pi-rise3' x='16' y='13' width='3.2' height='6' rx='1' fill='currentColor' stroke='none'/></svg>", "steps": "<svg class='pres-ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path class='pi-rise' d='M3 20h4v-5H3zM10 20h4v-9h-4zM17 20h4V6h-4z'/><circle class='pi-walk' cx='5' cy='10' r='1.8' fill='currentColor' stroke='none'/></svg>", "ans": "<svg class='pres-ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><circle class='pi-pulse' cx='12' cy='12' r='9'/><path d='M8 12.5l2.6 2.6L16 9.5'/></svg>", "point": "<svg class='pres-ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1h6c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z'/><circle class='pi-pulse' cx='12' cy='9' r='2.6' fill='currentColor' stroke='none'/></svg>", "foot": "<svg class='pres-ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path class='pi-spin' d='M12 3a9 9 0 1 1-6.4 2.6'/><path d='M3 3v5h5'/><circle class='pi-pulse' cx='12' cy='12' r='2.2' fill='currentColor' stroke='none'/></svg>"};
+  function mk(cls,html){ var d=document.createElement('div'); d.className=cls; if(html!=null) d.innerHTML=html; return d; }
+
+  /* --- スライドの組み立て（存在するものだけ） --- */
+  function build(){
+    var out=[];
+    var kick=kicker(), title=h1txt();
+
+    // 0) 表紙: タイトル + リード
+    var lead=page.querySelector('.lead');
+    out.push({kick:kick, head:title, nodes: lead?[lead.cloneNode(true)]:[], key:'title'});
+
+    // 1) 例題（あれば）
+    var ex=page.querySelector('.exbox');
+    if(ex) out.push({kick:'例題', head:title, nodes:[ex.cloneNode(true)], key:'ex'});
+
+    // 2) 図（本体を借りる）
+    var fig=page.querySelector('.figbox');
+    if(fig){
+      var lg=fig.previousElementSibling && fig.previousElementSibling.classList &&
+             fig.previousElementSibling.classList.contains('legend') ? fig.previousElementSibling : null;
+      var h2=null, p=fig.previousElementSibling;
+      while(p){ if(p.tagName==='H2'){ h2=p; break; } p=p.previousElementSibling; }
+      out.push({kick:'動かして見る', head: h2?h2.textContent.trim():'インタラクティブ図',
+                borrow:fig, key:'fig'});
+      // 図の直後の metrics（別要素のとき）
+      var mt=fig.nextElementSibling;
+      if(mt && mt.classList && mt.classList.contains('metrics')) out[out.length-1].extra=mt;
+    }
+
+    // 3) ステッパー（板書）: 1手ずつ 1画面
+    var steps=page.querySelector('.steps');
+    if(steps){
+      var items=steps.querySelectorAll('.step');
+      out.push({kick:'解説', head:'板書を一手ずつ', nodes:[steps.cloneNode(true)], key:'steps'});
+    }
+
+    // 4) 答え
+    var ans=page.querySelector('.ansbar');
+    if(ans) out.push({kick:'答え', head:title, nodes:[ans.cloneNode(true)], key:'ans'});
+
+    // 5) ポイント（callout navy を1枚に。intro は除く）
+    var cos=page.querySelectorAll('.callout.navy:not(.intro)');
+    if(cos.length){
+      var ns=[]; Array.prototype.forEach.call(cos,function(c){ ns.push(c.cloneNode(true)); });
+      out.push({kick:'ポイント', head:'ここだけは持ち帰る', nodes:ns, key:'point'});
+    }
+
+    // 6) 結び（foot）
+    var ft=page.querySelector('.foot');
+    if(ft) out.push({kick:'まとめ', head:ft.textContent.trim(), nodes:[], key:'foot'});
+
+    return out;
+  }
+
+  function render(){
+    var defs=build();
+    stage=mk('pres-stage'); slides=[];
+    defs.forEach(function(d,i){
+      var s=mk('pres-slide'+(d.borrow?' has-fig':''));
+      var head=mk('pres-head');
+      if(d.kick) head.appendChild(mk('pres-kick', (PRES_ICONS[d.key]||'')+'<span>'+d.kick+'</span>'));
+      var h=document.createElement('h2'); h.className='pres-h'; h.textContent=d.head||''; head.appendChild(h);
+      var body=mk('pres-body');
+      (d.nodes||[]).forEach(function(n){ body.appendChild(n); });
+      if(d.borrow){
+        var ph=document.createElement('div'); ph.className='pres-ph';
+        d.borrow.parentNode.insertBefore(ph, d.borrow);
+        borrowed.push({node:d.borrow, ph:ph});
+        body.appendChild(d.borrow);
+        if(d.extra){ var ph2=document.createElement('div');
+          d.extra.parentNode.insertBefore(ph2,d.extra); borrowed.push({node:d.extra, ph:ph2});
+          d.borrow.appendChild(d.extra); }
+      }
+      s.appendChild(head); s.appendChild(body);
+      stage.appendChild(s); slides.push(s);
+    });
+    document.body.appendChild(stage);
+
+    bar=mk('pres-bar');
+    var dots=mk('pres-dots');
+    slides.forEach(function(){ dots.appendChild(mk('pres-dot')); });
+    var cnt=mk('pres-count'); cnt.id='pres-count';
+    var nav=mk('pres-nav');
+    nav.innerHTML='<button id="pres-prev">← 戻る</button><button id="pres-next">進む →</button><button id="pres-exit">終了 (Esc)</button>';
+    var hint=mk('pres-hint','← → / Space で送る ・ f で全画面');
+    bar.appendChild(cnt); bar.appendChild(dots); bar.appendChild(hint); bar.appendChild(nav);
+
+    // --- 配色ピッカー ---
+    var pal=mk('pres-pal'); pal.appendChild(mk('pl','配色'));
+    var cur=document.body.getAttribute('data-ptheme')||'shiro';
+    PRES_PALS.forEach(function(t){
+      var b=document.createElement('button');
+      b.className='pres-swatch'+(t.k===cur?' on':''); b.title=t.n; b.setAttribute('aria-label','配色：'+t.n);
+      b.style.background='linear-gradient(135deg,'+t.a+' 0 50%,'+t.b+' 50% 100%)';
+      b.innerHTML='<i style="background:'+t.c+'; inset:9px"></i>';
+      b.onclick=function(){
+        document.body.setAttribute('data-ptheme',t.k);
+        bar.querySelectorAll('.pres-swatch').forEach(function(x){ x.classList.remove('on'); });
+        b.classList.add('on');
+        setTimeout(function(){ if(window.THEME_SYNC) window.THEME_SYNC(); },20);
+      };
+      pal.appendChild(b);
+    });
+    bar.appendChild(pal);
+    document.body.appendChild(bar);
+
+    document.getElementById('pres-prev').onclick=function(){ go(idx-1); };
+    document.getElementById('pres-next').onclick=function(){ go(idx+1); };
+    document.getElementById('pres-exit').onclick=leave;
+  }
+
+  function go(i){
+    if(!slides.length) return;
+    idx=Math.max(0,Math.min(slides.length-1,i));
+    slides.forEach(function(s,k){ s.classList.toggle('on',k===idx); });
+    var dots=bar.querySelectorAll('.pres-dot');
+    dots.forEach(function(d,k){ d.classList.toggle('on',k===idx); d.classList.toggle('done',k<idx); });
+    document.getElementById('pres-count').textContent=(idx+1)+' / '+slides.length;
+    // 図のあるスライドに来たら再描画(canvas はサイズが変わる)
+    setTimeout(function(){ if(window.THEME_SYNC) window.THEME_SYNC();
+      window.dispatchEvent(new Event('resize')); },60);
+  }
+
+  function enter(){
+    if(stage) return;
+    render(); document.body.classList.add('present'); go(0);
+  }
+  function leave(){
+    if(!stage) return;
+    borrowed.forEach(function(b){ b.ph.parentNode.insertBefore(b.node,b.ph); b.ph.remove(); });
+    borrowed=[]; stage.remove(); bar.remove(); stage=null; bar=null; slides=[];
+    document.body.classList.remove('present');
+    setTimeout(function(){ if(window.THEME_SYNC) window.THEME_SYNC();
+      window.dispatchEvent(new Event('resize')); },60);
+  }
+
+  var t=document.getElementById('pres-toggle');
+  if(t) t.addEventListener('click',function(){ stage?leave():enter(); });
+
+  document.addEventListener('keydown',function(e){
+    if(!stage){
+      if(e.key==='p'&&!e.metaKey&&!e.ctrlKey&&document.activeElement===document.body){ e.preventDefault(); enter(); }
+      return;
+    }
+    // モーダルが開いているときは触らない
+    var ov=document.querySelector('.overlay.open,.hk-ov.open,.zoom-ov.open');
+    if(ov) return;
+    if(e.key==='Escape'){ e.preventDefault(); leave(); }
+    else if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){ e.preventDefault(); go(idx+1); }
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); go(idx-1); }
+    else if(e.key==='Home'){ e.preventDefault(); go(0); }
+    else if(e.key==='End'){ e.preventDefault(); go(slides.length-1); }
+    else if(e.key==='f'||e.key==='F'){ e.preventDefault();
+      if(document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen(); }
+  });
+})();
 </script>
 </body>
 </html>

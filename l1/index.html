@@ -3,17 +3,23 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ランダムウォークとブラウン運動 ― 偶然の揺れを式にする（解説ツール一覧）</title>
+<title>2日目前半 ランダムウォーク — ランダムウォークからブラウン運動へ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --paper:#ffffff; --page-bg:#f5f4f1; --subtle:#f7f6f3;
-    --ink:#2b2a28; --ink-soft:#494843; --ink-faint:#74736e;
-    --line:#e8e7e3; --line-2:#dedcd6;
-    --navy:#1f3f63; --navy-deep:#143150; --navy-mid:#2f5d8e;
-    --navy-tint:#eef2f8; --navy-tint-bd:#d4dfee; --radius:8px;
+    --paper:#ffffff; --page-bg:#f2efe7; --subtle:#f7f4ec;
+    --ink:#1b2b33; --ink-soft:#4a5f6a; --ink-faint:#77878f;
+    --line:#e4ded1; --line-2:#d5cdba;
+    --navy:#3c728a; --navy-deep:#22505f; --navy-mid:#5c8ba1;
+    --navy-tint:#e8f0f3; --navy-tint-bd:#c5dae1;
+    --warm:#b8860b; --radius:10px;
+    /* POP 追加（このシリーズ限定・意味を固定して使う） */
+    --pink:#c0442c; --pink-deep:#8f2f1c; --pink-tint:#fbeee9; --pink-tint-bd:#f0d5cb;
+    --emerald:#12876e; --emerald-tint:#e7f2ee;
+    --violet:#7546b5;
+    --pop-grad:linear-gradient(90deg,#3c728a 0%,#5c8ba1 45%,#b8860b 100%);
   }
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
@@ -24,7 +30,7 @@
   h1{font-size:30px; font-weight:700; color:var(--navy-deep); line-height:1.32; letter-spacing:-.01em; margin:0 0 12px}
   .lead{font-size:16px; color:var(--ink-soft); margin:0 0 26px}
   .list{display:flex; flex-direction:column; gap:16px}
-  a.card{display:flex; gap:18px; align-items:flex-start; text-decoration:none; color:inherit; background:#fff; border:1px solid var(--line-2); border-radius:12px; padding:20px 22px; transition:.14s}
+  a.card{display:flex; gap:18px; align-items:flex-start; text-decoration:none; color:inherit; background:var(--c-white); border:1px solid var(--line-2); border-radius:12px; padding:20px 22px; transition:.14s}
   a.card:hover{border-color:var(--navy-mid); box-shadow:0 2px 10px rgba(20,30,45,.07); transform:translateY(-1px)}
   .num{flex:none; width:46px; height:46px; border-radius:10px; background:var(--navy-tint); border:1px solid var(--navy-tint-bd); color:var(--navy-deep); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:15px}
   .body{flex:1; min-width:0}
@@ -37,127 +43,294 @@
   .go{flex:none; align-self:center; color:var(--ink-faint); display:flex}
   a.card:hover .go{color:var(--navy)}
   .go svg{width:20px; height:20px}
-  .chap{font-size:12px; font-weight:700; color:var(--navy); letter-spacing:.04em; margin:22px 0 2px; display:flex; align-items:center; gap:8px}
-  .chap::before{content:""; width:14px; height:3px; border-radius:2px; background:var(--navy-mid)}
-  .chap:first-of-type{margin-top:4px}
   hr.div{border:none; border-top:1px solid var(--line); margin:28px 0 14px}
   .foot{font-size:12px; color:var(--ink-faint); line-height:1.7}
   @media (max-width:600px){ .page{padding:30px 20px 26px; margin:14px; border-radius:12px} h1{font-size:24px} a.card{padding:16px} }
+  /* ===== POP OVERRIDES (SDE2026) — hub 用抜粋（body背景/.page系/h1/.badge系/カード）。specs/sde2026/COMMON.md が正本 ===== */
+  body{ background:var(--page-bg); }
+  .page{ position:relative; overflow:hidden; border-radius:20px; }
+  .page::before{ content:""; position:absolute; top:0; left:0; right:0; height:5px; background:var(--pop-grad); }
+  h1, .badge, .num, .ctt{ font-family:"M PLUS Rounded 1c","Zen Kaku Gothic New",sans-serif; }
+  h1{ letter-spacing:-.015em; }
+  .badge{ border-radius:999px; font-weight:700; }
+  .badge.pk{ background:var(--pink-tint); border-color:var(--pink-tint-bd); color:var(--pink-deep); }
+  .badge.em{ background:var(--emerald-tint); border-color:#cfe5dd; color:var(--emerald); }
+  .tag{ border-radius:999px; }
+  a.card{ border-radius:14px; }
+  a.card:hover{ box-shadow:0 4px 16px rgba(60,114,138,.10); }
+  /* 番号チップ: ベタ交互（00,03,06,09=indigo / 01,04,07=pink / 02,05,08=emerald） */
+  .num{ border-radius:12px; font-weight:800; font-size:16px; background:var(--navy); border-color:var(--navy); color:var(--c-ink-on-accent); }
+  .num.pk{ background:var(--pink); border-color:var(--pink); }
+  .num.em{ background:var(--emerald); border-color:var(--emerald); }
+  .num.vi{ background:var(--violet); border-color:var(--violet); }
+  a.card.bridge{ background:var(--navy-tint); border-color:var(--navy-tint-bd); }
+
+  /* ===== WIDE LAYOUT (PC フルスクリーン) ===== */
+  details, .admin-toggle{ background:var(--paper); }
+  .panel{ background:var(--paper); border-color:var(--line-2); }
+  .ctl-row label.sl, .qcap{ color:var(--ink-soft); }
+  .qbtn, .cpy, .fig-zoom, .modal-close, .hk-close{ background:var(--subtle); }
+  .qbtn{ color:var(--ink); border-color:var(--line-2); }
+  summary:hover{ background:var(--subtle); }
+  .qbtn.active{ background:var(--navy); color:#0b0e18; border-color:var(--navy); }
+  .btn-primary{ color:#0b0e18; font-weight:700; }
+  .zoom-close{ color:#0b0e18; }
+  .step.on .sno{ color:#0b0e18; }
+  .exbox{ background:var(--paper); }
+  .exbox .extime{ background:var(--subtle); }
+  .expill, .anspill{ color:#0b0e18; }
+  .mcard{ background:var(--subtle); }
+  code{ background:var(--subtle); }
+  /* PC フルスクリーン: 本文(左) + 図とコントロール(右・sticky) の 2 カラム */
+  @media(min-width:1280px){
+    body{ font-size:17px; }
+    h1{ font-size:36px; }
+    .page:has(> .figbox){ max-width:1680px; display:grid;
+      grid-template-columns:minmax(460px,44%) minmax(0,1fr); column-gap:64px;
+      padding:56px 64px 48px; align-items:start; }
+    .page:has(> .figbox) > *{ grid-column:1; min-width:0; }
+    .page > .figbox{ grid-column:2 !important; grid-row:1/240; position:sticky; top:20px;
+      align-self:start; margin-top:4px; }
+    .page > .figbox ~ .figbox{ grid-column:1 !important; grid-row:auto; position:static; }
+    .page > .figbox .chart-wrap{ height:min(56vh,600px) !important; }
+    .page > .figbox ~ .figbox .chart-wrap{ height:340px !important; }
+    .page:has(> .figbox) > .sernav, .page:has(> .figbox) > hr.div,
+    .page:has(> .figbox) > .foot{ grid-column:1/-1; }
+    .page:not(:has(> .figbox)){ max-width:1240px; }
+  }
+
+  /* ===== LIGHT THEME (既定) — ティール #3c728a × サンド #e1dcce ===== */
+  :root{ --c-white:#ffffff; --c-ink-on-accent:#ffffff; }
+  body{ background:
+    radial-gradient(1100px 560px at 88% -10%, rgba(60,114,138,.10), transparent 58%),
+    radial-gradient(820px 460px at -6% -2%, rgba(184,134,11,.07), transparent 52%),
+    var(--page-bg); }
+  .page{ box-shadow:0 1px 2px rgba(34,80,95,.05), 0 24px 60px rgba(34,80,95,.09); }
+  .btn-primary:hover{ background:var(--navy-deep); }
+  .qbtn:hover{ background:var(--navy-tint); border-color:var(--navy-mid); }
+  .sw .track{ background:#cfc7b4; }
+  .step.done .sno{ background:var(--c-white); }
+  /* テーマ切替ボタン(admin トグルの左) */
+  .theme-toggle{ position:fixed; top:14px; right:120px; z-index:900; display:inline-flex;
+    align-items:center; gap:7px; background:var(--paper); color:var(--ink-soft);
+    border:1px solid var(--line-2); border-radius:999px; padding:6px 13px; font-family:inherit;
+    font-size:12px; font-weight:700; cursor:pointer; box-shadow:0 1px 3px rgba(34,80,95,.10); transition:.14s; }
+  .theme-toggle:hover{ color:var(--navy); border-color:var(--navy-mid); }
+  .theme-toggle svg{ width:14px; height:14px; }
+  @media print{ .theme-toggle{ display:none } }
+
+  /* ===== DARK THEME (トグルで有効) ===== */
+  html[data-theme="dark"]{ color-scheme:dark; }
+  html[data-theme="dark"] :root, html[data-theme="dark"]{
+    --paper:#12151f; --page-bg:#0a0c12; --subtle:#191d29;
+    --ink:#e8eaf4; --ink-soft:#b6bacc; --ink-faint:#8b90a6;
+    --line:#242938; --line-2:#303650;
+    --navy:#7c8cff; --navy-deep:#dfe4ff; --navy-mid:#6b78e8;
+    --navy-tint:#1b2038; --navy-tint-bd:#3a4468;
+    --warm:#f0a028; --pink:#f45c8c; --pink-deep:#ff9fbd;
+    --pink-tint:#2b1622; --pink-tint-bd:#5b2740;
+    --emerald:#2ec8b4; --emerald-tint:#0f2b28; --violet:#a184f8;
+    --pop-grad:linear-gradient(135deg,#7c8cff 0%,#a184f8 55%,#2bd4c8 100%);
+    --c-white:#12151f; --c-ink-on-accent:#0b0e18;
+  }
+  html[data-theme="dark"] body{ background:
+    radial-gradient(1200px 640px at 82% -12%, rgba(124,140,255,.11), transparent 55%),
+    radial-gradient(900px 520px at -8% -4%, rgba(43,212,200,.07), transparent 52%),
+    var(--page-bg); }
+  html[data-theme="dark"] .page{ box-shadow:0 0 0 1px rgba(255,255,255,.03), 0 30px 80px rgba(0,0,0,.55); }
+  html[data-theme="dark"] .qbtn:hover{ background:#232941; }
+  html[data-theme="dark"] .sw .track{ background:#39415a; }
+  html[data-theme="dark"] .overlay, html[data-theme="dark"] .hk-ov, html[data-theme="dark"] .zoom-ov{ background:rgba(3,5,10,.74); }
+  html[data-theme="dark"] .zoom-stage, html[data-theme="dark"] .modal, html[data-theme="dark"] .hk-card{ box-shadow:0 24px 80px rgba(0,0,0,.6); }
+  html[data-theme="dark"] .step.done .sno{ background:var(--subtle); }
+  html[data-theme="dark"] .btn-primary:hover{ background:#93a2ff; }
+
+  /* ===== canvas(JS)用のテーマ変数。JS は KC() で読む ===== */
+  :root{
+    --k-main:#0072a0;
+    --k-second:#d03a22;
+    --k-warn:#b8860b;
+    --k-ok:#12876e;
+    --k-accent:#7546b5;
+    --k-deep:#22505f;
+    --k-gray:#8a9aa2;
+    --k-tick:#5b6f78;
+    --k-navy:#3c728a;
+    --k-navymid:#5c8ba1;
+    --k-tint:#e8f0f3;
+    --k-tintbd:#c5dae1;
+    --k-ink:#1b2b33;
+    --k-inksoft:#4a5f6a;
+    --k-inkfaint:#77878f;
+    --k-line:#e4ded1;
+    --k-line2:#d5cdba;
+    --k-paper:#ffffff;
+    --k-subtle:#f7f4ec;
+    --k-tan:#9c8a63;
+    --k-pinkdeep:#8f2f1c;
+    --k-pink:#c0442c;
+    --k-soft2:#a9bcc4;
+    --k-soft3:#6b7f88;
+    --k-line3:#c9c0ab;
+    --k-tint2:#dcebef;
+    --k-pinktint2:#f6e2db;
+    --k-oktint2:#cfe5dd;
+  }
+  html[data-theme="dark"]{
+    --k-main:#647fff;
+    --k-second:#ee3d75;
+    --k-warn:#c98000;
+    --k-ok:#0d9488;
+    --k-accent:#8b67f2;
+    --k-deep:#dfe4ff;
+    --k-gray:#7f859c;
+    --k-tick:#9aa2bb;
+    --k-navy:#7c8cff;
+    --k-navymid:#6b78e8;
+    --k-tint:#1b2038;
+    --k-tintbd:#3a4468;
+    --k-ink:#e8eaf4;
+    --k-inksoft:#b6bacc;
+    --k-inkfaint:#8b90a6;
+    --k-line:#242938;
+    --k-line2:#303650;
+    --k-paper:#12151f;
+    --k-subtle:#191d29;
+    --k-tan:#c0ac82;
+    --k-pinkdeep:#ff9fbd;
+    --k-pink:#f45c8c;
+    --k-soft2:#55628a;
+    --k-soft3:#8f9ab5;
+    --k-line3:#4a5068;
+    --k-tint2:#232a45;
+    --k-pinktint2:#3a1c2c;
+    --k-oktint2:#1d4a45;
+  }
 </style>
 </head>
 <body>
+<button id="theme-toggle" class="theme-toggle" title="ライト／ダークの切り替え">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  <span id="theme-label">ダーク</span>
+</button>
+
 <main class="page">
-  <div class="kicker"><span class="badge">夏期講習 第1回</span> 確率微分方程式への道</div>
-  <h1>ランダムウォークとブラウン運動 ― 偶然の揺れを式にする</h1>
-  <p class="lead">コイン投げの単純な足し算から出発し、√n → √Δt → ブラウン運動 → 二次変分 → (dW)²=dt までを、動く図と数式でたどる。高校の確率・数列・微積分を土台に、大学で学ぶ確率過程・伊藤解析の入口までを橋渡しする 10 のツール。各ページは「問題 → 考え方 → 動く図 → 高校と大学のつなぎ」で読み、最後は第2回の伊藤の公式・ブラック=ショールズへ続く。</p>
+  <div class="kicker"><span class="badge">夏期講習 ・ 2日目前半</span> ランダムウォークからブラック–ショールズ公式へ</div>
+  <h1>ランダムウォークからブラウン運動へ</h1>
+  <p class="lead">夏期講習「ランダムウォークからブラック–ショールズ公式へ」2日目前半（最終版スライド準拠）の解説ツール集。例題はすべて講義の〔例〕と同じ。00 だけ先に触ってよい。</p>
 
   <div class="list">
-
-    <div class="chap">第1部 ・ 離散のランダムウォーク ― √n の起源</div>
-
+    <a class="card" href="lecture_intro.html">
+      <div class="num">00</div>
+      <div class="body">
+        <div class="ct"><span class="ctt">離散の一歩から、連続の揺れへ</span><span class="tag">導入</span><span class="badge pk">体験</span></div>
+        <p class="cd">コイン投げの一歩を細かく刻むと、ぎざぎざの道は連続な揺れに変わる。説明は最小限の体験ページ。まずここから触ってよい。</p>
+      </div>
+      <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
     <a class="card" href="random_walk.html">
-      <div class="num">01</div>
+      <div class="num pk">01</div>
       <div class="body">
-        <div class="ct"><span class="ctt">コイン投げが描く道 ― √n の登場</span><span class="tag">1-1</span></div>
-        <p class="cd">コインの表で +1、裏で −1 動く点。n 回後の位置のばらつきは n ではなく √n で伸びる。この √ が、このあと連続時間の揺れを設計する原理になる。</p>
-        <div class="topics"><span>Xₙ=ξ₁+…+ξₙ</span><span>SD(Xₙ)=√n</span><span>±√n の帯</span><span>偶奇と原点回帰</span></div>
+        <div class="ct"><span class="ctt">数直線を歩く点のばらつきを測る</span><span class="tag">S3-7〜9</span><span class="badge pk">例題 3分</span></div>
+        <p class="cd">コインの表で +1、裏で −1。n 歩あとの点はどれだけ散らばるか。分散の加法性ひとつで、答えは n と出る。</p>
       </div>
       <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </a>
-    <a class="card" href="variance_additivity.html">
-      <div class="num">02</div>
+    <a class="card" href="scaling_alpha.html">
+      <div class="num em">02</div>
       <div class="body">
-        <div class="ct"><span class="ctt">なぜ √ なのか ― 分散の加法性</span><span class="tag">1-2</span></div>
-        <p class="cd">独立な試行では、分散だけが足せる。標準偏差は足せない。だから n 個足すと分散は n 倍、ばらつき（標準偏差）は √n 倍になる。これが √n の出どころ。</p>
-        <div class="topics"><span>Var(X+Y)=VarX+VarY</span><span>独立＝共分散0</span><span>Var(cX)=c²Var</span><span>標準偏差は√で入る</span></div>
-      </div>
-      <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-    </a>
-
-    <div class="chap">第2部 ・ 連続時間へ ― ブラウン運動</div>
-
-    <a class="card" href="scaling_sqrt_dt.html">
-      <div class="num">03</div>
-      <div class="body">
-        <div class="ct"><span class="ctt">刻んでも壊れない揺れ ― √Δt の必然</span><span class="tag">1-3</span></div>
-        <p class="cd">幅を固定して時間を細かく刻むと、揺れは発散する。1 歩の幅にべき α を持たせて有限に残る α を探すと、生き残るのは α=½ の一点だけ。ここで √Δt が必然になる。</p>
-        <div class="topics"><span>分散は指数 2α−1 で決まる</span><span>2α−1=0 が鍵</span><span>両対数で判定</span><span>√Δt の正体</span></div>
+        <div class="ct"><span class="ctt">株価は毎秒動く — 揺れが残るスケールは √Δt ただ一つ</span><span class="tag">S3-10〜16</span><span class="badge pk">例題 6分</span></div>
+        <p class="cd">刻み幅 Δt を細かくするとき、1歩の幅をどんな規則で縮めれば揺れはちょうど残るのか。生き残る指数は α=1/2 だけである。</p>
       </div>
       <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </a>
     <a class="card" href="brownian_motion.html">
-      <div class="num">04</div>
+      <div class="num">03</div>
       <div class="body">
-        <div class="ct"><span class="ctt">ブラウン運動の4つの約束</span><span class="tag">1-4</span></div>
-        <p class="cd">√Δt の揺れを積み重ねた極限が、ブラウン運動。W₀=0・独立増分・正規増分 N(0,t−s)・連続、の4つで定義される。同じ法則でも、道は毎回ちがう。</p>
-        <div class="topics"><span>Wₜ−Wₛ∼N(0,t−s)</span><span>独立増分</span><span>Var(Wₜ)=t</span><span>CLT とドンスカー</span></div>
+        <div class="ct"><span class="ctt">ブラウン運動を、四つの性質で定義する</span><span class="tag">S3-21〜22</span></div>
+        <p class="cd">√Δt の揺れを積み重ねた極限に、名前を付ける。定義は四つ。どれも前半で作った道具から読める。</p>
       </div>
       <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </a>
-    <a class="card" href="covariance.html">
-      <div class="num">05</div>
+    <a class="card" href="probability_area.html">
+      <div class="num pk">04</div>
       <div class="body">
-        <div class="ct"><span class="ctt">二つの時刻の関係 ― Cov(Wₛ,Wₜ)=min(s,t)</span><span class="tag">1-5</span></div>
-        <p class="cd">独立増分を使うと、二つの時刻の共分散は小さいほうの時刻に等しくなる。過去は未来に丸ごと含まれる。時間差が開くほど、相関はゆるむ。</p>
-        <div class="topics"><span>Cov(Wₛ,Wₜ)=min(s,t)</span><span>Wₜ=Wₛ+(増分)</span><span>Corr=√(s/t)</span><span>共分散関数</span></div>
+        <div class="ct"><span class="ctt">確率は面積で読む — P(W₄&gt;2)≈0.159</span><span class="tag">S3-23</span></div>
+        <p class="cd">時刻4の値は N(0,4) に従う。標準化して Φ を引けば、確率は面積として定まる。</p>
       </div>
       <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </a>
-
-    <div class="chap">第3部 ・ 道の粗さを測る ― 微分と二次変分</div>
-
-    <a class="card" href="normal_moments.html">
-      <div class="num">06</div>
+    <a class="card" href="covariance_min.html">
+      <div class="num em">05</div>
       <div class="body">
-        <div class="ct"><span class="ctt">正規分布のモーメント ― 部分積分の型</span><span class="tag">1-6</span></div>
-        <p class="cd">これは確率というより、入試でおなじみの ∫xⁿe⁻ˣ²dx 型の部分積分。密度の関係 zf=−vf′ から、四乗の平均が二乗の 3 倍だと出る。この 3 が二次変分で効く。</p>
-        <div class="topics"><span>zf(z)=−vf′(z)</span><span>E[Z²]=v</span><span>E[Z⁴]=3v²</span><span>(2m−1)!! の型</span></div>
+        <div class="ct"><span class="ctt">共分散は min、差分商は発散する</span><span class="tag">S3-24〜26</span><span class="badge pk">例題 6分</span></div>
+        <p class="cd">独立増分で分解すれば、二つの時刻の関わりは「重なっている時間」だけになる。微分できないことの入口も見える。</p>
       </div>
       <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </a>
     <a class="card" href="nowhere_differentiable.html">
-      <div class="num">07</div>
+      <div class="num">06</div>
       <div class="body">
-        <div class="ct"><span class="ctt">連続なのに、どこでも微分できない</span><span class="tag">1-7</span></div>
-        <p class="cd">差分商 (Wₜ₊ₕ−Wₜ)/h の分散は h→0 で発散する。だから接線が引けない。ブラウン運動は至る所で連続なのに、至る所で微分できない。連続と微分可能は別物。</p>
-        <div class="topics"><span>差分商∼N(0,1/h)</span><span>Var→∞</span><span>至る所連続</span><span>ワイエルシュトラス関数</span></div>
+        <div class="ct"><span class="ctt">連続なのに、微分できない</span><span class="tag">S3-27〜28</span></div>
+        <p class="cd">滑らかな道は拡大すると直線に近づく。ブラウン運動は、どの倍率で拡大しても粗いままである。</p>
+      </div>
+      <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+    <a class="card" href="normal_moments.html">
+      <div class="num pk">07</div>
+      <div class="body">
+        <div class="ct"><span class="ctt">部分積分で、高次モーメントが出る</span><span class="tag">S3-29〜33</span><span class="badge pk">例題 6分</span></div>
+        <p class="cd">密度の関係 zf(z)=−vf′(z) を鍵に、部分積分だけで E[Z²]=v と E[Z⁴]=3v² が出る。二次変分の準備になる。</p>
       </div>
       <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </a>
     <a class="card" href="quadratic_variation.html">
-      <div class="num">08</div>
+      <div class="num em">08</div>
       <div class="body">
-        <div class="ct"><span class="ctt">二乗の和はどこへ行くか ― 二次変分</span><span class="tag">1-8</span></div>
-        <p class="cd">微分ができない代わりに、増分の二乗を足すと道の粗さが測れる。分割を細かくすると、その和は必ず T に落ちつく。ばらつきは 2T²/n で消える。</p>
-        <div class="topics"><span>Qₙ=Σ(ΔWₖ)²</span><span>E[Qₙ]=T</span><span>Var(Qₙ)=2T²/n→0</span><span>[W]ₜ=t</span></div>
+        <div class="ct"><span class="ctt">二次変分 — 二乗の和は T に落ちつく</span><span class="tag">S3-34〜38</span><span class="badge pk">例題 6分</span></div>
+        <p class="cd">区間 [0,T] を n 等分し、増分の二乗を全部足す。平均は常に T、ばらつきは 2T²/n。刻むほど和は T に吸い付く。</p>
       </div>
       <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </a>
-
-    <div class="chap">第4部 ・ (dW)²=dt ― 伊藤への橋</div>
-
-    <a class="card" href="dw_squared_dt.html">
+    <a class="card" href="dw2_equals_dt.html">
       <div class="num">09</div>
       <div class="body">
-        <div class="ct"><span class="ctt">(dW)²=dt ― 点ごとの等式ではない</span><span class="tag">1-9</span></div>
-        <p class="cd">二次変分 [W]ₜ=t を、形式的に (dW)²=dt と書く。ただし各区間で (ΔW)²=Δt が成り立つ意味ではない。和の極限でだけ成り立つ、次数の規則である。</p>
-        <div class="topics"><span>[W]ₜ=t ⟺ (dW)²=dt</span><span>(ΔW)²/Δt∼χ²₁</span><span>次数のふるい</span><span>(dt)²=0, dt·dW=0</span></div>
+        <div class="ct"><span class="ctt">(dW)²=dt — 二乗の和だけが、消えずに残る</span><span class="tag">S3-39〜40</span></div>
+        <p class="cd">同じ二乗の和を滑らかな関数で計算すると 0 になる。差は増分の大きさ、ただ一点から来る。</p>
       </div>
       <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </a>
-    <a class="card" href="bridge_to_ito.html">
-      <div class="num">10</div>
+    <a class="card bridge" href="../2日目後半_確率微分方程式/index.html">
+      <div class="num vi">→</div>
       <div class="body">
-        <div class="ct"><span class="ctt">偶然の揺れを式にする ― 第2回へ</span><span class="tag">1-10</span></div>
-        <p class="cd">ランダムウォークから (dW)²=dt までを一望する。この規則をテイラー展開に代入すると伊藤の公式が現れ、株価の方程式 dS=μS dt+σS dW を解く道具になる。</p>
-        <div class="topics"><span>RW→√Δt→BM</span><span>[W]ₜ=t</span><span>伊藤の公式</span><span>dS=μS dt+σS dW</span></div>
+        <div class="ct"><span class="ctt">2日目後半へ — 確率微分方程式</span><span class="tag">続きのシリーズ</span></div>
+        <p class="cd">ここで作った (dW)²=dt から出発し、伊藤の公式 → 株価の式 → 権利の値段まで。二次の項が未来を変える。</p>
       </div>
       <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </a>
   </div>
 
   <hr class="div">
-  <p class="foot">夏期講習 第1回「ランダムウォークとブラウン運動」対応の解説ツール集。高校数学（確率・数列・微積分）と大学数学（確率過程・伊藤解析）のブリッジとして作成。各ページは単一 HTML で、右上の LaTeX トグルを押すと数式のコピーボタンが出る（スライド作成用）。第2回は伊藤の公式からブラック=ショールズへ進む。</p>
+  <p class="foot">出典: 夏期講習 2日目前半スライド（2026_3・全40枚）。各ページは単一 HTML で、右上の LaTeX トグルで数式のコピーボタンを表示できる（スライド作成用）。</p>
 </main>
+<script>
+/* テーマ切替(ライト既定)。storage 禁止のためページ内のみで保持。JS 側の色は THEME_SYNC で追従。 */
+(function(){
+  var b=document.getElementById('theme-toggle'), l=document.getElementById('theme-label');
+  if(!b) return;
+  b.addEventListener('click',function(){
+    var dark=document.documentElement.getAttribute('data-theme')==='dark';
+    document.documentElement.setAttribute('data-theme', dark?'light':'dark');
+    l.textContent = dark?'ダーク':'ライト';
+    if(window.THEME_SYNC) window.THEME_SYNC();
+  });
+/* テーマ切替時の再描画登録(存在する関数だけを拾う) */
+(function(){ if(!window.__redraws) return;
+  ['draw','rebuild','render','redraw','drawMain','drawAll','update','refresh','drawModal','drawFig']
+    .forEach(function(n){ try{ if(typeof eval(n)==='function') window.__redraws.push(eval(n)); }catch(e){} });
+})();
+
+})();
+</script>
 </body>
 </html>

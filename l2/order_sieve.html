@@ -3,19 +3,23 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>次数の仕分け ― どの項が残るか</title>
+<title>六つの量を、Δt の次数でふるいにかける — 1次の壁の左に残るのは三つ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <style>
   :root{
-    --paper:#ffffff; --page-bg:#f5f4f1; --subtle:#f7f6f3;
-    --ink:#2b2a28; --ink-soft:#494843; --ink-faint:#74736e;
-    --line:#e8e7e3; --line-2:#dedcd6;
-    --navy:#1f3f63; --navy-deep:#143150; --navy-mid:#2f5d8e;
-    --navy-tint:#eef2f8; --navy-tint-bd:#d4dfee;
-    --warm:#b45309; --radius:8px;
+    --paper:#ffffff; --page-bg:#f2efe7; --subtle:#f7f4ec;
+    --ink:#1b2b33; --ink-soft:#4a5f6a; --ink-faint:#77878f;
+    --line:#e4ded1; --line-2:#d5cdba;
+    --navy:#3c728a; --navy-deep:#22505f; --navy-mid:#5c8ba1;
+    --navy-tint:#e8f0f3; --navy-tint-bd:#c5dae1;
+    --warm:#b8860b; --radius:10px;
+    --pink:#c0442c; --pink-deep:#8f2f1c; --pink-tint:#fbeee9; --pink-tint-bd:#f0d5cb;
+    --emerald:#12876e; --emerald-tint:#e7f2ee;
+    --violet:#7546b5;
+    --pop-grad:linear-gradient(90deg,#3c728a 0%,#5c8ba1 45%,#b8860b 100%);
   }
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
@@ -28,7 +32,7 @@
   h2{font-size:19px; font-weight:700; color:var(--navy-deep); margin:34px 0 14px; display:flex; align-items:center; gap:10px}
   h2 .bar{width:4px; height:18px; border-radius:2px; background:var(--navy); flex:none}
   p{margin:10px 0}
-  details{border:1px solid var(--line-2); border-radius:var(--radius); background:#fff; margin:16px 0}
+  details{border:1px solid var(--line-2); border-radius:var(--radius); background:var(--c-white); margin:16px 0}
   summary{list-style:none; cursor:pointer; padding:12px 16px; font-weight:500; color:var(--navy-deep); display:flex; align-items:center; gap:10px; user-select:none}
   summary::-webkit-details-marker{display:none}
   summary::before{content:""; width:0; height:0; border-left:6px solid var(--ink-faint); border-top:5px solid transparent; border-bottom:5px solid transparent; transition:transform .15s; flex:none}
@@ -41,7 +45,7 @@
   .callout .ttl{font-weight:700; color:var(--navy-deep); margin:0 0 3px; font-size:15px}
   .callout p{margin:0}
   .intro{align-items:center; flex-wrap:wrap}
-  .btn-primary{background:var(--navy); color:#fff; border:none; border-radius:8px; padding:9px 17px; font-family:inherit; font-size:14px; font-weight:500; cursor:pointer; white-space:nowrap; transition:.13s; display:inline-flex; align-items:center; gap:7px}
+  .btn-primary{background:var(--navy); color:var(--c-ink-on-accent); border:none; border-radius:8px; padding:9px 17px; font-family:inherit; font-size:14px; font-weight:500; cursor:pointer; white-space:nowrap; transition:.13s; display:inline-flex; align-items:center; gap:7px}
   .btn-primary:hover{background:var(--navy-deep)}
   .btn-primary svg{width:16px; height:16px}
   .fbox{background:var(--subtle); border:1px solid var(--line); border-radius:var(--radius); padding:8px 18px}
@@ -49,35 +53,35 @@
   .frow + .frow{border-top:1px dashed var(--line-2)}
   .flab{font-size:13px; color:var(--ink-soft); min-width:104px; font-weight:500}
   .fmath{font-size:17px; color:var(--ink)}
-  .cpy{margin-left:auto; display:inline-flex; align-items:center; gap:5px; border:1px solid var(--line-2); background:#fff; color:var(--ink-soft); border-radius:6px; padding:3px 9px; font-family:inherit; font-size:11.5px; cursor:pointer; transition:.12s; white-space:nowrap}
+  .cpy{margin-left:auto; display:inline-flex; align-items:center; gap:5px; border:1px solid var(--line-2); background:var(--c-white); color:var(--ink-soft); border-radius:6px; padding:3px 9px; font-family:inherit; font-size:11.5px; cursor:pointer; transition:.12s; white-space:nowrap}
   .cpy:hover{background:var(--subtle); border-color:var(--navy-mid); color:var(--navy)}
   .cpy.done{background:var(--navy-tint); border-color:var(--navy-tint-bd); color:var(--navy)}
   .cpy svg{width:13px; height:13px}
   /* admin mode: LaTeX copy buttons are hidden by default (clean for presentation);
      the top-right toggle reveals them for slide-making. */
   body:not(.admin) .cpy{display:none !important}
-  .admin-toggle{position:fixed; top:14px; right:16px; z-index:900; display:inline-flex; align-items:center; gap:7px; background:#fff; color:var(--ink-faint); border:1px solid var(--line-2); border-radius:999px; padding:6px 13px 6px 11px; font-family:inherit; font-size:12px; font-weight:700; letter-spacing:.02em; cursor:pointer; box-shadow:0 1px 3px rgba(20,30,45,.07); transition:.14s}
+  .admin-toggle{position:fixed; top:14px; right:16px; z-index:900; display:inline-flex; align-items:center; gap:7px; background:var(--c-white); color:var(--ink-faint); border:1px solid var(--line-2); border-radius:999px; padding:6px 13px 6px 11px; font-family:inherit; font-size:12px; font-weight:700; letter-spacing:.02em; cursor:pointer; box-shadow:0 1px 3px rgba(20,30,45,.07); transition:.14s}
   .admin-toggle:hover{color:var(--navy); border-color:var(--navy-mid)}
   .admin-toggle svg{width:14px; height:14px}
-  .admin-toggle .dot{width:7px; height:7px; border-radius:50%; background:#cfcdc7; transition:.14s; flex:none}
-  body.admin .admin-toggle{background:var(--navy); color:#fff; border-color:var(--navy); box-shadow:0 2px 8px rgba(20,30,45,.18)}
-  body.admin .admin-toggle .dot{background:#fff}
+  .admin-toggle .dot{width:7px; height:7px; border-radius:50%; background:#c9c0ab; transition:.14s; flex:none}
+  body.admin .admin-toggle{background:var(--navy); color:var(--c-ink-on-accent); border-color:var(--navy); box-shadow:0 2px 8px rgba(20,30,45,.18)}
+  body.admin .admin-toggle .dot{background:var(--c-white)}
   @media print{ .admin-toggle{display:none} }
-  .panel{border:1px solid var(--line-2); border-radius:10px; padding:18px 20px; background:#fff}
+  .panel{border:1px solid var(--line-2); border-radius:10px; padding:18px 20px; background:var(--c-white)}
   .ctl-row{display:flex; align-items:center; gap:14px; margin-bottom:14px}
   .ctl-row label.sl{font-size:14px; color:var(--ink-soft); white-space:nowrap; font-weight:500}
   input[type=range]{flex:1; accent-color:var(--navy); height:22px}
   .sl-out{font-size:16px; font-weight:700; color:var(--navy-deep); min-width:38px; text-align:right; font-feature-settings:"tnum"}
   .qrow{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:6px}
   .qcap{font-size:12px; color:var(--ink-faint); margin-right:2px}
-  .qbtn{font-size:13.5px; padding:5px 14px; border-radius:7px; border:1px solid var(--line-2); background:#fff; color:var(--ink); cursor:pointer; font-family:inherit; transition:.12s}
+  .qbtn{font-size:13.5px; padding:5px 14px; border-radius:7px; border:1px solid var(--line-2); background:var(--c-white); color:var(--ink); cursor:pointer; font-family:inherit; transition:.12s}
   .qbtn:hover{background:var(--subtle); border-color:var(--navy-mid)}
-  .qbtn.active{background:var(--navy); color:#fff; border-color:var(--navy)}
+  .qbtn.active{background:var(--navy); color:var(--c-ink-on-accent); border-color:var(--navy)}
   .switches{display:flex; flex-wrap:wrap; gap:22px; margin-top:16px; padding-top:15px; border-top:1px solid var(--line)}
   .sw{position:relative; display:inline-flex; align-items:center; gap:10px; cursor:pointer; font-size:14px; color:var(--ink)}
   .sw input{position:absolute; opacity:0; width:0; height:0}
-  .sw .track{width:38px; height:22px; border-radius:999px; background:#d6d5cf; transition:.18s; position:relative; flex:none}
-  .sw .track::after{content:""; position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%; background:#fff; transition:.18s; box-shadow:0 1px 2px rgba(0,0,0,.22)}
+  .sw .track{width:38px; height:22px; border-radius:999px; background:#d5cdba; transition:.18s; position:relative; flex:none}
+  .sw .track::after{content:""; position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%; background:var(--c-white); transition:.18s; box-shadow:0 1px 2px rgba(0,0,0,.22)}
   .sw input:checked + .track{background:var(--navy)}
   .sw input:checked + .track::after{transform:translateX(16px)}
   .sw input:focus-visible + .track{box-shadow:0 0 0 3px var(--navy-tint)}
@@ -102,7 +106,7 @@
   .modal-head{position:sticky; top:0; background:var(--paper); display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:20px 28px 14px; border-bottom:1px solid var(--line); z-index:2}
   .modal-head .mh-k{font-size:12px; color:var(--navy); font-weight:500; letter-spacing:.04em; margin:0 0 2px}
   .modal-head h2{margin:0; font-size:21px; display:block}
-  .modal-close{flex:none; border:1px solid var(--line-2); background:#fff; border-radius:8px; width:34px; height:34px; cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--ink-soft)}
+  .modal-close{flex:none; border:1px solid var(--line-2); background:var(--c-white); border-radius:8px; width:34px; height:34px; cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--ink-soft)}
   .modal-close:hover{background:var(--subtle); color:var(--navy)}
   .modal-close svg{width:18px; height:18px}
   .modal-body{padding:18px 28px 30px}
@@ -121,13 +125,13 @@
   /* --- figure expand (zoom) mode --- */
   .figbox{position:relative}
   .zoomrow{display:flex; justify-content:flex-end; margin-bottom:6px}
-  .fig-zoom{display:inline-flex; align-items:center; gap:6px; background:#fff; border:1px solid var(--line-2); color:var(--ink-soft); border-radius:8px; padding:5px 11px; font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer; box-shadow:0 1px 3px rgba(20,30,45,.06); transition:.13s}
+  .fig-zoom{display:inline-flex; align-items:center; gap:6px; background:var(--c-white); border:1px solid var(--line-2); color:var(--ink-soft); border-radius:8px; padding:5px 11px; font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer; box-shadow:0 1px 3px rgba(20,30,45,.06); transition:.13s}
   .fig-zoom:hover{color:var(--navy); border-color:var(--navy-mid)}
   .fig-zoom svg{width:14px; height:14px}
   .zoom-ov{position:fixed; inset:0; background:rgba(20,30,45,.62); display:none; align-items:center; justify-content:center; z-index:1200; padding:16px}
   .zoom-ov.open{display:flex}
   .zoom-stage{background:var(--paper); border-radius:14px; box-shadow:0 18px 60px rgba(0,0,0,.34); max-width:97vw; max-height:96vh; overflow:auto; padding:18px 22px 22px; position:relative}
-  .zoom-close{position:absolute; top:12px; right:14px; z-index:3; display:inline-flex; align-items:center; gap:6px; background:var(--navy); color:#fff; border:none; border-radius:8px; padding:7px 13px; font-family:inherit; font-size:13px; font-weight:700; cursor:pointer}
+  .zoom-close{position:absolute; top:12px; right:14px; z-index:3; display:inline-flex; align-items:center; gap:6px; background:var(--navy); color:var(--c-ink-on-accent); border:none; border-radius:8px; padding:7px 13px; font-family:inherit; font-size:13px; font-weight:700; cursor:pointer}
   .zoom-close:hover{background:var(--navy-deep)}
   #zoom-host{margin-top:4px; width:100%}
   .figbox.zoomed .zoomrow{display:none}
@@ -194,7 +198,7 @@
   .figbox.zoomed .qbtn{font-size:14px} .figbox.zoomed .qcap{font-size:12.5px} .figbox.zoomed .sw{font-size:14px}
   /* --- hosoku (補足) chip + focused pop-out, kit-native navy --- */
   .hk-chip{display:inline-flex; align-items:center; gap:5px; vertical-align:baseline; background:var(--navy-tint); border:1px solid var(--navy-tint-bd); color:var(--navy); border-radius:6px; padding:1px 9px 2px; font-family:inherit; font-size:.9em; font-weight:500; cursor:pointer; transition:.12s; line-height:1.55}
-  .hk-chip:hover{background:#e3ecf8; border-color:var(--navy-mid); color:var(--navy-deep)}
+  .hk-chip:hover{background:#dcebef; border-color:var(--navy-mid); color:var(--navy-deep)}
   .hk-chip svg{width:12px; height:12px; flex:none}
   .hk-ov{position:fixed; inset:0; background:rgba(20,30,45,.5); display:none; align-items:flex-start; justify-content:center; padding:30px 16px; z-index:1100; opacity:0; transition:opacity .16s}
   .hk-ov.open{display:flex; opacity:1}
@@ -203,7 +207,7 @@
   .hk-head{position:sticky; top:0; background:var(--paper); display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:16px 22px 12px; border-bottom:1px solid var(--line); z-index:2}
   .hk-head .hk-k{font-size:11.5px; color:var(--navy); font-weight:500; letter-spacing:.04em; margin:0 0 2px}
   .hk-head h4{margin:0; font-size:18px; font-weight:700; color:var(--navy-deep); line-height:1.34}
-  .hk-close{flex:none; border:1px solid var(--line-2); background:#fff; border-radius:8px; width:32px; height:32px; cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--ink-soft)}
+  .hk-close{flex:none; border:1px solid var(--line-2); background:var(--c-white); border-radius:8px; width:32px; height:32px; cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--ink-soft)}
   .hk-close:hover{background:var(--subtle); color:var(--navy)}
   .hk-close svg{width:17px; height:17px}
   .hk-body{padding:15px 22px 22px}
@@ -215,9 +219,9 @@
   .hk-ctl input[type=range]{flex:1; accent-color:var(--navy); height:22px}
   .hk-ctl .hk-out{font-size:15px; font-weight:700; color:var(--navy-deep); min-width:46px; text-align:right; font-feature-settings:"tnum"}
   .hk-qrow{display:flex; flex-wrap:wrap; gap:7px; margin:6px 0 2px}
-  .hk-qbtn{font-size:13px; padding:4px 12px; border-radius:7px; border:1px solid var(--line-2); background:#fff; color:var(--ink); cursor:pointer; font-family:inherit; transition:.12s}
+  .hk-qbtn{font-size:13px; padding:4px 12px; border-radius:7px; border:1px solid var(--line-2); background:var(--c-white); color:var(--ink); cursor:pointer; font-family:inherit; transition:.12s}
   .hk-qbtn:hover{background:var(--subtle); border-color:var(--navy-mid)}
-  .hk-qbtn.active{background:var(--navy); color:#fff; border-color:var(--navy)}
+  .hk-qbtn.active{background:var(--navy); color:var(--c-ink-on-accent); border-color:var(--navy)}
   .hk-num{background:var(--subtle); border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin:11px 0; font-size:14px; color:var(--ink); line-height:1.65; font-feature-settings:"tnum"}
   .hk-key{display:flex; gap:9px; background:var(--navy-tint); border:1px solid var(--navy-tint-bd); border-radius:8px; padding:10px 13px; margin:11px 0; font-size:14px; color:var(--navy-deep); line-height:1.6}
   .hk-key .hk-ico{flex:none; color:var(--navy); margin-top:1px}
@@ -230,15 +234,563 @@
   @media (prefers-reduced-motion:reduce){ .hk-body p b.hk-pop::after, .hk-body p strong.hk-pop::after{animation:none} }
   /* --- シリーズのページ送りナビ --- */
   .sernav{display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:10px; margin:26px 0 2px; padding-top:18px; border-top:1px solid var(--line); font-size:13.5px}
-  .sernav a{display:inline-flex; align-items:center; gap:7px; text-decoration:none; color:var(--ink-soft); border:1px solid var(--line-2); border-radius:8px; padding:8px 13px; background:#fff; transition:.13s; line-height:1.4}
+  .sernav a{display:inline-flex; align-items:center; gap:7px; text-decoration:none; color:var(--ink-soft); border:1px solid var(--line-2); border-radius:8px; padding:8px 13px; background:var(--c-white); transition:.13s; line-height:1.4}
   .sernav a:hover{color:var(--navy); border-color:var(--navy-mid); background:var(--subtle)}
   .sernav .sn-prev{justify-self:start} .sernav .sn-up{justify-self:center; font-weight:700} .sernav .sn-next{justify-self:end}
   .sernav svg{width:15px; height:15px; flex:none}
   @media(max-width:600px){ .sernav{grid-template-columns:1fr 1fr; gap:8px} .sernav .sn-up{grid-column:1 / -1; order:3} }
+
+  /* ===== POP OVERRIDES (SDE2026) — engine の後に上書き。specs/sde2026/COMMON.md が正本 ===== */
+  body{ background:var(--page-bg); }
+  .page{ position:relative; overflow:hidden; border-radius:20px; }
+  .page::before{ content:""; position:absolute; top:0; left:0; right:0; height:5px; background:var(--pop-grad); }
+  .badge, .mval, .hk-head h4{ font-family:"M PLUS Rounded 1c","Zen Kaku Gothic New",sans-serif; }
+  h1{ letter-spacing:-.015em; }
+  h2 .bar{ width:5px; background:var(--pop-grad); }
+  .badge{ border-radius:999px; font-weight:700; }
+  .badge.pk{ background:var(--pink-tint); border-color:var(--pink-tint-bd); color:var(--pink-deep); }
+  .badge.em{ background:var(--emerald-tint); border-color:#cfe5dd; color:var(--emerald); }
+  .hk-chip{ background:var(--pink-tint); border-color:var(--pink-tint-bd); color:var(--pink-deep); }
+  .hk-chip:hover{ background:#f6e2db; border-color:var(--pink); color:var(--pink-deep); }
+  .sernav a, .fig-zoom{ border-radius:999px; }
+  .qbtn{ border-radius:999px; }
+  .mcard{ border-top:3px solid var(--line-2); }
+  .mcard.hl{ border-top-color:var(--navy-mid); }
+  .mcard.pk{ background:var(--pink-tint); border-color:var(--pink-tint-bd); border-top-color:var(--pink); }
+  .mcard.pk .mval{ color:var(--pink-deep); }
+  .exbox{ border:1.5px solid var(--navy-tint-bd); border-radius:14px; background:var(--c-white); margin:16px 0; overflow:hidden; }
+  .exbox .exhead{ display:flex; align-items:center; gap:10px; padding:10px 16px; background:var(--navy-tint); }
+  .exbox .expill{ background:var(--navy); color:var(--c-ink-on-accent); font-family:"M PLUS Rounded 1c",sans-serif; font-weight:800; font-size:12.5px; border-radius:999px; padding:3px 13px; }
+  .exbox .extime{ background:var(--c-white); border:1px solid var(--navy-tint-bd); color:var(--navy); font-size:12px; font-weight:700; border-radius:999px; padding:2px 11px; }
+  .exbox .exbody{ padding:12px 18px 14px; }
+  .steps{ margin:12px 0 4px; }
+  .step{ display:flex; gap:12px; padding:9px 12px; border-radius:10px; border:1px solid transparent; opacity:.42; transition:.15s; }
+  .step .sno{ flex:none; width:26px; height:26px; border-radius:50%; background:var(--subtle); border:1px solid var(--line-2); color:var(--ink-soft); font-weight:800; font-size:13px; display:flex; align-items:center; justify-content:center; font-family:"M PLUS Rounded 1c",sans-serif; }
+  .step.on{ opacity:1; background:var(--navy-tint); border-color:var(--navy-tint-bd); }
+  .step.on .sno{ background:var(--navy); border-color:var(--navy); color:var(--c-ink-on-accent); }
+  .step.done{ opacity:1; }
+  .step.done .sno{ background:var(--c-white); border-color:var(--navy-mid); color:var(--navy); }
+  .step .sbody{ flex:1; min-width:0; }
+  .step .smath{ font-size:16px; }
+  .step .snote{ font-size:12.5px; color:var(--ink-soft); margin-top:2px; }
+  .stepctl{ display:flex; gap:8px; align-items:center; margin:10px 0 2px; flex-wrap:wrap; }
+  .ansbar{ display:flex; gap:10px; align-items:center; background:var(--emerald-tint); border:1px solid #cfe5dd; border-radius:10px; padding:10px 14px; margin:10px 0; }
+  .ansbar .anspill{ background:var(--emerald); color:var(--c-ink-on-accent); font-family:"M PLUS Rounded 1c",sans-serif; font-weight:800; font-size:12px; border-radius:999px; padding:3px 12px; flex:none; }
+  .chart-wrap canvas{ display:block; width:100% !important; height:100% !important; }
+
+  /* ===== WIDE LAYOUT (PC フルスクリーン) ===== */
+  details, .admin-toggle{ background:var(--paper); }
+  .panel{ background:var(--paper); border-color:var(--line-2); }
+  .ctl-row label.sl, .qcap{ color:var(--ink-soft); }
+  .qbtn, .cpy, .fig-zoom, .modal-close, .hk-close{ background:var(--subtle); }
+  .qbtn{ color:var(--ink); border-color:var(--line-2); }
+  summary:hover{ background:var(--subtle); }
+  .qbtn.active{ background:var(--navy); color:#0b0e18; border-color:var(--navy); }
+  .btn-primary{ color:#0b0e18; font-weight:700; }
+  .zoom-close{ color:#0b0e18; }
+  .step.on .sno{ color:#0b0e18; }
+  .exbox{ background:var(--paper); }
+  .exbox .extime{ background:var(--subtle); }
+  .expill, .anspill{ color:#0b0e18; }
+  .mcard{ background:var(--subtle); }
+  code{ background:var(--subtle); }
+  /* PC フルスクリーン: 本文(左) + 図とコントロール(右・sticky) の 2 カラム */
+  @media(min-width:1280px){
+    body{ font-size:17px; }
+    h1{ font-size:36px; }
+    .page:has(> .figbox){ max-width:1680px; display:grid;
+      grid-template-columns:minmax(460px,44%) minmax(0,1fr); column-gap:64px;
+      padding:56px 64px 48px; align-items:start; }
+    .page:has(> .figbox) > *{ grid-column:1; min-width:0; }
+    .page > .figbox{ grid-column:2 !important; grid-row:1/240; position:sticky; top:20px;
+      align-self:start; margin-top:4px; }
+    .page > .figbox ~ .figbox{ grid-column:1 !important; grid-row:auto; position:static; }
+    .page > .figbox .chart-wrap{ height:min(56vh,600px) !important; }
+    .page > .figbox ~ .figbox .chart-wrap{ height:340px !important; }
+    .page:has(> .figbox) > .sernav, .page:has(> .figbox) > hr.div,
+    .page:has(> .figbox) > .foot{ grid-column:1/-1; }
+    .page:not(:has(> .figbox)){ max-width:1240px; }
+  }
+
+  /* ===== LIGHT THEME (既定) — ティール #3c728a × サンド #e1dcce ===== */
+  :root{ --c-white:#ffffff; --c-ink-on-accent:#ffffff; }
+  body{ background:
+    radial-gradient(1100px 560px at 88% -10%, rgba(60,114,138,.10), transparent 58%),
+    radial-gradient(820px 460px at -6% -2%, rgba(184,134,11,.07), transparent 52%),
+    var(--page-bg); }
+  .page{ box-shadow:0 1px 2px rgba(34,80,95,.05), 0 24px 60px rgba(34,80,95,.09); }
+  .btn-primary:hover{ background:var(--navy-deep); }
+  .qbtn:hover{ background:var(--navy-tint); border-color:var(--navy-mid); }
+  .sw .track{ background:#cfc7b4; }
+  .step.done .sno{ background:var(--c-white); }
+  /* テーマ切替ボタン(admin トグルの左) */
+  .theme-toggle{ position:fixed; top:14px; right:120px; z-index:900; display:inline-flex;
+    align-items:center; gap:7px; background:var(--paper); color:var(--ink-soft);
+    border:1px solid var(--line-2); border-radius:999px; padding:6px 13px; font-family:inherit;
+    font-size:12px; font-weight:700; cursor:pointer; box-shadow:0 1px 3px rgba(34,80,95,.10); transition:.14s; }
+  .theme-toggle:hover{ color:var(--navy); border-color:var(--navy-mid); }
+  .theme-toggle svg{ width:14px; height:14px; }
+  @media print{ .theme-toggle{ display:none } }
+
+  /* ===== DARK THEME (トグルで有効) ===== */
+  html[data-theme="dark"]{ color-scheme:dark; }
+  html[data-theme="dark"] :root, html[data-theme="dark"]{
+    --paper:#12151f; --page-bg:#0a0c12; --subtle:#191d29;
+    --ink:#e8eaf4; --ink-soft:#b6bacc; --ink-faint:#8b90a6;
+    --line:#242938; --line-2:#303650;
+    --navy:#7c8cff; --navy-deep:#dfe4ff; --navy-mid:#6b78e8;
+    --navy-tint:#1b2038; --navy-tint-bd:#3a4468;
+    --warm:#f0a028; --pink:#f45c8c; --pink-deep:#ff9fbd;
+    --pink-tint:#2b1622; --pink-tint-bd:#5b2740;
+    --emerald:#2ec8b4; --emerald-tint:#0f2b28; --violet:#a184f8;
+    --pop-grad:linear-gradient(135deg,#7c8cff 0%,#a184f8 55%,#2bd4c8 100%);
+    --c-white:#12151f; --c-ink-on-accent:#0b0e18;
+  }
+  html[data-theme="dark"] body{ background:
+    radial-gradient(1200px 640px at 82% -12%, rgba(124,140,255,.11), transparent 55%),
+    radial-gradient(900px 520px at -8% -4%, rgba(43,212,200,.07), transparent 52%),
+    var(--page-bg); }
+  html[data-theme="dark"] .page{ box-shadow:0 0 0 1px rgba(255,255,255,.03), 0 30px 80px rgba(0,0,0,.55); }
+  html[data-theme="dark"] .qbtn:hover{ background:#232941; }
+  html[data-theme="dark"] .sw .track{ background:#39415a; }
+  html[data-theme="dark"] .overlay, html[data-theme="dark"] .hk-ov, html[data-theme="dark"] .zoom-ov{ background:rgba(3,5,10,.74); }
+  html[data-theme="dark"] .zoom-stage, html[data-theme="dark"] .modal, html[data-theme="dark"] .hk-card{ box-shadow:0 24px 80px rgba(0,0,0,.6); }
+  html[data-theme="dark"] .step.done .sno{ background:var(--subtle); }
+  html[data-theme="dark"] .btn-primary:hover{ background:#93a2ff; }
+
+  /* ===== canvas(JS)用のテーマ変数。JS は KC() で読む ===== */
+  :root{
+    --k-main:#0072a0;
+    --k-second:#d03a22;
+    --k-warn:#b8860b;
+    --k-ok:#12876e;
+    --k-accent:#7546b5;
+    --k-deep:#22505f;
+    --k-gray:#8a9aa2;
+    --k-tick:#5b6f78;
+    --k-navy:#3c728a;
+    --k-navymid:#5c8ba1;
+    --k-tint:#e8f0f3;
+    --k-tintbd:#c5dae1;
+    --k-ink:#1b2b33;
+    --k-inksoft:#4a5f6a;
+    --k-inkfaint:#77878f;
+    --k-line:#e4ded1;
+    --k-line2:#d5cdba;
+    --k-paper:#ffffff;
+    --k-subtle:#f7f4ec;
+    --k-tan:#9c8a63;
+    --k-pinkdeep:#8f2f1c;
+    --k-pink:#c0442c;
+    --k-soft2:#a9bcc4;
+    --k-soft3:#6b7f88;
+    --k-line3:#c9c0ab;
+    --k-tint2:#dcebef;
+    --k-pinktint2:#f6e2db;
+    --k-oktint2:#cfe5dd;
+  }
+  html[data-theme="dark"]{
+    --k-main:#647fff;
+    --k-second:#ee3d75;
+    --k-warn:#c98000;
+    --k-ok:#0d9488;
+    --k-accent:#8b67f2;
+    --k-deep:#dfe4ff;
+    --k-gray:#7f859c;
+    --k-tick:#9aa2bb;
+    --k-navy:#7c8cff;
+    --k-navymid:#6b78e8;
+    --k-tint:#1b2038;
+    --k-tintbd:#3a4468;
+    --k-ink:#e8eaf4;
+    --k-inksoft:#b6bacc;
+    --k-inkfaint:#8b90a6;
+    --k-line:#242938;
+    --k-line2:#303650;
+    --k-paper:#12151f;
+    --k-subtle:#191d29;
+    --k-tan:#c0ac82;
+    --k-pinkdeep:#ff9fbd;
+    --k-pink:#f45c8c;
+    --k-soft2:#55628a;
+    --k-soft3:#8f9ab5;
+    --k-line3:#4a5068;
+    --k-tint2:#232a45;
+    --k-pinktint2:#3a1c2c;
+    --k-oktint2:#1d4a45;
+  }
+
+  /* ===== PRESENT MODE (投影・収録用) — body.present ===== */
+  .pres-toggle{ position:fixed; top:14px; right:232px; z-index:900; display:inline-flex;
+    align-items:center; gap:7px; background:var(--paper); color:var(--ink-soft);
+    border:1px solid var(--line-2); border-radius:999px; padding:6px 13px; font-family:inherit;
+    font-size:12px; font-weight:700; cursor:pointer; box-shadow:0 1px 3px rgba(34,80,95,.10); transition:.14s; }
+  .pres-toggle:hover{ color:var(--navy); border-color:var(--navy-mid); }
+  .pres-toggle svg{ width:14px; height:14px; }
+  @media print{ .pres-toggle{ display:none } }
+
+  body.present{ overflow:hidden; }
+  body.present .page{ max-width:none !important; width:100vw; height:100vh; margin:0;
+    border:none; border-radius:0; box-shadow:none; padding:0; display:block !important; overflow:hidden; }
+  body.present .page::before{ height:6px; }
+  body.present .admin-toggle, body.present .theme-toggle{ opacity:.25; }
+  body.present .admin-toggle:hover, body.present .theme-toggle:hover{ opacity:1; }
+  /* 画面外に退避する既定要素 */
+  body.present .sernav, body.present hr.div, body.present .foot,
+  body.present .kicker .badge ~ span:not(.badge){ display:none !important; }
+
+  /* スライド器 */
+  .pres-stage{ display:none; }
+  body.present .pres-stage{ display:block; position:fixed; inset:0; z-index:60;
+    background:var(--page-bg); padding:64px 72px 96px; overflow:hidden; }
+  body.present .pres-slide{ display:none; height:100%; }
+  body.present .pres-slide.on{ display:grid; grid-template-rows:auto 1fr; gap:22px; height:100%; }
+  .pres-head{ display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  .pres-kick{ display:inline-flex; align-items:center; gap:8px; background:var(--navy-tint);
+    border:1px solid var(--navy-tint-bd); color:var(--navy-deep); border-radius:999px;
+    padding:6px 18px; font-size:19px; font-weight:700; letter-spacing:.02em; }
+  .pres-h{ font-size:clamp(30px,3.1vw,52px); font-weight:700; color:var(--navy-deep);
+    line-height:1.24; letter-spacing:-.015em; margin:0; }
+  .pres-body{ min-height:0; overflow:hidden; }
+  /* 投影用の文字寸法(遠くから読める) */
+  body.present .pres-body{ font-size:clamp(19px,1.55vw,27px); line-height:1.85; color:var(--ink); }
+  body.present .pres-body p{ margin:14px 0; }
+  body.present .pres-body .katex{ font-size:1.18em; }
+  body.present .pres-body .fmath, body.present .pres-body .mf-math{ font-size:1.15em; }
+  body.present .pres-body .exbox{ border-width:2px; border-radius:18px; }
+  body.present .pres-body .exbox .exhead{ padding:14px 24px; }
+  body.present .pres-body .expill{ font-size:19px; padding:5px 20px; }
+  body.present .pres-body .extime{ font-size:18px; padding:4px 16px; }
+  body.present .pres-body .exbody{ padding:20px 28px 24px; font-size:1em; }
+  body.present .pres-body .step{ padding:14px 18px; opacity:.3; }
+  body.present .pres-body .step.on{ opacity:1; }
+  body.present .pres-body .step .sno{ width:38px; height:38px; font-size:19px; }
+  body.present .pres-body .step .smath{ font-size:1.12em; }
+  body.present .pres-body .step .snote{ font-size:.72em; }
+  body.present .pres-body .ansbar{ padding:18px 26px; border-radius:14px; border-width:2px; font-size:1.05em; }
+  body.present .pres-body .anspill{ font-size:19px; padding:5px 18px; }
+  body.present .pres-body .callout{ padding:20px 24px; border-radius:14px; }
+  body.present .pres-body .callout .ttl{ font-size:1.05em; }
+  body.present .pres-body .hk-chip{ font-size:.8em; padding:2px 12px 3px; }
+  body.present .pres-body .cpy{ display:none !important; }
+  /* metrics: 投影で数値が主役 */
+  body.present .pres-body .metrics{ grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:20px; margin:0; }
+  body.present .pres-body .mcard{ padding:18px 22px; border-top-width:5px; border-radius:14px; }
+  body.present .pres-body .mlab{ font-size:19px; margin-bottom:8px; }
+  body.present .pres-body .mval{ font-size:clamp(38px,3.6vw,60px); line-height:1.1; }
+  /* 図: 画面いっぱい */
+  body.present .pres-body .figbox{ position:static !important; height:100%; display:grid;
+    grid-template-rows:auto 1fr auto auto; gap:14px; margin:0; }
+  body.present .pres-body .zoomrow{ display:none; }
+  body.present .pres-body .chart-wrap{ height:100% !important; max-width:none !important; margin:0; }
+  body.present .pres-body .panel{ padding:16px 20px; border-radius:14px; }
+  body.present .pres-body .panel .qbtn{ font-size:19px; padding:8px 20px; }
+  body.present .pres-body .panel .qcap, body.present .pres-body .ctl-row label.sl{ font-size:19px; }
+  body.present .pres-body .sl-out{ font-size:26px; min-width:64px; }
+  body.present .pres-body .sw{ font-size:19px; }
+  body.present .pres-body .legend{ font-size:19px; gap:26px; }
+  body.present .pres-body .cap{ font-size:18px; line-height:1.65; }
+  body.present .pres-body input[type=range]{ height:30px; }
+  /* 図とパネルの2段組(横長画面) */
+  @media(min-aspect-ratio:13/10){
+    body.present .pres-slide.has-fig .pres-body .figbox{
+      grid-template-columns:minmax(0,1fr) clamp(300px,24vw,420px);
+      grid-template-rows:1fr auto auto; column-gap:28px; }
+    body.present .pres-slide.has-fig .pres-body .chart-wrap{ grid-column:1; grid-row:1/3; }
+    body.present .pres-slide.has-fig .pres-body .panel{ grid-column:2; grid-row:1; align-self:start; }
+    body.present .pres-slide.has-fig .pres-body .metrics{ grid-column:2; grid-row:2; align-self:start;
+      grid-template-columns:1fr !important; }
+    body.present .pres-slide.has-fig .pres-body .legend{ grid-column:1/-1; grid-row:3; }
+    body.present .pres-slide.has-fig .pres-body .cap{ grid-column:1/-1; grid-row:4; }
+  }
+  /* 下部バー(進行・キー) */
+  .pres-bar{ display:none; }
+  body.present .pres-bar{ display:flex; position:fixed; left:0; right:0; bottom:0; z-index:61;
+    align-items:center; gap:18px; padding:12px 26px; background:var(--paper);
+    border-top:1px solid var(--line); font-size:17px; color:var(--ink-soft); }
+  .pres-dots{ display:flex; gap:8px; flex:1; }
+  .pres-dot{ height:6px; flex:1; border-radius:999px; background:var(--line-2); transition:.2s; }
+  .pres-dot.on{ background:var(--navy); }
+  .pres-dot.done{ background:var(--navy-mid); }
+  .pres-nav{ display:flex; gap:10px; }
+  .pres-nav button{ background:var(--subtle); border:1px solid var(--line-2); color:var(--ink);
+    border-radius:999px; padding:7px 18px; font-family:inherit; font-size:17px; font-weight:700; cursor:pointer; }
+  .pres-nav button:hover{ border-color:var(--navy-mid); color:var(--navy); }
+  .pres-count{ font-variant-numeric:tabular-nums; font-weight:700; color:var(--navy-deep); font-size:19px; }
+  .pres-hint{ font-size:15px; color:var(--ink-faint); }
+  @media(max-width:900px){ .pres-hint{ display:none } }
+
+  /* --- present 微調整(実測フィードバック) --- */
+  body.present .pres-slide.on{ grid-template-rows:auto minmax(0,1fr); }
+  body.present .pres-body{ display:flex; flex-direction:column; }
+  body.present .pres-body > *{ flex:none; }
+  body.present .pres-body > .figbox{ flex:1 1 auto; min-height:0; }
+  /* 表紙(1枚目)はリードを大きく中央に */
+  body.present .pres-slide:first-child .pres-body{ justify-content:center; }
+  body.present .pres-slide:first-child .lead{ font-size:clamp(24px,2.1vw,38px); line-height:1.75;
+    color:var(--ink); max-width:44em; }
+  /* ステッパー: 説明モードでは全手を読ませる(薄さを抑える) */
+  body.present .pres-body .step{ opacity:.62; }
+  body.present .pres-body .step.on{ opacity:1; }
+  body.present .pres-body .steps{ display:grid; gap:6px; }
+  /* metrics が縦に溢れるとき: 横並びに戻す */
+  @media(min-aspect-ratio:13/10){
+    body.present .pres-slide.has-fig .pres-body .metrics{ grid-template-columns:1fr !important; gap:12px; }
+    body.present .pres-slide.has-fig .pres-body .mval{ font-size:clamp(30px,2.6vw,44px); }
+    body.present .pres-slide.has-fig .pres-body .mlab{ font-size:17px; }
+    body.present .pres-slide.has-fig .pres-body .mcard{ padding:12px 16px; }
+  }
+  /* 答え・ポイントは中央に大きく */
+  body.present .pres-slide:has(.ansbar) .pres-body,
+  body.present .pres-slide:has(.callout) .pres-body{ justify-content:center; }
+  body.present .pres-body .ansbar{ font-size:1.25em; }
+
+  /* --- present: 右列(操作+指標)が多いページでも切れないように --- */
+  @media(min-aspect-ratio:13/10){
+    body.present .pres-slide.has-fig .pres-body .figbox{
+      grid-template-rows:minmax(0,1fr) auto auto; align-items:stretch; }
+    body.present .pres-slide.has-fig .pres-body .panel{
+      grid-row:1; align-self:stretch; overflow:auto; }
+    body.present .pres-slide.has-fig .pres-body .metrics{
+      grid-row:1; grid-column:3; align-self:stretch; overflow:auto; }
+    /* 右を2列(操作 / 指標)にして縦積みを断つ */
+    body.present .pres-slide.has-fig .pres-body .figbox{
+      grid-template-columns:minmax(0,1fr) clamp(230px,17vw,330px) clamp(200px,15vw,290px); }
+    body.present .pres-slide.has-fig .pres-body .chart-wrap{ grid-column:1; grid-row:1; }
+    body.present .pres-slide.has-fig .pres-body .legend{ grid-column:1/-1; grid-row:2; }
+    body.present .pres-slide.has-fig .pres-body .cap{ grid-column:1/-1; grid-row:3; }
+    body.present .pres-slide.has-fig .pres-body .mval{ font-size:clamp(28px,2.3vw,40px); }
+    body.present .pres-slide.has-fig .pres-body .mcard{ padding:11px 14px; }
+    body.present .pres-slide.has-fig .pres-body .mlab{ font-size:16px; margin-bottom:5px; }
+  }
+  /* 狭い/縦長の画面では従来どおり縦積み(スクロール可) */
+  body.present .pres-body .figbox{ overflow:hidden; }
+
+  /* --- present: 操作パネル内で数値読み出しが切れないように --- */
+  body.present .pres-body .ctl-row{ display:grid; grid-template-columns:1fr auto; gap:6px 12px; align-items:center; }
+  body.present .pres-body .ctl-row label.sl{ grid-column:1; grid-row:1; }
+  body.present .pres-body .ctl-row .sl-out{ grid-column:2; grid-row:1; min-width:0; white-space:nowrap; }
+  body.present .pres-body .ctl-row input[type=range]{ grid-column:1/-1; grid-row:2; width:100%; }
+
+  /* ===== PRESENT THEME (v6) — 書体・配色・動くアイコン ===================
+     地の文 = 游教科書体 横用 ボールド（大きく・太く・読ませる）
+     強調   = 凸版文久見出しゴシック EB（数と用語だけ立てる）
+     配色   = ディープティール × 生成り × 琥珀（クールで温かい）
+     ==================================================================== */
+  body.present{
+    --p-bg:#faf7f0;        /* 生成り(温かい紙) */
+    --p-bg2:#f3eee4;
+    --p-card:#fffdf8;      /* ほぼ白の紙 */
+    --p-ink:#1d3138;       /* 深い藍緑(黒より柔らかい) */
+    --p-ink2:#4a6068;
+    --p-teal:#276173;      /* ディープティール */
+    --p-teal-l:#3c8296;
+    --p-amber:#b3721a;     /* 琥珀(温かみの差し色) */
+    --p-terra:#a8452c;     /* テラコッタ(注意) */
+    --p-line:#e3dbca;
+    --p-tint:#e5eef0;      /* ティールの淡面 */
+    --p-tint-bd:#c4dbe1;
+    --p-amber-tint:#f6ecd8;
+  }
+  body.present .pres-stage{ background:
+    radial-gradient(1200px 700px at 78% -14%, rgba(39,97,115,.10), transparent 58%),
+    radial-gradient(900px 560px at -6% 4%, rgba(179,114,26,.09), transparent 55%),
+    var(--p-bg); }
+
+  /* --- 書体 --- */
+  body.present .pres-body,
+  body.present .pres-body p,
+  body.present .pres-body li,
+  body.present .pres-body .exbody,
+  body.present .pres-body .snote{
+    font-family:"YuKyokasho Yoko","游教科書体 横用","YuKyokasho","游教科書体",
+                "Hiragino Mincho ProN",serif;
+    font-weight:700;
+    color:var(--p-ink);
+    letter-spacing:.012em;
+  }
+  body.present .pres-h,
+  body.present .pres-kick,
+  body.present .pres-body b,
+  body.present .pres-body strong,
+  body.present .pres-body .mlab,
+  body.present .pres-body .mval,
+  body.present .pres-body .expill,
+  body.present .pres-body .extime,
+  body.present .pres-body .anspill,
+  body.present .pres-body .callout .ttl,
+  body.present .pres-body .qbtn,
+  body.present .pres-body .sl-out,
+  body.present .pres-count, body.present .pres-nav button{
+    font-family:"Toppan Bunkyu Midashi Gothic StdN","凸版文久見出しゴシック",
+                "Hiragino Sans","Zen Kaku Gothic New",sans-serif;
+    font-weight:800;
+  }
+  body.present .pres-body b, body.present .pres-body strong{ color:var(--p-teal); }
+  /* 教科書体は数字が細いので、数式と数値だけ欧文セリフに寄せる */
+  body.present .pres-body .katex{ font-size:1.2em; }
+
+  /* --- 配色の当て込み --- */
+  body.present .pres-h{ color:var(--p-ink); }
+  body.present .pres-kick{ background:var(--p-teal); color:#fffdf8; border:none;
+    box-shadow:0 2px 10px rgba(39,97,115,.28); }
+  body.present .pres-body .exbox{ background:var(--p-card); border-color:var(--p-tint-bd); }
+  body.present .pres-body .exbox .exhead{ background:var(--p-tint); }
+  body.present .pres-body .expill{ background:var(--p-teal); color:#fffdf8; }
+  body.present .pres-body .extime{ background:var(--p-card); border-color:var(--p-tint-bd); color:var(--p-teal); }
+  body.present .pres-body .fbox, body.present .pres-body .panel,
+  body.present .pres-body .mcard{ background:var(--p-card); border-color:var(--p-line); }
+  body.present .pres-body .mcard{ border-top-color:var(--p-teal); }
+  body.present .pres-body .mcard.hl{ background:var(--p-tint); border-color:var(--p-tint-bd); }
+  body.present .pres-body .mcard.pk{ background:var(--p-amber-tint); border-color:#e8d4ad;
+    border-top-color:var(--p-amber); }
+  body.present .pres-body .mcard.pk .mval{ color:var(--p-terra); }
+  body.present .pres-body .mval{ color:var(--p-teal); }
+  body.present .pres-body .mlab{ color:var(--p-ink2); }
+  body.present .pres-body .step.on{ background:var(--p-tint); border-color:var(--p-tint-bd); }
+  body.present .pres-body .step .sno{ background:var(--p-card); border-color:var(--p-line); color:var(--p-ink2); }
+  body.present .pres-body .step.on .sno{ background:var(--p-teal); border-color:var(--p-teal); color:#fffdf8; }
+  body.present .pres-body .step .snote{ color:var(--p-ink2); }
+  body.present .pres-body .ansbar{ background:var(--p-amber-tint); border-color:#e8d4ad; }
+  body.present .pres-body .anspill{ background:var(--p-amber); color:#fffdf8; }
+  body.present .pres-body .callout{ background:var(--p-card); border-color:var(--p-line); }
+  body.present .pres-body .callout.navy{ background:var(--p-tint); border-color:var(--p-tint-bd); }
+  body.present .pres-body .callout .ico{ color:var(--p-teal); }
+  body.present .pres-body .callout .ttl{ color:var(--p-teal); }
+  body.present .pres-body .qbtn{ background:var(--p-card); border-color:var(--p-line); color:var(--p-ink); }
+  body.present .pres-body .qbtn.active{ background:var(--p-teal); border-color:var(--p-teal); color:#fffdf8; }
+  body.present .pres-body .sl-out{ color:var(--p-teal); }
+  body.present .pres-body .cap, body.present .pres-body .legend{ color:var(--p-ink2); }
+  body.present .pres-body input[type=range]{ accent-color:var(--p-teal); }
+  body.present .pres-body .sw input:checked + .track{ background:var(--p-teal); }
+  body.present .pres-body .hk-chip{ background:var(--p-amber-tint); border-color:#e8d4ad; color:#8a5a12; }
+  body.present .pres-bar{ background:var(--p-card); border-top-color:var(--p-line); color:var(--p-ink2); }
+  body.present .pres-dot{ background:var(--p-line); }
+  body.present .pres-dot.on{ background:var(--p-teal); }
+  body.present .pres-dot.done{ background:var(--p-teal-l); }
+  body.present .pres-nav button{ background:var(--p-bg2); border-color:var(--p-line); color:var(--p-ink); }
+  body.present .pres-nav button:hover{ border-color:var(--p-teal); color:var(--p-teal); }
+  body.present .pres-count{ color:var(--p-teal); }
+
+  /* --- 動くアイコン(kicker の左に置く小飾り) --- */
+  .pres-ico{ width:26px; height:26px; flex:none; }
+  .pres-ico *{ transform-box:fill-box; transform-origin:center; }
+  @keyframes pi-walk{ 0%{transform:translateX(0) translateY(0)} 25%{transform:translateX(3px) translateY(-3px)}
+    50%{transform:translateX(6px) translateY(1px)} 75%{transform:translateX(9px) translateY(-2px)}
+    100%{transform:translateX(0) translateY(0)} }
+  @keyframes pi-pulse{ 0%,100%{opacity:.35; transform:scale(.86)} 50%{opacity:1; transform:scale(1.06)} }
+  @keyframes pi-dash{ to{ stroke-dashoffset:-28 } }
+  @keyframes pi-rise{ 0%{transform:scaleY(.35)} 50%{transform:scaleY(1)} 100%{transform:scaleY(.35)} }
+  @keyframes pi-spin{ to{ transform:rotate(360deg) } }
+  .pi-walk{ animation:pi-walk 2.4s ease-in-out infinite; }
+  .pi-pulse{ animation:pi-pulse 1.9s ease-in-out infinite; }
+  .pi-dash{ stroke-dasharray:6 5; animation:pi-dash 1.4s linear infinite; }
+  .pi-rise{ animation:pi-rise 2.1s ease-in-out infinite; }
+  .pi-rise2{ animation:pi-rise 2.1s ease-in-out infinite .25s; }
+  .pi-rise3{ animation:pi-rise 2.1s ease-in-out infinite .5s; }
+  .pi-spin{ animation:pi-spin 7s linear infinite; }
+  @media (prefers-reduced-motion:reduce){ .pres-ico *{ animation:none !important } }
+
+  /* ===== PRESENT PALETTES (4種・全て validate_palette 全PASS) ===== */
+  body.present[data-ptheme="shiro"]{
+    --p-bg:#faf7f0; --p-bg2:#f3eee4; --p-card:#fffdf8;
+    --p-ink:#1d3138; --p-ink2:#4a6068;
+    --p-teal:#276173; --p-teal-l:#3c8296;
+    --p-amber:#b3721a; --p-terra:#a8452c;
+    --p-line:#e3dbca; --p-tint:#e5eef0; --p-tint-bd:#c4dbe1;
+    --p-amber-tint:#f6ecd8;
+    --k-main:#0072a0; --k-second:#d03a22; --k-warn:#b8860b;
+    --k-ok:#12876e; --k-accent:#7546b5; --k-deep:#22505f;
+    --k-gray:#8a9aa2; --k-tick:#5b6f78;
+    --k-paper:#fffdf8; --k-subtle:#f3eee4; --k-line:#e3dbca; --k-line2:#c4dbe1;
+    --k-ink:#1d3138; --k-inksoft:#4a6068; --k-navy:#276173; --k-navymid:#3c8296;
+    --k-tint:#e5eef0; --k-tintbd:#c4dbe1;
+  }
+  body.present[data-ptheme="aizumi"]{
+    --p-bg:#f7f4ee; --p-bg2:#efeade; --p-card:#fffefb;
+    --p-ink:#1a2230; --p-ink2:#4c5769;
+    --p-teal:#2f5bc4; --p-teal-l:#5878d6;
+    --p-amber:#a8790a; --p-terra:#d0341f;
+    --p-line:#e0d9c9; --p-tint:#e9edfa; --p-tint-bd:#c8d3f2;
+    --p-amber-tint:#f7eed7;
+    --k-main:#2f5bc4; --k-second:#d0341f; --k-warn:#a8790a;
+    --k-ok:#0e8a6e; --k-accent:#8b3fbf; --k-deep:#24408c;
+    --k-gray:#8b91a0; --k-tick:#5b6478;
+    --k-paper:#fffefb; --k-subtle:#efeade; --k-line:#e0d9c9; --k-line2:#c8d3f2;
+    --k-ink:#1a2230; --k-inksoft:#4c5769; --k-navy:#2f5bc4; --k-navymid:#5878d6;
+    --k-tint:#e9edfa; --k-tintbd:#c8d3f2;
+  }
+  body.present[data-ptheme="mori"]{
+    --p-bg:#f6f5ef; --p-bg2:#eeeee4; --p-card:#fffefa;
+    --p-ink:#1c2b24; --p-ink2:#4a5c52;
+    --p-teal:#0b8a63; --p-teal-l:#3aa383;
+    --p-amber:#a8790a; --p-terra:#cf4a1e;
+    --p-line:#ddddcd; --p-tint:#e4f2eb; --p-tint-bd:#bfdfd0;
+    --p-amber-tint:#f7eed7;
+    --k-main:#0b8a63; --k-second:#cf4a1e; --k-warn:#a8790a;
+    --k-ok:#2b6fa8; --k-accent:#9a3fa8; --k-deep:#0a6349;
+    --k-gray:#8a958d; --k-tick:#556257;
+    --k-paper:#fffefa; --k-subtle:#eeeee4; --k-line:#ddddcd; --k-line2:#bfdfd0;
+    --k-ink:#1c2b24; --k-inksoft:#4a5c52; --k-navy:#0b8a63; --k-navymid:#3aa383;
+    --k-tint:#e4f2eb; --k-tintbd:#bfdfd0;
+  }
+  body.present[data-ptheme="yoru"]{
+    --p-bg:#141821; --p-bg2:#1c2130; --p-card:#1b202b;
+    --p-ink:#e9edf5; --p-ink2:#a8b2c4;
+    --p-teal:#4ea8de; --p-teal-l:#79c2ee;
+    --p-amber:#e0a52e; --p-terra:#f0768f;
+    --p-line:#2b3242; --p-tint:#1e2a3a; --p-tint-bd:#38485f;
+    --p-amber-tint:#2e2618;
+    --k-main:#4390d2; --k-second:#e14d79; --k-warn:#c08512;
+    --k-ok:#16a88f; --k-accent:#9273e6; --k-deep:#dbe8f8;
+    --k-gray:#7f8798; --k-tick:#9aa6bb;
+    --k-paper:#1b202b; --k-subtle:#1c2130; --k-line:#2b3242; --k-line2:#38485f;
+    --k-ink:#e9edf5; --k-inksoft:#a8b2c4; --k-navy:#4ea8de; --k-navymid:#79c2ee;
+    --k-tint:#1e2a3a; --k-tintbd:#38485f;
+  }
+
+  /* 夜テーマ: 影と面を暗い側に寄せる */
+  body.present[data-ptheme="yoru"] .pres-stage{ background:
+    radial-gradient(1200px 700px at 78% -14%, rgba(78,168,222,.13), transparent 58%),
+    radial-gradient(900px 560px at -6% 4%, rgba(224,165,46,.08), transparent 55%),
+    var(--p-bg); }
+  body.present[data-ptheme="yoru"] .pres-kick{ color:#0d1219; }
+  body.present[data-ptheme="yoru"] .pres-body .expill,
+  body.present[data-ptheme="yoru"] .pres-body .anspill,
+  body.present[data-ptheme="yoru"] .pres-body .step.on .sno,
+  body.present[data-ptheme="yoru"] .pres-body .qbtn.active{ color:#0d1219; }
+  body.present[data-ptheme="yoru"] .pres-body .mcard.pk .mval{ color:var(--p-terra); }
+  body.present[data-ptheme="yoru"] .pres-body .hk-chip{ background:var(--p-amber-tint);
+    border-color:#4a3d1e; color:#e8bd63; }
+
+  /* 配色ピッカー(説明モードの下部バー) */
+  .pres-pal{ display:flex; align-items:center; gap:8px; margin-right:4px; }
+  .pres-pal .pl{ font-size:14px; color:var(--p-ink2); }
+  .pres-swatch{ width:30px; height:30px; border-radius:50%; border:2px solid transparent;
+    cursor:pointer; padding:0; position:relative; box-shadow:0 1px 3px rgba(0,0,0,.18); transition:.14s; }
+  .pres-swatch:hover{ transform:translateY(-2px); }
+  .pres-swatch.on{ border-color:var(--p-ink); box-shadow:0 0 0 2px var(--p-card),0 2px 8px rgba(0,0,0,.25); }
+  .pres-swatch i{ position:absolute; inset:3px; border-radius:50%; display:block; }
+
+  /* 夜: 凡例・キャプション・軸まわりを暗面向けに持ち上げる */
+  body.present[data-ptheme="yoru"] .pres-body .legend,
+  body.present[data-ptheme="yoru"] .pres-body .cap{ color:#b9c4d6; }
+  body.present[data-ptheme="yoru"] .pres-body .mlab{ color:#aab6c9; }
+  body.present[data-ptheme="yoru"] .pres-body .panel,
+  body.present[data-ptheme="yoru"] .pres-body .mcard{ background:#1b202b; }
+  body.present[data-ptheme="yoru"] .pres-body .sw .track{ background:#3a4257; }
+
+  /* 夜: パネル内の文字を暗面向けに(トグル説明・スライダ見出し・クイック名) */
+  body.present[data-ptheme="yoru"] .pres-body .sw,
+  body.present[data-ptheme="yoru"] .pres-body .qcap,
+  body.present[data-ptheme="yoru"] .pres-body .ctl-row label.sl{ color:#cbd5e6; }
+  body.present[data-ptheme="yoru"] .pres-body .qbtn{ background:#232a38; color:#dfe6f2; border-color:#3a4257; }
+  body.present[data-ptheme="yoru"] .pres-body .qbtn.active{ background:var(--p-teal); border-color:var(--p-teal); }
+  body.present[data-ptheme="yoru"] .pres-body .sw .track{ background:#3a4257; }
 </style>
 
 </head>
-<body>
+<body data-ptheme="shiro">
 <!-- ============================================================================
   TEMPLATE-SERIES — シリーズ（講義連動）用の教材ページ雛形。これは完全に動く作例
   （スペクトル定理）で、そのまま scaffold を兼ねる。新規ページの作り方:
@@ -250,93 +802,109 @@
   単発（非シリーズ・統計など）の教材は template.html を使う。詳細は reference/series-orchestration.md。
   ============================================================================ -->
 <!-- admin toggle: reveal/hide the LaTeX copy buttons (hidden by default for presentation) -->
+<button id="pres-toggle" class="pres-toggle" title="説明モード（投影・収録用）">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+  <span>説明</span>
+</button>
+<button id="theme-toggle" class="theme-toggle" title="ライト／ダークの切り替え">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  <span id="theme-label">ダーク</span>
+</button>
 <button id="admin-toggle" class="admin-toggle" aria-pressed="false" title="管理者モード：数式の LaTeX コピーボタンを表示／非表示（スライド作成用）">
   <span class="dot"></span>
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 8-4 4 4 4M15 8l4 4-4 4"/></svg>
   <span>LaTeX</span>
 </button>
 <main class="page">
-  <div class="kicker"><span class="badge">夏期講習 第2回 ・ 2-1</span> 確率微分方程式への道</div>
-  <h1>次数の仕分け ― どの項が残るか</h1>
-  <p class="lead">dW は √dt の大きさをもつ。だから項を「dt の何乗ぶんか」で仕分けると、1 次より高い項は消え、二乗 (dW)²=dt だけが dt と同じ大きさで残る。これが伊藤の掛け算表になる。</p>
+  <div class="kicker"><span class="badge">2日目後半 ・ S4-7〜9</span><span class="badge pk">例題 6分</span> 確率微分方程式</div>
+  <h1>六つの量を、Δt の次数でふるいにかける</h1>
+  <p class="lead">ΔW は Δt の 1/2 次。掛け算は次数の足し算。1次の壁の左に残るのは、三つだけである。</p>
 
   <div class="callout navy intro">
     <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></span>
-    <div style="flex:1; min-width:200px"><p class="ttl">次数のふるい ― どの項が残るか</p><p>なぜ dW は √dt の大きさをもつのか、なぜ (dW)² だけが dt と同じ位数で残るのか。第1回の (dW)²=dt から出発し、位数の数え方から伊藤の掛け算表まで、基礎から説明する。</p></div>
+    <div style="flex:1; min-width:200px"><p class="ttl">次数（オーダー） — 今日いちばん使う発想</p><p>Δt→0 では、どの量も 0 に向かう。行き先ではなく、消える速さを比べる。その測り方を一から積む。</p></div>
     <button class="btn-primary" id="open-basics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>基礎解説をひらく</button>
   </div>
 
-  <details>
-    <summary>問題</summary>
-    <div class="d-body">
-      <p>ブラウン運動の増分 ΔW は √Δt の大きさをもつ（第1回の帰結）。各項 Δt, ΔW, (ΔW)², Δt·ΔW, (ΔW)³, (Δt)² を「Δt の何乗ぶんか（位数）」で分類せよ。Δt→0 のとき、dt と同じ大きさ（位数 1）で残る項はどれか。</p>
-      <div class="mf"><span class="mf-math" id="q-x" data-latex=""></span><button class="cpy" data-from="q-x" aria-label="LaTeXをコピー"></button></div>
-      <p style="color:var(--ink-soft)">ヒント：ΔW〜√Δt なので、ΔW を p 乗した項の位数は p/2、Δt は位数 1。dt に対する大きさは Δt の（位数 − 1）乗で、位数が 1 を超える項は Δt→0 で 0 に消える。</p>
+  <h2><span class="bar"></span>何をふるい分けるのか — テイラー展開に並ぶ六つの量</h2>
+  <p>次のページでは、関数の変化を 2 次までのテイラー展開で追う。 <button class="hk-chip" data-hk="taylor2"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>2次までのテイラー展開</button> そこに現れるのが、増分 Δt と ΔW の積と累乗 — Δt、ΔW、(ΔW)²、ΔtΔW、(Δt)²、(ΔW)³ である。Δt→0 の極限で効く量だけを拾いたい。判定の基準はただ一つ、Δt の次数である。</p>
+  <div class="callout">
+    <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span>
+    <div><p class="ttl">道具は二つだけ</p><p>ΔW の大きさは (Δt)<sup>1/2</sup>（前ページの結論）。積の次数は指数の足し算。 <button class="hk-chip" data-hk="mulorder"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>積の次数は足し算</button> この二つで、六つ全部の次数が決まる。</p></div>
+  </div>
+
+  <div class="exbox">
+    <div class="exhead"><span class="expill">例題</span><span class="extime">6分</span><span style="font-size:13px;color:var(--navy-deep);font-weight:700">六つの量のふるい分け</span></div>
+    <div class="exbody">
+      <p>ブラウン運動の増分 ΔW は、Δt の 1/2 次の大きさをもつとする。次の六つの量を O<sub>p</sub>((Δt)<sup>r</sup>) の形で表し、それぞれの次数 r を求めよ。さらに「1次以下の量」と「1次を超える量」に分類せよ。</p>
+      <div class="mf"><span class="mf-math" id="q-list" data-latex=""></span><button class="cpy" data-from="q-list" aria-label="LaTeXをコピー"></button></div>
+      <p style="font-size:12.5px;color:var(--ink-soft);margin:6px 0 0">記号 O<sub>p</sub>((Δt)<sup>r</sup>) は「典型的な大きさが (Δt)<sup>r</sup> 程度」を表す。</p>
     </div>
-  </details>
-
-  <h2><span class="bar"></span>考え方</h2>
-  <div class="fbox">
-    <div class="frow"><span class="flab">1 歩の揺れ（位数 ½）</span><span class="fmath" id="f-scale" data-latex=""></span><button class="cpy" data-from="f-scale" aria-label="LaTeXをコピー"></button></div>
-    <div class="frow"><span class="flab">二乗（位数 1・残る）</span><span class="fmath" id="f-keep" data-latex=""></span><button class="cpy" data-from="f-keep" aria-label="LaTeXをコピー"></button></div>
-    <div class="frow"><span class="flab">消える（位数 &gt; 1）</span><span class="fmath" id="f-drop" data-latex=""></span><button class="cpy" data-from="f-drop" aria-label="LaTeXをコピー"></button></div>
-    <div class="frow"><span class="flab">伊藤の掛け算表</span><span class="fmath" id="f-table" data-latex=""></span><button class="cpy" data-from="f-table" aria-label="LaTeXをコピー"></button></div>
-    <div class="frow"><span class="flab">いまの大きさ（実測）</span><span class="fmath" id="f-live" data-latex=""></span><button class="cpy" data-from="f-live" aria-label="LaTeXをコピー"></button></div>
   </div>
 
-  <div class="callout navy" style="margin-top:16px">
-    <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M13 5l7 7-7 7"/></svg></span>
-    <div><p class="ttl">高校から大学へ</p><p>高校では、多項式や近似で「何次の項か」を比べ、高次の項を小さいとみて落とす。大学では同じ見方を確率の増分にあてはめ、dW〜√dt の位数で項を仕分ける。生き残る積の規則をまとめたものが、伊藤の掛け算表である。</p></div>
-  </div>
-
-  <h2><span class="bar"></span>インタラクティブ図</h2>
-  <p>各項を位数（Δt の指数）の小さい順に並べ、dt に対する大きさ（Δt の（位数 − 1）乗）を棒の高さで示す。刻み Δt を小さくすると、位数 1 の Δt と (ΔW)² は基準線 1 に残り、位数が 1 を超える Δt·ΔW・(ΔW)³・(Δt)² は 0 へ沈む（暖色）。位数 ½ の ΔW は基準より上へ伸びる。</p>
-  <div class="figbox" id="fig2d">
-  <div class="zoomrow"><button class="fig-zoom" data-fig="fig2d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>拡大して見る</button></div>
+  <h2><span class="bar"></span>動かして見る — カードが壁の左右に落ちる</h2>
+  <p>横軸は次数 r の数直線。六つの量のカードを、それぞれ自分の次数の位置に落としていく。着地が壁の左なら Δt→0 でも効き、右なら消える。下の解説を一手進めるごとに、カードが一枚落ちる。「実際の大きさ」に切り替えると、Δt を細かくしたとき各量がどれだけ速く沈むかを対数の棒で比べられる。</p>
+  <div class="figbox" id="fig-main">
+  <div class="zoomrow"><button class="fig-zoom" data-fig="fig-main"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>拡大して見る</button></div>
   <div class="panel">
-    <div class="ctl-row">
-      <label class="sl">刻み Δt</label>
-      <input type="range" id="nsl" min="0" max="5" step="1" value="2" aria-label="刻み Δt。小さくすると位数が高い項が消える">
-      <span class="sl-out" id="out">0.1</span>
-    </div>
     <div class="qrow">
-      <span class="qcap">例：</span>
-      <button class="qbtn qa" data-i="0">0.5</button>
-      <button class="qbtn qa active" data-i="2">0.1</button>
-      <button class="qbtn qa" data-i="5">0.01</button>
+      <span class="qcap">見る：</span>
+      <button class="qbtn mode active" data-mode="sieve">ふるいに落とす</button>
+      <button class="qbtn mode" data-mode="size">実際の大きさ</button>
+      <span style="flex:1"></span>
+      <button class="qbtn" id="drop-all">六つまとめて落とす</button>
     </div>
-    <div class="switches">
-      <label class="sw"><input type="checkbox" id="t-base" checked><span class="track"></span><span>dt の基準線（大きさ 1）</span></label>
-      <label class="sw"><input type="checkbox" id="t-warm" checked><span class="track"></span><span>消える項を暖色で（位数 &gt; 1）</span></label>
+    <div class="ctl-row" id="dtrow" style="display:none; margin-top:12px">
+      <label class="sl">刻み幅 Δt = 10<sup>−k</sup></label>
+      <input type="range" id="dtk" min="1" max="6" step="1" value="3" aria-label="刻み幅Δtの指数k">
+      <span class="sl-out" id="dt-out">10<sup>−3</sup></span>
     </div>
   </div>
-
+  <div class="legend" id="leg-sieve">
+    <span><svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><rect x="1.5" y="2" width="19" height="10" rx="3" fill="#fff" stroke="#0072a0" stroke-width="2"/></svg>残る（1次以下）</span>
+    <span><svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><rect x="1.5" y="2" width="19" height="10" rx="3" fill="#fff" stroke="#8a9aa2" stroke-width="2"/></svg>消える（1次超）</span>
+    <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><line x1="2" y1="6" x2="20" y2="6" stroke="#b8860b" stroke-width="2.4" stroke-dasharray="4 3"/></svg>1次の壁</span>
+  </div>
+  <div class="legend" id="leg-size" style="display:none">
+    <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><rect x="1" y="2" width="20" height="8" fill="#0072a0"/></svg>残る三つ（r≦1）</span>
+    <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><rect x="1" y="2" width="20" height="8" fill="#8a9aa2"/></svg>消える三つ（r＞1）</span>
+    <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><line x1="2" y1="6" x2="20" y2="6" stroke="#b8860b" stroke-width="2.4" stroke-dasharray="4 3"/></svg>1次の大きさ（Δt そのもの）</span>
+  </div>
+  <div class="chart-wrap" style="height:340px"><canvas id="chart" role="img" aria-label="ふるいに落とすモードでは、次数 r の数直線の上に六つの量のカードが順に落ち、1次の壁の左に Δt と ΔW と (ΔW)² が、右に ΔtΔW と (Δt)² と (ΔW)³ が並ぶ。実際の大きさモードでは、刻み幅 Δt を 10 のマイナス k 乗として、六つの量の典型サイズを対数の棒で比較する。">六つの量が次数の数直線に落ちる図。</canvas></div>
+  <p class="cap" id="cap-main">ふるいに落とす：カードは自分の次数 r の位置に着地する。ちょうど 1 次の Δt と (ΔW)² は、壁の内側（残る側）に数える。実際の大きさ：棒の下端が典型サイズ (Δt)<sup>r</sup>。次数が高い量ほど、Δt を細かくしたとき速く沈む。</p>
   <div class="metrics">
-    <div class="mcard"><p class="mlab">刻み Δt</p><p class="mval" id="m-dt">0.1</p></div>
-    <div class="mcard hl"><p class="mlab">(ΔW)² ÷ dt（残る・位数 1）</p><p class="mval" id="m-keep">1</p></div>
-    <div class="mcard"><p class="mlab">Δt·ΔW ÷ dt ＝ √Δt（消える）</p><p class="mval" id="m-vanish">0.3</p></div>
+    <div class="mcard hl"><p class="mlab">壁の左に残った数</p><p class="mval" id="m-count">0</p></div>
+    <div class="mcard"><p class="mlab">いまの Δt</p><p class="mval" id="m-dt">10⁻³</p></div>
+    <div class="mcard pk"><p class="mlab">(ΔW)³ の典型値</p><p class="mval" id="m-w3">3.2×10⁻⁵</p></div>
+  </div>
   </div>
 
-  <div class="legend">
-    <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><rect x="4" y="2" width="14" height="8" rx="2" fill="#143150"/></svg>残る（位数 1 ＝ dt）</span>
-    <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><rect x="4" y="2" width="14" height="8" rx="2" fill="#2f5d8e"/></svg>ΔW（位数 ½・dt より上）</span>
-    <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><rect x="4" y="2" width="14" height="8" rx="2" fill="none" stroke="#c2641f" stroke-width="2"/></svg>消える（位数 &gt; 1 → 0）</span>
-    <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><line x1="1" y1="6" x2="21" y2="6" stroke="#9a8f7e" stroke-width="1.8" stroke-dasharray="4 3"/></svg>dt の基準線 1</span>
+  <h2><span class="bar"></span>解説 — 板書を一手ずつ</h2>
+  <p>使うのは指数の計算だけである。3/2 次を「消える」と言い切ってよい理由は、和にして確かめる。 <button class="hk-chip" data-hk="sumvanish"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>3/2次はなぜ消えるか</button></p>
+  <div class="steps" id="steps">
+    <div class="step"><span class="sno">1</span><div class="sbody"><div class="smath"><span id="sm1" data-latex=""></span><button class="cpy" data-from="sm1" aria-label="LaTeXをコピー"></button></div><div class="snote">基準の量。和にすると n·Δt = T で、ちょうど有限に残る。</div></div></div>
+    <div class="step"><span class="sno">2</span><div class="sbody"><div class="smath"><span id="sm2" data-latex=""></span><button class="cpy" data-from="sm2" aria-label="LaTeXをコピー"></button></div><div class="snote">前ページの結論。標準偏差が √Δt だから、1/2 次と数える。</div></div></div>
+    <div class="step"><span class="sno">3</span><div class="sbody"><div class="smath"><span id="sm3" data-latex=""></span><button class="cpy" data-from="sm3" aria-label="LaTeXをコピー"></button></div><div class="snote">二乗で次数は 2 倍。ちょうど 1 次 — 壁のぎりぎり内側に着地する。ここが要になる。</div></div></div>
+    <div class="step"><span class="sno">4</span><div class="sbody"><div class="smath"><span id="sm4" data-latex=""></span><button class="cpy" data-from="sm4" aria-label="LaTeXをコピー"></button></div><div class="snote">積の次数は指数の足し算。1 + 1/2 = 3/2 で、壁を越える。</div></div></div>
+    <div class="step"><span class="sno">5</span><div class="sbody"><div class="smath"><span id="sm5" data-latex=""></span><button class="cpy" data-from="sm5" aria-label="LaTeXをコピー"></button></div><div class="snote">指数 2。六つの中でいちばん速く消える。</div></div></div>
+    <div class="step"><span class="sno">6</span><div class="sbody"><div class="smath"><span id="sm6" data-latex=""></span><button class="cpy" data-from="sm6" aria-label="LaTeXをコピー"></button></div><div class="snote">1/2 × 3 = 3/2。これも壁の右に落ちる。</div></div></div>
   </div>
-  <div class="chart-wrap" style="height:340px"><canvas id="chart" role="img" aria-label="横軸に各項を位数の小さい順（ΔW, Δt, (ΔW)², Δt·ΔW, (ΔW)³, (Δt)²）に並べ、縦軸は dt に対する大きさ。破線が dt の基準線（高さ 1）。Δt と (ΔW)² の棒はちょうど基準線に届き、ΔW の棒は基準より上へ伸びる。Δt·ΔW と (ΔW)³ と (Δt)² の棒は暖色で、刻み Δt を小さくすると 0 へ沈む。">位数で並べた各項の、dt に対する大きさ。位数 1 が残り、位数 1 超は消える。</canvas></div>
-  <p class="cap">位数 1 の Δt・(ΔW)² だけが dt と同じ高さ（基準線 1）に残る。ΔW は位数 ½ で dt より大きい。Δt·ΔW（位数 3/2）・(ΔW)³（位数 3/2）・(Δt)²（位数 2）は、刻み Δt を小さくすると 0 へ消える。ここから (dW)²=dt, dt·dW=0, (dt)²=0 という伊藤の掛け算表が出る。</p>
+  <div class="stepctl">
+    <button class="qbtn" id="st-prev">← 戻る</button>
+    <button class="qbtn active" id="st-next">進む →</button>
+    <button class="qbtn" id="st-reset">最初から</button>
   </div>
+  <div class="ansbar" id="ansbar" style="display:none"><span class="anspill">答え</span><div>1次以下は ΔW、Δt、(ΔW)² の三つ。特に (ΔW)² がちょうど 1 次になることが重要である。</div></div>
 
   <details>
-    <summary>答え・解説</summary>
+    <summary>考え方（式のまとめ）</summary>
     <div class="d-body">
-      <div class="callout navy">
-        <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
-        <div><p class="ttl">位数 1 の Δt と (ΔW)² だけが dt と同じ大きさで残る。ΔW は位数 ½ で dt より大きい。Δt·ΔW と (ΔW)³ は位数 3/2、(Δt)² は位数 2 で、Δt→0 とともに消える。残る積の規則が、伊藤の掛け算表 (dW)²=dt, dt·dW=0, (dt)²=0 である。</p><p>まず、なぜ dW が √dt の大きさをもつのかを確かめる。 <button class="hk-chip" data-hk="why_sqrt"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>なぜ dW=√dt ？</button></p></div>
+      <div class="fbox">
+        <div class="frow"><span class="flab">基準</span><span class="fmath" id="f-base" data-latex=""></span><button class="cpy" data-from="f-base" aria-label="LaTeXをコピー"></button></div>
+        <div class="frow"><span class="flab">積の規則</span><span class="fmath" id="f-mul" data-latex=""></span><button class="cpy" data-from="f-mul" aria-label="LaTeXをコピー"></button></div>
+        <div class="frow"><span class="flab">分類</span><span class="fmath" id="f-cls" data-latex=""></span><button class="cpy" data-from="f-cls" aria-label="LaTeXをコピー"></button></div>
       </div>
-      <p>(ΔW)² が dt と同じ位数になるのは、ΔW〜√Δt の二乗がちょうど Δt の大きさだからである。個々の (ΔW)² は χ² のように散らばるが、平均は Δt になる。 <button class="hk-chip" data-hk="same_order"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>(ΔW)² が dt と同位数 ？</button></p>
-      <p>Δt·ΔW が消えるのは、その大きさが Δt·√Δt（＝Δt の 3/2 乗）、位数 3/2 だからである。dt で割ると √Δt となり、Δt→0 で 0 に落ちる。(Δt)² も位数 2 でさらに速く消える。 <button class="hk-chip" data-hk="dtdw_vanish"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>dt·dW が消える理由 ？</button></p>
-      <p>この (dW)²=dt は、第1回で見た二次変分 Σ(ΔW)²=T の言いかえである。二乗の和が時間 T に等しくなること自体が、微小形で (dW)²=dt と書ける正体である。 <button class="hk-chip" data-hk="quad_var_link"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>第1回の二次変分との関係 ？</button></p>
+      <p style="margin-top:10px">壁の左に残った Δt、ΔW、(ΔW)² の三つだけを使って、次のページで連鎖律を作り直す。それが伊藤の公式である。(ΔW)² の行き先が Δt であること（前ページの二次変分）と合わせると、公式の形まで一本道になる。</p>
     </div>
   </details>
 
@@ -348,12 +916,12 @@
   </div>
 
   <hr class="div">
-  <p class="foot">残るのは (dW)²=dt だけ。次はこの掛け算表を、テイラー展開に代入して伊藤の公式をつくる。</p>
+  <p class="foot">壁の左に残るのは Δt、ΔW、(ΔW)² の三つ。この三つだけで連鎖律を作り直す。</p>
 
   <nav class="sernav" aria-label="ページ送り">
-    <a class="sn-prev" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>一覧へ</a>
+    <a class="sn-prev" href="ito_correction.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>前：二次の項が生き残る</a>
     <a class="sn-up" href="index.html">一覧へ</a>
-    <a class="sn-next" href="ito_formula.html">次：伊藤の公式（テイラー2次＋(dW)²=dt）<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <a class="sn-next" href="ito_formula.html">次：伊藤の公式<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
   </nav>
 </main>
 
@@ -361,35 +929,61 @@
 <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
   <div class="modal">
     <div class="modal-head">
-      <div><p class="mh-k">基礎解説</p><h2 id="modal-title">次数のふるい ― どの項が残るか</h2></div>
+      <div><p class="mh-k">基礎解説</p><h2 id="modal-title">次数（オーダー） — どちらが先に消えるかだけを見る</h2></div>
       <button class="modal-close" id="modal-close" aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     </div>
     <div class="modal-body">
-      <h3>1. dW の大きさは √dt</h3>
-      <p>第1回で見たように、時間 Δt の間のブラウン運動の増分 ΔW は N(0,Δt) に従う。平均は 0、分散は Δt だから、ばらつき（標準偏差）は √Δt になる。つまり dW の典型的な大きさは dt ではなく √dt である。Δt を小さくするほど、√Δt は Δt よりゆっくりしか小さくならない。</p>
-      <div class="mf"><span class="mf-math" id="fm-scale" data-latex=""></span><button class="cpy" data-from="fm-scale" aria-label="LaTeXをコピー"></button></div>
-      <div class="mnote">1 歩の揺れが √Δt。この「½ 乗」が、あとで (dW)² を dt の位数へ落とす鍵になる。</div>
+      <h3>1. 行き先はみな 0。区別は「消える速さ」にある</h3>
+      <p>Δt→0 のとき、√Δt も Δt も (Δt)² も、すべて 0 に向かう。行き先だけを見ても区別できない。そこで比を取る。比が 0 に向かうなら、分子のほうが速く消える。(Δt)<sup>r</sup> の指数 r をその量の次数と呼び、r が大きいほど速く消える。</p>
+      <div class="mf"><span class="mf-math" id="fm-ord" data-latex=""></span><button class="cpy" data-from="fm-ord" aria-label="LaTeXをコピー"></button></div>
+      <div class="mnote">(Δt)² は Δt より一段速く消える — 比を取れば Δt が残るからである。次数は、この比較を指数ひとつで済ませる記法になっている。</div>
 
-      <h3>2. 位数で仕分ける ― 高位の項は消える</h3>
-      <p>各項の大きさを Δt の何乗（位数 p）で数える。ΔW〜√Δt なので、ΔW を p 乗した項の位数は p/2、Δt は位数 1。dt に対する大きさは Δt の（p − 1）乗で、位数 p が 1 を超える項は Δt→0 で 0 に消える。下は dt を基準（=1）にとった各項の大きさで、両対数でみると位数の高い項ほど急に落ちる。</p>
-      <div class="mf"><span class="mf-math" id="fm-order" data-latex=""></span><button class="cpy" data-from="fm-order" aria-label="LaTeXをコピー"></button></div>
-      <div class="legend" style="margin-top:2px">
-        <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><line x1="1" y1="6" x2="21" y2="6" stroke="#143150" stroke-width="2.6"/></svg>(ΔW)²/dt（位数 1・平均 1・残る）</span>
-        <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><path d="M1 3 Q11 8 21 10" fill="none" stroke="#c2641f" stroke-width="2.4"/></svg>Δt·dW/dt=√Δt（位数 3/2）</span>
-        <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><line x1="1" y1="2" x2="21" y2="11" stroke="#b45309" stroke-width="2" stroke-dasharray="4 3"/></svg>(Δt)²/dt=Δt（位数 2）</span>
+      <h3>2. 動かして見る — 四本の曲線が沈む速さ</h3>
+      <p>スライダで Δt を 0 へ送る。(Δt)<sup>1/2</sup>、Δt、(Δt)<sup>3/2</sup>、(Δt)² は同じ 0 へ向かうが、沈む速さがまるで違う。</p>
+      <div class="ctl-row" style="margin-top:8px">
+        <label class="sl">刻み幅 Δt</label>
+        <input type="range" id="kk" min="0.02" max="1" step="0.02" value="0.30" aria-label="刻み幅Δt">
+        <span class="sl-out" id="kk-out">0.30</span>
       </div>
-      <div class="chart-wrap" style="height:auto; max-width:360px; margin:2px auto 0"><canvas id="m-chart" role="img" aria-label="横軸が刻み Δt（右ほど小さい・対数）、縦軸が dt に対する大きさ（対数）。(ΔW)²/dt は 1 のまま水平で残り、Δt·dW/dt=√Δt はゆるやかに、(Δt)²/dt=Δt は急に、右へ向かって 0 へ落ちる。">両対数で見た各項の大きさ。位数 1 は水平、位数が高いほど急に 0 へ。</canvas></div>
-      <div class="mnote">水平のまま残るのは位数 1 の (ΔW)² だけ。位数が高い項ほど、刻むほど速く消える。</div>
+      <div class="legend" style="margin-top:2px">
+        <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><line x1="1" y1="6" x2="21" y2="6" stroke="#0072a0" stroke-width="2.8"/></svg>(Δt)<sup>1/2</sup>：1/2次</span>
+        <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><line x1="1" y1="6" x2="21" y2="6" stroke="#b8860b" stroke-width="2.4"/></svg>Δt：1次</span>
+        <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><line x1="1" y1="6" x2="21" y2="6" stroke="#7546b5" stroke-width="2.4"/></svg>(Δt)<sup>3/2</sup>：3/2次</span>
+        <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><line x1="1" y1="6" x2="21" y2="6" stroke="#8a9aa2" stroke-width="2.4"/></svg>(Δt)²：2次</span>
+      </div>
+      <div class="chart-wrap" style="height:290px"><canvas id="m-chart" role="img" aria-label="横軸を刻み幅Δt、縦軸を値として、Δtの1/2乗・1乗・3/2乗・2乗の4本の曲線を重ねた図。ガイド線上の点の値を読むと、次数が高い曲線ほど0の近くで速く沈むことが分かる。">次数ごとの消える速さを比べる図。</canvas></div>
+      <div class="mnote">Δt=0.10 で読むと 0.316・0.100・0.032・0.010。指数が 1/2 増えるごとに、値は √10 ≈ 3.16 分の 1 になる。</div>
 
-      <h3>3. 伊藤の掛け算表</h3>
-      <p>この仕分けをまとめると、dt と dW の積の表ができる。dt·dt と dt·dW は位数が 2 と 3/2 で消え、dW·dW だけが位数 1 で dt として残る。ふつうの微積では (dx)² を捨てるが、確率の世界ではこの (dW)²=dt が残るのが決定的な違いである。</p>
-      <div class="mf"><span class="mf-math" id="fm-table" data-latex=""></span><button class="cpy" data-from="fm-table" aria-label="LaTeXをコピー"></button></div>
-      <div style="max-width:440px; margin:4px auto 0"><canvas id="m-table" role="img" aria-label="dt と dW の積の 2×2 表。dt·dt=0、dt·dW=0、dW·dt=0、dW·dW=dt。dW·dW=dt のます目だけが濃い紺で強調され、残りの 0 は薄い色で示される。">伊藤の掛け算表。dW·dW=dt だけが残る。</canvas></div>
-      <div class="mnote">これが伊藤計算の出発点。次のページで、この表をテイラー展開に代入して伊藤の公式を導く。</div>
+      <h3>3. ランダムな量の次数 — ΔW は 1/2 次</h3>
+      <p>ΔW は確率変数で、値は毎回違う。それでも大きさの目安は標準偏差で測れる。ブラウン運動の定義から Var(ΔW)=Δt。したがって標準偏差は √Δt で、ΔW は 1/2 次と数える。記号 O<sub>p</sub>((Δt)<sup>r</sup>) は「典型的な大きさが (Δt)<sup>r</sup> 程度」という意味である。</p>
+      <div class="mf"><span class="mf-math" id="fm-dw" data-latex=""></span><button class="cpy" data-from="fm-dw" aria-label="LaTeXをコピー"></button></div>
+      <div class="mnote">六つの量のふるい分けは、この一行と指数法則だけでできる。</div>
     </div>
   </div>
 </div>
 
+<script>
+/* KC(name): CSS 変数から色を読む(canvas は CSS 変数を直接使えないため)。
+   THEME_SYNC(): テーマ切替時にキャッシュを捨てて、登録済みの再描画関数を呼ぶ。 */
+(function(){
+  var cache={};
+  window.KC=function(n){ if(cache[n]) return cache[n];
+    var v=getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+    return (cache[n]=v||'#000'); };
+  window.__redraws=[];
+/* 説明モード: canvas 内の文字と線を投影用に拡大する係数 */
+window.PRES_Z=function(){ return document.body.classList.contains('present')?1.75:1; };
+
+  window.THEME_SYNC=function(){ cache={};
+    (window.__redraws||[]).forEach(function(f){ try{ f(); }catch(e){} }); };
+/* テーマ切替時の再描画登録(存在する関数だけを拾う) */
+(function(){ if(!window.__redraws) return;
+  ['draw','rebuild','render','redraw','drawMain','drawAll','update','refresh','drawModal','drawFig']
+    .forEach(function(n){ try{ if(typeof eval(n)==='function') window.__redraws.push(eval(n)); }catch(e){} });
+})();
+
+})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 
@@ -441,7 +1035,7 @@
       getGuides().forEach(function(g){ var px=pxForK(c,g.value); if(px==null) return;
         ctx.save(); ctx.beginPath(); ctx.setLineDash([5,4]); ctx.lineWidth=1.5; ctx.strokeStyle=g.color;
         ctx.moveTo(px,ar.top); ctx.lineTo(px,ar.bottom); ctx.stroke(); ctx.setLineDash([]);
-        if(g.label){ ctx.font='700 12px "Zen Kaku Gothic New",sans-serif'; ctx.fillStyle=g.color; ctx.textAlign='center'; ctx.textBaseline='top'; ctx.fillText(g.label,px,ar.top+3); }
+        if(g.label){ ctx.font='700 '+fs(12)+'px "Zen Kaku Gothic New",sans-serif'; ctx.fillStyle=g.color; ctx.textAlign='center'; ctx.textBaseline='top'; ctx.fillText(g.label,px,ar.top+3); }
         ctx.restore();
       });
     }};
@@ -482,7 +1076,7 @@
     return { dragging:function(){ return !!drag; } };
   }
 
-  var THEME={ NORMAL:'#2f5d8e', ANOM:'#c2641f', MEAN:'#143150', SIG:'#b45309', grid:'rgba(20,30,45,0.06)', tick:'#6b6a66' };
+  var THEME={ NORMAL:KC('--k-navy'), ANOM:'#c2641f', MEAN:KC('--k-deep'), SIG:'#b45309', grid:'rgba(20,30,45,0.06)', tick:KC('--k-tick') };
 
   window.setMath=setMath;
   window.Edu={ renderMath:renderMath, renderAllMath:renderAllMath, setMath:setMath, EduModal:EduModal,
@@ -499,141 +1093,257 @@
 </script>
 
 <script>
-/* ===================== MATERIAL CODE（FILL）— 01 次数の仕分け（どの項が残るか）========
-   主図(Chart.js bar): 各項(ΔW, Δt, (ΔW)², Δt·ΔW, (ΔW)³, (Δt)²)を位数順に並べ、dt に対する
-     大きさ (Δt)^{位数-1} を高さで表示。刻み Δt スライダ(離散配列)＋例＋基準線/暖色トグル。
-     位数1(Δt,(ΔW)²)は基準線1に残り、位数>1 は暖色で 0 へ、位数½の ΔW は基準より上(上限でクランプ)。
-   基礎解説2(Chart.js line・両対数): (ΔW)²/dt=1 水平 / Δt·dW/dt=√Δt / (Δt)²/dt=Δt が右で0へ。
-   基礎解説3(静的 canvas m-table): 伊藤の掛け算表 2×2。決定的(Math.random 不使用)。
-   静的数式は init で setMath()（HTML 属性に \\ を残さない・KaTeX に CJK を入れない）。
-   ============================================================================== */
+/* ===================== MATERIAL CODE — 六つの量を Δt の次数でふるいにかける（order sieve）=====
+   主図(自作canvas・モード切替): sieve=次数の数直線に六つのカードが落ちる（ステッパー同期・0.4秒落下）
+   / size=Δt スライダで典型サイズ (Δt)^r を対数棒で比較。基礎解説: (Δt)^r 4曲線の沈む速さ(canvas)。
+   色は COMMON.md の THEME（colorblind検証済・順番固定）。図は決定的（乱数は使わない）。
+   ============================================================================================ */
 (function(){
-  var L=Edu.MathLib, r1=L.round1;
-  var GRAY='#8d8c87', NAVY='#143150', BLUE='#2f5d8e', TAN='#9a8f7e', WARM='#c2641f', WARMD='#b45309', TICK='#5b5a54';
+  var TH={ main:KC('--k-main'), second:KC('--k-second'), warn:KC('--k-warn'), ok:KC('--k-ok'), accent:KC('--k-accent'),
+    deep:KC('--k-deep'), gray:KC('--k-gray'), grid:'rgba(27,43,51,.07)', tick:KC('--k-tick'), tint:KC('--k-tint') };
 
-  function initStatics(){
-    Edu.setMath('q-x', '\\Delta W\\sim\\sqrt{\\Delta t}\\ \\Rightarrow\\ (\\Delta W)^{p}\\sim(\\Delta t)^{p/2},\\qquad \\Delta t\\,\\Delta W\\sim(\\Delta t)^{3/2}');
-    Edu.setMath('f-scale', 'dW\\sim\\sqrt{dt}');
-    Edu.setMath('f-keep', '(dW)^2=dt');
-    Edu.setMath('f-drop', 'dt\\,dW=0,\\qquad (dt)^2=0,\\qquad (dW)^3=0');
-    Edu.setMath('f-table', '(dW)^2=dt,\\qquad dt\\,dW=0,\\qquad (dt)^2=0');
-    Edu.setMath('fm-scale', '\\Delta W\\sim N(0,\\Delta t),\\qquad \\operatorname{SD}(\\Delta W)=\\sqrt{\\Delta t}');
-    Edu.setMath('fm-order', '\\dfrac{(\\Delta W)^2}{\\Delta t}\\approx 1,\\qquad \\dfrac{\\Delta t\\,\\Delta W}{\\Delta t}=\\sqrt{\\Delta t}\\to 0,\\qquad \\dfrac{(\\Delta t)^2}{\\Delta t}=\\Delta t\\to 0');
-    Edu.setMath('fm-table', '\\begin{array}{c|cc} \\times & dt & dW \\\\ \\hline dt & 0 & 0 \\\\ dW & 0 & dt \\end{array}');
-  }
-  initStatics();
+  /* ---- static formulas ---- */
+  Edu.setMath('q-list','\\Delta t,\\quad \\Delta W,\\quad (\\Delta W)^2,\\quad \\Delta t\\,\\Delta W,\\quad (\\Delta t)^2,\\quad (\\Delta W)^3');
+  Edu.setMath('sm1','\\Delta t=(\\Delta t)^{1}\\ \\Rightarrow\\ r=1');
+  Edu.setMath('sm2','\\Delta W=O_p\\bigl((\\Delta t)^{1/2}\\bigr)\\ \\Rightarrow\\ r=\\tfrac{1}{2}');
+  Edu.setMath('sm3','(\\Delta W)^2=\\bigl((\\Delta t)^{1/2}\\bigr)^{2}=(\\Delta t)^{1}\\ \\Rightarrow\\ r=1');
+  Edu.setMath('sm4','\\Delta t\\,\\Delta W=(\\Delta t)^{1}\\,(\\Delta t)^{1/2}=(\\Delta t)^{3/2}\\ \\Rightarrow\\ r=\\tfrac{3}{2}');
+  Edu.setMath('sm5','(\\Delta t)^{2}\\ \\Rightarrow\\ r=2');
+  Edu.setMath('sm6','(\\Delta W)^3=\\bigl((\\Delta t)^{1/2}\\bigr)^{3}=(\\Delta t)^{3/2}\\ \\Rightarrow\\ r=\\tfrac{3}{2}');
+  Edu.setMath('f-base','\\Delta W=O_p\\bigl((\\Delta t)^{1/2}\\bigr)');
+  Edu.setMath('f-mul','(\\Delta t)^{a}\\,(\\Delta t)^{b}=(\\Delta t)^{a+b}');
+  Edu.setMath('f-cls','r\\le 1:\\ \\Delta t,\\ \\Delta W,\\ (\\Delta W)^2\\qquad r>1:\\ \\Delta t\\,\\Delta W,\\ (\\Delta t)^2,\\ (\\Delta W)^3');
+  Edu.setMath('fm-ord','\\dfrac{(\\Delta t)^{2}}{\\Delta t}=\\Delta t\\ \\longrightarrow\\ 0\\qquad(\\Delta t\\to 0)');
+  Edu.setMath('fm-dw','\\operatorname{Var}(\\Delta W)=\\Delta t\\ \\implies\\ \\operatorname{SD}(\\Delta W)=\\sqrt{\\Delta t}=(\\Delta t)^{1/2}');
 
-  /* small rounded label helper (canvas) */
-  function plate(c,tx,x,y,col,b){ b=b||12; c.save(); c.font='700 '+b+'px "Zen Kaku Gothic New",sans-serif'; var w=c.measureText(tx).width,p=b*0.42,ph=b+6;
-    var rx=x-w/2-p,ry=y-ph/2,rw=w+2*p,rh=ph,rr=6;
-    c.fillStyle='rgba(255,255,255,0.95)'; c.beginPath(); c.moveTo(rx+rr,ry); c.arcTo(rx+rw,ry,rx+rw,ry+rh,rr); c.arcTo(rx+rw,ry+rh,rx,ry+rh,rr); c.arcTo(rx,ry+rh,rx,ry,rr); c.arcTo(rx,ry,rx+rw,ry,rr); c.closePath(); c.fill(); c.strokeStyle='rgba(20,30,45,0.08)'; c.lineWidth=1; c.stroke();
-    c.fillStyle=col; c.textAlign='center'; c.textBaseline='middle'; c.fillText(tx,x,y); c.restore(); }
-
-  var DTS   = [0.5,0.25,0.1,0.05,0.02,0.01];
-  var DTLAB = ['0.5','0.25','0.1','0.05','0.02','0.01'];
-  var YMAX  = 3.3;
-  // role: keep=位数1で残る((ΔW)²), base=dt自身(位数1), lead=ΔW(位数½・上へ), drop=位数>1で消える
-  var TERMS=[
-    {lab:'ΔW',    rel:function(dt){return 1/Math.sqrt(dt);}, role:'lead'},
-    {lab:'Δt',    rel:function(dt){return 1;},               role:'base'},
-    {lab:'(ΔW)²', rel:function(dt){return 1;},               role:'keep'},
-    {lab:'Δt·ΔW', rel:function(dt){return Math.sqrt(dt);},   role:'drop'},
-    {lab:'(ΔW)³', rel:function(dt){return Math.sqrt(dt);},   role:'drop'},
-    {lab:'(Δt)²', rel:function(dt){return dt;},              role:'drop'}
+  /* ---- state ---- */
+  var state={ mode:'sieve', k:3, step:0 };
+  var ZOOM=1, NSTEP=6, STAG=150;
+  var DUR=(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)?1:400;
+  var CARDS=[
+    { t:'Δt',    r:1,   keep:true,  lv:0 },
+    { t:'ΔW',    r:0.5, keep:true,  lv:0 },
+    { t:'(ΔW)²', r:1,   keep:true,  lv:1 },
+    { t:'ΔtΔW',  r:1.5, keep:false, lv:0 },
+    { t:'(Δt)²', r:2,   keep:false, lv:0 },
+    { t:'(ΔW)³', r:1.5, keep:false, lv:1 }
   ];
-  var state={ i:2, base:true, warm:true };
-  var chart=null, ZOOM=1;
+  var dropT=[-1,-1,-1,-1,-1,-1];
 
-  function relVals(){ var dt=DTS[state.i]; return TERMS.map(function(tm){ return Math.min(YMAX, tm.rel(dt)); }); }
-  function fill(tm){ if(tm.role==='drop') return state.warm?'rgba(194,100,31,0.15)':'rgba(47,93,142,0.12)';
-    if(tm.role==='lead') return 'rgba(47,93,142,0.16)'; return 'rgba(20,49,80,0.16)'; }
-  function edge(tm){ if(tm.role==='drop') return state.warm?WARM:BLUE; if(tm.role==='lead') return BLUE; return NAVY; }
-  function datasets(){ return [{ type:'bar', data:relVals(),
-    backgroundColor:TERMS.map(fill), borderColor:TERMS.map(edge), borderWidth:2*ZOOM, borderRadius:3,
-    categoryPercentage:0.66, barPercentage:0.9, order:5 }]; }
+  /* ---- canvas fit ---- */
+  var cv=document.getElementById('chart');
+  function fit(){
+    var wrap=cv.parentNode, W=wrap.clientWidth||760, H=wrap.clientHeight||340, dpr=window.devicePixelRatio||1;
+    cv.style.width=W+'px'; cv.style.height=H+'px'; cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
+    var c=cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0);
+    return {c:c,W:W,H:H};
+  }
+  function fs(px){ return Math.round(px*ZOOM*(window.PRES_Z?window.PRES_Z():1)); }
+  function rrect(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+  function plate(c,t,x,y,col,b){ b=b||12; b=fs(b);
+    c.save(); c.font='700 '+b+'px "Zen Kaku Gothic New",sans-serif';
+    var w=c.measureText(t).width,p=b*0.42,ph=b+7;
+    c.fillStyle='rgba(255,255,255,0.94)'; rrect(c,x-w/2-p,y-ph/2,w+2*p,ph,6); c.fill();
+    c.strokeStyle='rgba(27,43,51,0.10)'; c.lineWidth=1; rrect(c,x-w/2-p,y-ph/2,w+2*p,ph,6); c.stroke();
+    c.fillStyle=col; c.textAlign='center'; c.textBaseline='middle'; c.fillText(t,x,y+0.5); c.restore(); }
+  function arrow(c,x1,y1,x2,y2,col,w){ var a=Math.atan2(y2-y1,x2-x1),h=9;
+    c.save(); c.strokeStyle=col; c.fillStyle=col; c.lineWidth=w; c.lineCap='round';
+    c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2-h*0.7*Math.cos(a),y2-h*0.7*Math.sin(a)); c.stroke();
+    c.beginPath(); c.moveTo(x2,y2); c.lineTo(x2-h*Math.cos(a-0.42),y2-h*Math.sin(a-0.42)); c.lineTo(x2-h*Math.cos(a+0.42),y2-h*Math.sin(a+0.42)); c.closePath(); c.fill(); c.restore(); }
+  function ease(p){ p=Math.max(0,Math.min(1,p)); return 1-Math.pow(1-p,3); }
 
-  var barDeco={ id:'barDeco', afterDatasetsDraw:function(c){
-    var ctx=c.ctx, ar=c.chartArea, ys=c.scales.y, meta=c.getDatasetMeta(0), dt=DTS[state.i], z=ZOOM;
-    if(state.base){ var y1=ys.getPixelForValue(1);
-      ctx.save(); ctx.strokeStyle=TAN; ctx.lineWidth=1.8*z; ctx.setLineDash([6,4]); ctx.beginPath(); ctx.moveTo(ar.left,y1); ctx.lineTo(ar.right,y1); ctx.stroke(); ctx.setLineDash([]); ctx.restore();
-      plate(ctx,'dt の基準線（大きさ 1）', ar.left+(ar.right-ar.left)*0.80, y1-11*z, '#8a7c63', 11*z); }
-    TERMS.forEach(function(tm,i){ var bar=meta.data[i]; if(!bar) return; var x=bar.x, tr=tm.rel(dt), clamp=tr>YMAX+1e-9;
-      var topY = clamp ? ar.top : ys.getPixelForValue(Math.min(YMAX,tr));
-      if(tm.role==='keep'){ plate(ctx,'= dt',x,topY-12*z,NAVY,12.5*z); }
-      else if(tm.role==='base'){ plate(ctx,'基準 dt',x,topY-12*z,NAVY,11*z); }
-      else if(tm.role==='lead'){ var m='×'+(tr>=10?tr.toFixed(0):tr.toFixed(1));
-        if(clamp){ ctx.save(); ctx.strokeStyle=BLUE; ctx.lineWidth=2.4*z; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.beginPath(); ctx.moveTo(x-6*z,ar.top+14*z); ctx.lineTo(x,ar.top+6*z); ctx.lineTo(x+6*z,ar.top+14*z); ctx.stroke(); ctx.restore(); plate(ctx,m,x,ar.top+28*z,BLUE,11.5*z); }
-        else { plate(ctx,m,x,topY-12*z,BLUE,11.5*z); } }
-      else { plate(ctx,'→ 0',x,topY-11*z,state.warm?WARM:BLUE,11*z); }
-    });
-  }};
+  /* ================= mode: sieve（次数の数直線） ================= */
+  function drawSieve(now){
+    var d=fit(), c=d.c, W=d.W, H=d.H, busy=false;
+    var padL=20, padR=20, R0=0.22, R1=2.28;
+    var X=function(r){ return padL+(r-R0)/(R1-R0)*(W-padL-padR); };
+    var axisY=H-44, bandTop=66, trayY=34, cardH=fs(27);
+    c.clearRect(0,0,W,H);
+    // bands（残る/消える）
+    c.fillStyle='rgba(11,143,99,0.07)'; c.fillRect(X(R0),bandTop,X(1)-X(R0),axisY-bandTop);
+    c.fillStyle='rgba(141,140,154,0.10)'; c.fillRect(X(1),bandTop,X(R1)-X(1),axisY-bandTop);
+    // axis + ticks
+    c.strokeStyle='rgba(27,43,51,.28)'; c.lineWidth=1.4; c.beginPath(); c.moveTo(X(R0),axisY); c.lineTo(X(R1),axisY); c.stroke();
+    c.font='700 '+fs(12)+'px "Zen Kaku Gothic New",sans-serif'; c.fillStyle=TH.tick; c.textAlign='center'; c.textBaseline='top';
+    [[0.5,'1/2'],[1,'1'],[1.5,'3/2'],[2,'2']].forEach(function(tk){
+      c.beginPath(); c.moveTo(X(tk[0]),axisY); c.lineTo(X(tk[0]),axisY+5); c.stroke();
+      c.fillText(tk[1], X(tk[0]), axisY+8); });
+    c.font='500 '+fs(12)+'px "Zen Kaku Gothic New",sans-serif'; c.textAlign='right'; c.fillText('次数 r', X(R1), axisY+8);
+    // wall
+    c.strokeStyle=TH.warn; c.lineWidth=2; c.setLineDash([6,5]); c.beginPath(); c.moveTo(X(1),bandTop); c.lineTo(X(1),axisY); c.stroke(); c.setLineDash([]);
+    // band labels + wall label（同じ行に並べて重なりを避ける）
+    plate(c,'残る（1次以下）', X(0.58), bandTop+13, TH.ok, 12);
+    plate(c,'1次の壁', X(1), bandTop+13, TH.warn, 12);
+    plate(c,'消える（1次超）', X(1.7), bandTop+13, TH.tick, 12);
+    // tray label
+    c.font='500 '+fs(11.5)+'px "Zen Kaku Gothic New",sans-serif'; c.fillStyle=KC('--k-inkfaint'); c.textAlign='left'; c.textBaseline='top';
+    c.fillText('六つの量（落ちる順）', padL, 2);
+    // cards
+    function drawCard(cx,cy,i,alpha){ var cd=CARDS[i];
+      c.save(); if(alpha!=null) c.globalAlpha=alpha;
+      c.font='700 '+fs(13.5)+'px "Zen Kaku Gothic New",sans-serif';
+      var w=c.measureText(cd.t).width+fs(20), h=cardH;
+      c.fillStyle='#fff'; rrect(c,cx-w/2,cy-h/2,w,h,8); c.fill();
+      c.lineWidth=2; c.strokeStyle=cd.keep?TH.main:TH.gray; rrect(c,cx-w/2,cy-h/2,w,h,8); c.stroke();
+      c.fillStyle=cd.keep?TH.deep:TH.tick; c.textAlign='center'; c.textBaseline='middle'; c.fillText(cd.t,cx,cy+1);
+      c.restore(); return w; }
+    function landXY(i){ var cd=CARDS[i];
+      var lx=(cd.r===1)? X(1)-fs(42) : X(cd.r);
+      var ly=axisY-10-cardH/2-cd.lv*(cardH+fs(9));
+      return [lx,ly]; }
+    for(var i=0;i<6;i++){
+      var sx=padL+(i+0.5)*(W-padL-padR)/6, sy=trayY;
+      if(dropT[i]<0){ if(i>=state.step) drawCard(sx,sy,i,0.85); continue; }
+      var p=(now-dropT[i])/DUR;
+      if(p<0){ drawCard(sx,sy,i,0.85); busy=true; continue; }
+      var l=landXY(i), e2=ease(p);
+      if(p<1) busy=true;
+      drawCard(sx+(l[0]-sx)*e2, sy+(l[1]-sy)*e2, i, 1);
+    }
+    // (ΔW)² への注記（着地後にピンクで）
+    if(state.step>=3 && dropT[2]>=0 && (now-dropT[2])>=DUR){
+      var l2=landXY(2);
+      plate(c,'＝Δt と同じ大きさ', X(0.5), l2[1]-fs(27), TH.second, 12);
+      arrow(c, X(0.5)+fs(62), l2[1]-fs(22), l2[0]-fs(42), l2[1]-fs(6), TH.second, 2);
+    }
+    return busy;
+  }
 
-  function readouts(){ var dt=DTS[state.i], sq=Math.sqrt(dt);
-    document.getElementById('out').textContent=DTLAB[state.i];
-    document.getElementById('m-dt').textContent=DTLAB[state.i];
-    document.getElementById('m-keep').textContent='1';
-    document.getElementById('m-vanish').textContent=r1(sq);
-    Edu.setMath('f-live', '\\dfrac{(\\Delta W)^2}{\\Delta t}\\approx 1,\\qquad \\dfrac{\\Delta t\\,\\Delta W}{\\Delta t}=\\sqrt{\\Delta t}\\approx '+r1(sq)); }
+  /* ================= mode: size（典型サイズの対数棒） ================= */
+  function drawSize(){
+    var d=fit(), c=d.c, W=d.W, H=d.H;
+    var padL=64, padR=14, topY=64, botY=H-34;
+    var DEC=12, k=state.k;
+    var Y=function(dec){ return topY+dec/DEC*(botY-topY); };
+    c.clearRect(0,0,W,H);
+    function expLabel(cx,cy,es,mode,col){ c.save();
+      var f1='500 '+fs(12)+'px "Zen Kaku Gothic New",sans-serif', f2='700 '+fs(9.5)+'px "Zen Kaku Gothic New",sans-serif';
+      c.font=f1; var w1=c.measureText('10').width; c.font=f2; var w2=c.measureText(es).width;
+      var x0=(mode==='c')?(cx-(w1+w2)/2):(cx-(w1+w2));
+      c.fillStyle=col||TH.tick; c.textBaseline='alphabetic'; c.textAlign='left';
+      c.font=f1; c.fillText('10',x0,cy); c.font=f2; c.fillText(es,x0+w1+1,cy-fs(5)); c.restore(); }
+    function plateExp(cx,cy,es,col){ c.save();
+      var f1='700 '+fs(11.5)+'px "Zen Kaku Gothic New",sans-serif', f2='700 '+fs(9.5)+'px "Zen Kaku Gothic New",sans-serif';
+      c.font=f1; var w1=c.measureText('10').width; c.font=f2; var w2=c.measureText(es).width;
+      var w=w1+w2+12, h=fs(18), x0=cx-w/2;
+      c.fillStyle='rgba(255,255,255,0.94)'; rrect(c,x0,cy-h/2,w,h,5); c.fill();
+      c.strokeStyle='rgba(27,43,51,0.10)'; c.lineWidth=1; rrect(c,x0,cy-h/2,w,h,5); c.stroke();
+      c.fillStyle=col; c.textAlign='left'; c.textBaseline='alphabetic';
+      c.font=f1; c.fillText('10',x0+6,cy+fs(4)); c.font=f2; c.fillText(es,x0+6+w1+1,cy-fs(2)); c.restore(); }
+    // grid + left axis（10^0 〜 10^-12）
+    for(var e=0;e<=12;e+=3){
+      c.strokeStyle=(e===0)?'rgba(27,43,51,.25)':TH.grid; c.lineWidth=(e===0)?1.4:1;
+      c.beginPath(); c.moveTo(padL,Y(e)); c.lineTo(W-padR,Y(e)); c.stroke();
+      expLabel(padL-8, Y(e)+fs(4), (e===0)?'0':('−'+e), 'r'); }
+    c.save(); c.translate(16,topY+(botY-topY)/2); c.rotate(-Math.PI/2);
+    c.font='500 '+fs(12)+'px "Zen Kaku Gothic New",sans-serif'; c.fillStyle=TH.tick; c.textAlign='center'; c.textBaseline='middle';
+    c.fillText('典型サイズ（対数目盛）',0,0); c.restore();
+    // bars（r の昇順）
+    var items=[['ΔW',0.5,true],['Δt',1,true],['(ΔW)²',1,true],['ΔtΔW',1.5,false],['(ΔW)³',1.5,false],['(Δt)²',2,false]];
+    var slot=(W-padL-padR)/6, bw=Math.min(38,slot*0.4);
+    items.forEach(function(it,i){ var x=padL+(i+0.5)*slot, depth=it[1]*k, yb=Y(Math.min(DEC,depth));
+      c.globalAlpha=it[2]?1:0.75; c.fillStyle=it[2]?TH.main:TH.gray;
+      c.fillRect(x-bw/2, topY, bw, Math.max(2,yb-topY)); c.globalAlpha=1;
+      c.font='700 '+fs(12)+'px "Zen Kaku Gothic New",sans-serif'; c.fillStyle=it[2]?TH.deep:TH.tick;
+      c.textAlign='center'; c.textBaseline='alphabetic'; c.fillText(it[0], x, topY-fs(10)); });
+    // 1次の大きさ（Δt そのもの）の線
+    c.strokeStyle=TH.warn; c.lineWidth=2; c.setLineDash([6,5]);
+    c.beginPath(); c.moveTo(padL,Y(k)); c.lineTo(W-padR,Y(k)); c.stroke(); c.setLineDash([]);
+    // 値ラベル（棒の下端）
+    items.forEach(function(it,i){ var x=padL+(i+0.5)*slot, depth=it[1]*k, yb=Y(Math.min(DEC,depth));
+      var es='−'+((depth%1===0)?(''+depth):depth.toFixed(1));
+      plateExp(x, yb+fs(13), es, it[2]?TH.deep:TH.tick); });
+    return false;
+  }
 
-  function rebuild(){ readouts(); if(typeof Chart==='undefined') return;
-    if(!chart){ chart=new Chart(document.getElementById('chart'),{ type:'bar', data:{ labels:TERMS.map(function(t){return t.lab;}), datasets:datasets() }, plugins:[barDeco],
-      options:{ responsive:true, maintainAspectRatio:false, animation:false,
-        plugins:{ legend:{display:false}, tooltip:{enabled:false} },
-        scales:{ x:{ grid:{display:false}, ticks:{color:TICK,font:{size:13}}, title:{display:true,text:'← 低位　項を Δt の何乗（位数）で仕分ける　高位 →',color:TICK,font:{size:11.5}} },
-                  y:{ min:0, max:YMAX, grid:{color:function(c){return c.tick.value===1?'#c9c7c1':'rgba(20,30,45,0.06)';},lineWidth:function(c){return c.tick.value===1?1.6:1;}}, ticks:{stepSize:0.5,color:TICK,font:{size:12}}, title:{display:true,text:'dt に対する大きさ',color:TICK,font:{size:12}} } } } });
-    } else { chart.data.datasets=datasets(); chart.update('none'); } }
+  function draw(){ var now=performance.now();
+    if(state.mode==='sieve') return drawSieve(now);
+    return drawSize(); }
+  var animOn=false;
+  function kick(){ if(animOn) return; animOn=true;
+    (function loop(){ var busy=draw(); if(busy){ requestAnimationFrame(loop); } else { animOn=false; } })(); }
 
-  var nsl=document.getElementById('nsl');
-  nsl.addEventListener('input',function(){ state.i=parseInt(this.value,10); syncQA(); rebuild(); });
-  function syncQA(){ document.querySelectorAll('.qa').forEach(function(b){ b.classList.toggle('active', parseInt(b.dataset.i,10)===state.i); }); }
-  document.querySelectorAll('.qa').forEach(function(b){ b.addEventListener('click',function(){ state.i=parseInt(this.dataset.i,10); nsl.value=state.i; syncQA(); rebuild(); }); });
-  document.getElementById('t-base').addEventListener('change',function(){ state.base=this.checked; rebuild(); });
-  document.getElementById('t-warm').addEventListener('change',function(){ state.warm=this.checked; rebuild(); });
-  rebuild();
+  /* ---- metrics ---- */
+  function fmtVal(e){ var f=Math.floor(e+1e-9), m=Math.pow(10,e-f);
+    if(m<1.0000001) return '10<sup>−'+(-f)+'</sup>';
+    return m.toFixed(1)+'×10<sup>−'+(-f)+'</sup>'; }
+  function updateMetrics(){
+    var cnt=0; for(var i=0;i<state.step;i++){ if(CARDS[i].keep) cnt++; }
+    document.getElementById('m-count').textContent=''+cnt;
+    document.getElementById('dt-out').innerHTML='10<sup>−'+state.k+'</sup>';
+    document.getElementById('m-dt').innerHTML='10<sup>−'+state.k+'</sup>';
+    document.getElementById('m-w3').innerHTML=fmtVal(-1.5*state.k);
+  }
 
-  /* zoom */
+  /* ---- wiring ---- */
+  function setMode(m){ state.mode=m;
+    document.querySelectorAll('.mode').forEach(function(x){ x.classList.toggle('active', x.dataset.mode===m); });
+    document.getElementById('leg-sieve').style.display=(m==='sieve')?'':'none';
+    document.getElementById('leg-size').style.display=(m==='size')?'':'none';
+    document.getElementById('dtrow').style.display=(m==='size')?'':'none';
+    kick(); }
+  document.querySelectorAll('.mode').forEach(function(b){ b.addEventListener('click',function(){ setMode(this.dataset.mode); }); });
+  document.getElementById('dtk').addEventListener('input',function(){ state.k=parseInt(this.value,10); updateMetrics(); kick(); });
+  document.getElementById('drop-all').addEventListener('click',function(){ if(state.step===NSTEP){ setStep(0); } setStep(NSTEP); });
+
+  /* ---- stepper（図と同期） ---- */
+  function setStep(i){ var prev=state.step; state.step=Math.max(0,Math.min(NSTEP,i));
+    document.querySelectorAll('#steps .step').forEach(function(el,k2){ el.classList.toggle('on',k2===state.step-1); el.classList.toggle('done',k2<state.step-1); });
+    var now=performance.now();
+    if(state.step>prev){ for(var j=prev;j<state.step;j++){ dropT[j]=now+(j-prev)*STAG; } }
+    for(var j2=state.step;j2<NSTEP;j2++){ dropT[j2]=-1; }
+    document.getElementById('ansbar').style.display=(state.step>=NSTEP)?'':'none';
+    updateMetrics();
+    if(state.mode!=='sieve'){ setMode('sieve'); } else { kick(); }
+  }
+  document.getElementById('st-next').addEventListener('click',function(){ setStep(state.step+1); });
+  document.getElementById('st-prev').addEventListener('click',function(){ setStep(state.step-1); });
+  document.getElementById('st-reset').addEventListener('click',function(){ setStep(0); });
+
+  updateMetrics(); kick();
+  window.addEventListener('resize',function(){ kick(); });
+
+  /* ---- zoom (custom canvas: refit on open/close) ---- */
   var zoomOv=document.getElementById('zoom'), zhost=document.getElementById('zoom-host'), curFig=null, phn=null;
-  function redrawZoom(){ if(!chart) return; var z=ZOOM, S=chart.options.scales;
-    S.x.ticks.font.size=Math.round(13*z); S.x.title.font.size=Math.round(11.5*z); S.y.ticks.font.size=Math.round(12*z); S.y.title.font.size=Math.round(12*z);
-    chart.data.datasets=datasets(); chart.resize(); chart.update('none'); }
   function openZoom(id){ var fig=document.getElementById(id); if(!fig)return; curFig=fig; phn=document.createElement('div'); fig.parentNode.insertBefore(phn,fig);
-    zhost.appendChild(fig); fig.classList.add('zoomed'); zoomOv.classList.add('open'); document.body.style.overflow='hidden'; ZOOM=1.8; setTimeout(redrawZoom,40); }
-  function closeZoom(){ if(!curFig)return; curFig.classList.remove('zoomed'); phn.parentNode.insertBefore(curFig,phn); phn.remove(); zoomOv.classList.remove('open'); document.body.style.overflow=''; curFig=null; phn=null; ZOOM=1; setTimeout(redrawZoom,40); }
+    zhost.appendChild(fig); fig.classList.add('zoomed'); zoomOv.classList.add('open'); document.body.style.overflow='hidden'; ZOOM=1.6; setTimeout(kick,40); }
+  function closeZoom(){ if(!curFig)return; curFig.classList.remove('zoomed'); phn.parentNode.insertBefore(curFig,phn); phn.remove(); zoomOv.classList.remove('open'); document.body.style.overflow=''; curFig=null; phn=null; ZOOM=1; setTimeout(kick,40); }
   document.querySelectorAll('.fig-zoom').forEach(function(b){ b.addEventListener('click',function(){ openZoom(this.dataset.fig); }); });
   var zc=document.getElementById('zoom-close'); if(zc) zc.addEventListener('click', closeZoom);
   if(zoomOv) zoomOv.addEventListener('click',function(e){ if(e.target===zoomOv) closeZoom(); });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&zoomOv&&zoomOv.classList.contains('open')) closeZoom(); });
 
-  /* modal fig 2: log-log relative sizes. fig 3: static Ito multiplication table. */
-  var mchart=null;
-  function llPts(fn){ var a=[],e; for(e=0;e>=-3.0001;e-=0.1){ var x=Math.pow(10,e); a.push({x:x,y:Math.max(1e-4,fn(x))}); } return a; }
-  function buildModalChart(){ if(mchart||typeof Chart==='undefined') return;
-    mchart=new Chart(document.getElementById('m-chart'),{ type:'line',
-      data:{ datasets:[
-        { label:'(ΔW)²/dt=1', data:llPts(function(x){return 1;}), borderColor:NAVY, borderWidth:2.8, pointRadius:0, tension:0 },
-        { label:'Δt·dW/dt=√Δt', data:llPts(function(x){return Math.sqrt(x);}), borderColor:WARM, borderWidth:2.4, pointRadius:0, tension:0 },
-        { label:'(Δt)²/dt=Δt', data:llPts(function(x){return x;}), borderColor:WARMD, borderWidth:2, borderDash:[6,4], pointRadius:0, tension:0 } ] },
-      options:{ responsive:true, maintainAspectRatio:false, animation:false, plugins:{legend:{display:false},tooltip:{enabled:false}},
-        scales:{ x:{ type:'logarithmic', min:0.001, max:1, reverse:true, grid:{color:'rgba(20,30,45,0.06)'}, ticks:{color:TICK,font:{size:11},autoSkip:false,callback:function(v){ var l=Math.log10(v); return (Math.abs(l-Math.round(l))<0.05)?(v>=1?'1':(v>=0.1?'0.1':(v>=0.01?'0.01':'0.001'))):''; }}, title:{display:true,text:'刻み Δt（右ほど小さい）',color:TICK,font:{size:11.5}} },
-                 y:{ type:'logarithmic', min:0.001, max:1.2, grid:{color:function(c){return c.tick.value===1?'#c9c7c1':'rgba(20,30,45,0.06)';}}, ticks:{color:TICK,font:{size:11}}, title:{display:true,text:'dt に対する大きさ',color:TICK,font:{size:11.5}} } } } }); }
-
-  function buildTable(){ var cv=document.getElementById('m-table'); if(!cv) return;
-    var wrap=cv.parentNode, W=Math.max(300,Math.min(wrap.clientWidth||440,440)), H=210, dpr=window.devicePixelRatio||1;
-    cv.style.width=W+'px'; cv.style.height=H+'px'; cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
-    var c=cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,W,H);
-    var pad=16, top=34, gw=W-2*pad, gh=H-top-18, cw=gw/3, ch=gh/3, x0=pad, y0=top;
-    plate(c,'伊藤の掛け算表　dW·dW=dt だけが残る',W/2,15,'#5b6675',12.5);
-    var cells=[['×','dt','dW'],['dt','0','0'],['dW','0','dt']];
-    for(var r=0;r<3;r++){ for(var q=0;q<3;q++){ var cx=x0+q*cw, cy=y0+r*ch, head=(r===0||q===0), keep=(r===2&&q===2);
-      c.fillStyle = keep?'rgba(20,49,80,0.16)' : head?'rgba(20,49,80,0.05)' : '#ffffff';
-      c.fillRect(cx,cy,cw,ch);
-      c.strokeStyle=keep?NAVY:'#dedcd6'; c.lineWidth=keep?2.2:1; c.strokeRect(cx+(keep?1:0),cy+(keep?1:0),cw-(keep?2:0),ch-(keep?2:0));
-      var tx=cells[r][q], col = keep?NAVY : head?NAVY : (tx==='0'?'#a7a59e':NAVY);
-      c.fillStyle=col; c.font=(head?'700 ':(keep?'700 ':'600 '))+(head?17:(keep?18:16))+'px "Zen Kaku Gothic New",sans-serif';
-      c.textAlign='center'; c.textBaseline='middle'; c.fillText(tx,cx+cw/2,cy+ch/2); } }
-    plate(c,'位数 2 と 3/2 は 0、位数 1 の dW·dW だけ dt',W/2,H-8,'#8a8f9c',11); }
-
-  var modal=Edu.EduModal('overlay', function(){ buildModalChart(); setTimeout(function(){ if(mchart) mchart.resize(); buildTable(); },80); });
+  /* ---- fundamentals modal: (Δt)^r 4曲線の沈む速さ ---- */
+  var mcv=null;
+  function drawModal(){
+    mcv=mcv||document.getElementById('m-chart'); if(!mcv) return;
+    var wrap=mcv.parentNode, W=wrap.clientWidth||620, H=wrap.clientHeight||290, dpr=window.devicePixelRatio||1;
+    mcv.style.width=W+'px'; mcv.style.height=H+'px'; mcv.width=Math.round(W*dpr); mcv.height=Math.round(H*dpr);
+    var c=mcv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0);
+    var dt=parseFloat(document.getElementById('kk').value);
+    document.getElementById('kk-out').textContent=dt.toFixed(2);
+    var padL=44,padR=16,padT=14,padB=40;
+    var X=function(v){ return padL+v*(W-padL-padR); };
+    var Y=function(v){ return padT+(1-v)*(H-padT-padB); };
+    c.clearRect(0,0,W,H);
+    c.font='500 '+fs(12)+'px "Zen Kaku Gothic New",sans-serif'; c.fillStyle=TH.tick;
+    [0,0.5,1].forEach(function(v){ c.strokeStyle=(v===0)?'rgba(27,43,51,.22)':TH.grid; c.lineWidth=(v===0)?1.3:1;
+      c.beginPath(); c.moveTo(padL,Y(v)); c.lineTo(W-padR,Y(v)); c.stroke();
+      c.textAlign='right'; c.textBaseline='middle'; c.fillText(v.toFixed(1), padL-7, Y(v)); });
+    [0,0.25,0.5,0.75,1].forEach(function(v){ c.textAlign='center'; c.textBaseline='top'; c.fillText(''+v, X(v), H-padB+7); });
+    c.textAlign='center'; c.textBaseline='top'; c.fillText('刻み幅 Δt（左へ行くほど細かい → 0）', padL+(W-padL-padR)/2, H-padB+23);
+    var CURVES=[[2,TH.gray,2.2],[1.5,TH.accent,2.5],[1,TH.warn,2.5],[0.5,TH.main,2.8]];
+    CURVES.forEach(function(cu){ c.strokeStyle=cu[1]; c.lineWidth=cu[2]; c.beginPath();
+      for(var x=0;x<=1.0001;x+=0.01){ var y=Math.pow(x,cu[0]); (x===0?c.moveTo:c.lineTo).call(c,X(x),Y(y)); } c.stroke(); });
+    c.strokeStyle='rgba(27,43,51,.35)'; c.setLineDash([5,4]); c.lineWidth=1.5;
+    c.beginPath(); c.moveTo(X(dt),padT); c.lineTo(X(dt),H-padB); c.stroke(); c.setLineDash([]);
+    CURVES.forEach(function(cu){ var y=Math.pow(dt,cu[0]); c.fillStyle=cu[1]; c.beginPath(); c.arc(X(dt),Y(y),4,0,7); c.fill(); });
+    var v1=Math.pow(dt,0.5), v2=dt*dt;
+    plate(c,'√Δt = '+parseFloat(v1.toPrecision(2)), padL+84, padT+14, TH.main, 12);
+    plate(c,'(Δt)² = '+parseFloat(v2.toPrecision(2)), padL+84, padT+38, TH.gray, 12);
+  }
+  var kkIn=document.getElementById('kk'); if(kkIn) kkIn.addEventListener('input',drawModal);
+  var modal=Edu.EduModal('overlay', function(){ setTimeout(drawModal,60); });
   document.getElementById('open-basics').addEventListener('click', modal.open);
   document.getElementById('modal-close').addEventListener('click', modal.close);
 })();
@@ -656,10 +1366,10 @@
 (function(){
   if(!window.Edu) return;
   var DEG=Math.PI/180, R2=Math.SQRT1_2;
-  var NAVY='#143150', BLUE='#2f5d8e', TAN='#9a8f7e', GRAY='#8d8c87', GREEN='#1f6f4f', SLATE='#8a8f9c';
+  var NAVY=KC('--k-deep'), BLUE=KC('--k-navy'), TAN=KC('--k-tan'), GRAY=KC('--k-gray'), GREEN=KC('--k-ok'), SLATE=KC('--k-tick');
   function rrect(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
   function plate(c,t,x,y,col,b){ b=b||12.5; c.save(); c.font='700 '+b+'px "Zen Kaku Gothic New",sans-serif'; var w=c.measureText(t).width,p=b*0.42,ph=b+6;
-    c.fillStyle='rgba(255,255,255,0.95)'; rrect(c,x-w/2-p,y-ph/2,w+2*p,ph,6); c.fill(); c.strokeStyle='rgba(20,30,45,0.08)'; c.lineWidth=1; rrect(c,x-w/2-p,y-ph/2,w+2*p,ph,6); c.stroke();
+    c.fillStyle='rgba(255,255,255,0.94)'; rrect(c,x-w/2-p,y-ph/2,w+2*p,ph,6); c.fill(); c.strokeStyle='rgba(20,30,45,0.08)'; c.lineWidth=1; rrect(c,x-w/2-p,y-ph/2,w+2*p,ph,6); c.stroke();
     c.fillStyle=col; c.textAlign='center'; c.textBaseline='middle'; c.fillText(t,x,y); c.restore(); }
   function arrow(c,x1,y1,x2,y2,col,w,dash){ var a=Math.atan2(y2-y1,x2-x1),L=Math.hypot(x2-x1,y2-y1),h=Math.min(11,Math.max(6,L*0.26)),s=0.4,bx=x2-h*0.86*Math.cos(a),by=y2-h*0.86*Math.sin(a);
     c.save(); c.strokeStyle=col; c.fillStyle=col; c.lineWidth=w; c.lineCap='round'; c.lineJoin='round'; c.setLineDash(dash||[]); c.beginPath(); c.moveTo(x1,y1); c.lineTo(bx,by); c.stroke(); c.setLineDash([]);
@@ -671,12 +1381,12 @@
     var ymin=1e9,ymax=-1e9,l,y; for(l=L0;l<=L1;l+=0.1){ y=fn(l); if(y<ymin)ymin=y; if(y>ymax)ymax=y; } ymin=Math.min(ymin,-0.8); ymax=Math.max(ymax,0.8); var yr=(ymax-ymin)||1;
     function Y(y){ return H-pad-(y-ymin)/yr*(H-2*pad); }
     c.clearRect(0,0,W,H);
-    c.strokeStyle='#c9c7c1'; c.lineWidth=1.3; c.beginPath(); c.moveTo(pad,Y(0)); c.lineTo(W-pad,Y(0)); c.stroke();
-    c.fillStyle='#74726b'; c.font='700 11px "Zen Kaku Gothic New",sans-serif'; c.textAlign='center'; c.textBaseline='middle';
+    c.strokeStyle=KC('--k-line2'); c.lineWidth=1.3; c.beginPath(); c.moveTo(pad,Y(0)); c.lineTo(W-pad,Y(0)); c.stroke();
+    c.fillStyle=KC('--k-tick'); c.font='700 11px "Zen Kaku Gothic New",sans-serif'; c.textAlign='center'; c.textBaseline='middle';
     for(l=0;l<=6;l++){ c.fillText(''+l, X(l), Y(0)+13); }
-    c.strokeStyle='#143150'; c.lineWidth=2.6; c.beginPath(); var f=true; for(l=L0;l<=L1+1e-9;l+=0.08){ y=fn(l); if(f){ c.moveTo(X(l),Y(y)); f=false; } else c.lineTo(X(l),Y(y)); } c.stroke();
-    (roots||[]).forEach(function(r){ c.fillStyle='#143150'; c.beginPath(); c.arc(X(r),Y(0),5,0,7); c.fill(); plate(c,'λ='+r,X(r),Y(0)+16,'#143150',11); });
-    if(curX!=null){ c.strokeStyle='#9a8f7e'; c.lineWidth=2; c.setLineDash([5,4]); c.beginPath(); c.moveTo(X(curX),pad-4); c.lineTo(X(curX),H-pad+4); c.stroke(); c.setLineDash([]); }
+    c.strokeStyle=KC('--k-deep'); c.lineWidth=2.6; c.beginPath(); var f=true; for(l=L0;l<=L1+1e-9;l+=0.08){ y=fn(l); if(f){ c.moveTo(X(l),Y(y)); f=false; } else c.lineTo(X(l),Y(y)); } c.stroke();
+    (roots||[]).forEach(function(r){ c.fillStyle=KC('--k-deep'); c.beginPath(); c.arc(X(r),Y(0),5,0,7); c.fill(); plate(c,'λ='+r,X(r),Y(0)+16,KC('--k-deep'),11); });
+    if(curX!=null){ c.strokeStyle=KC('--k-tan'); c.lineWidth=2; c.setLineDash([5,4]); c.beginPath(); c.moveTo(X(curX),pad-4); c.lineTo(X(curX),H-pad+4); c.stroke(); c.setLineDash([]); }
     return {X:X,Y:Y}; }
   var ov=document.getElementById('hk-ov'); if(!ov) return;
   var elK=ov.querySelector('.hk-k'), elT=ov.querySelector('h4'), elBody=ov.querySelector('.hk-body'), running=false;
@@ -686,99 +1396,58 @@
   function FW(label){ return '<div class="hk-figwrap"><canvas class="hk-fig" role="img" aria-label="'+label+'">補足の図</canvas></div>'; }
 
   var HK={
-    why_sqrt:{ k:'補足 ・ dW の大きさ', title:'なぜ dW は √dt の大きさをもつのか',
-      html:'<p>第1回で見たように、時間 Δt の間の増分 ΔW は平均 0・分散 Δt の正規分布に従う。ばらつき（標準偏差）は分散の平方根で <b>√Δt</b>。だから 1 歩の揺れの大きさは dt ではなく <b>√dt</b> であって、刻むほど dW は dt よりずっと大きいままになる。</p>'
-        +'<div class="hk-ctl"><label>刻み Δt</label><input class="hk-st" type="range" min="1" max="4" step="1" value="2" aria-label="刻み Δt（10 の何乗）"><span class="hk-out">0.01</span></div>'
-        +FW('刻み Δt を小さくすると、増分の分布 N(0,Δt) の幅（±√Δt）は残り、dt の目盛（±Δt）が中心へ縮んで見えなくなる図')
-        +'<div class="hk-num">Δt=0.01 → SD(ΔW)=√0.01=0.1（dt=0.01 の 10 倍）。Δt=0.0001 → SD=0.01（dt の 100 倍）。dW/dt=1/√Δt は Δt→0 で ∞。</div>'
-        +'<div class="hk-key">'+BULB+'<div>dW が dt でなく <b>√dt の大きさ</b>をもつことが、すべての出発点。だから二乗 (dW)² がちょうど dt の位数に落ちる。</div></div>',
-      fig:function(cv,A){ var d=A.fit(cv),c=d.ctx,W=d.W,H=d.H; var root=cv.closest('.hk-card'), sl=root.querySelector('.hk-st'), out=root.querySelector('.hk-out');
-        var LAB=['0.1','0.01','0.001','0.0001'];
-        function draw(){ var n=parseInt(sl.value,10), dt=Math.pow(10,-n), sg=Math.sqrt(dt); out.textContent=LAB[n-1]; c.clearRect(0,0,W,H);
-          var pad=30, y0=H-46, cx=W/2, half=(W-2*pad)/2, top=pad+8;
-          function X(v){ return cx+v/(3*sg)*half; }
-          c.strokeStyle='#c9c7c1'; c.lineWidth=1.2; c.beginPath(); c.moveTo(pad,y0); c.lineTo(W-pad,y0); c.stroke();
-          var f=true; c.strokeStyle=A.NAVY; c.lineWidth=2.6; c.beginPath();
-          for(var v=-3*sg; v<=3*sg+1e-9; v+=sg/16){ var yv=Math.exp(-(v*v)/(2*dt)); var Y=y0-yv*(y0-top); if(f){c.moveTo(X(v),Y);f=false;} else c.lineTo(X(v),Y); } c.stroke();
-          [ -sg, sg ].forEach(function(v){ c.strokeStyle=A.NAVY; c.lineWidth=1.8; c.setLineDash([5,4]); c.beginPath(); c.moveTo(X(v),top-4); c.lineTo(X(v),y0); c.stroke(); c.setLineDash([]); });
-          [ -dt, dt ].forEach(function(v){ c.strokeStyle=A.GRAY; c.lineWidth=1.6; c.setLineDash([3,3]); c.beginPath(); c.moveTo(X(v),y0-40); c.lineTo(X(v),y0); c.stroke(); c.setLineDash([]); });
-          A.plate(c,'±√Δt ＝ dW の大きさ',cx,top-2,A.NAVY,11.5);
-          A.plate(c,'±Δt ＝ dt',X(dt)+2,y0-50,'#8d8c87',11);
-          A.plate(c,'dW / dt ＝ 1/√Δt ＝ ×'+Math.round(1/sg),cx,y0+16,'#5b6675',11.5); }
+    mulorder:{ k:'補足 ・ 指数法則', title:'積の次数は足し算 — (Δt)ᵃ×(Δt)ᵇ=(Δt)ᵃ⁺ᵇ',
+      html:'<p>次数は (Δt) の指数である。量どうしを掛けると、大きさは指数の<b>足し算</b>で決まる。中学で習う指数法則そのままで、新しい規則は何もない。</p>'
+        +FW('長さ1の棒と長さ1/2の棒をつなぐと3/2になり、1次の壁を越えることを示す図')
+        +'<div class="hk-num">Δt=10⁻⁴ のとき：ΔW の大きさ ≈ (Δt)<sup>1/2</sup>=10⁻²。積は ΔtΔW ≈ 10⁻⁴×10⁻²=10⁻⁶=(Δt)<sup>3/2</sup>。指数 1+1/2=3/2 が、そのまま次数になる。</div>'
+        +'<div class="hk-key">'+BULB+'<div>六つの量の次数は、<b>ΔW=1/2 次</b>と<b>指数の足し算</b>の二つだけから全部出る。</div></div>',
+      fig:function(cv,A){ var d=A.fit(cv),c=d.ctx,W=d.W,H=d.H; c.clearRect(0,0,W,H);
+        var pad=26, X=function(r){ return pad+r/2*(W-2*pad); }, axis=H-38;
+        c.strokeStyle=KC('--k-line2'); c.lineWidth=1.3; c.beginPath(); c.moveTo(X(0),axis); c.lineTo(X(2),axis); c.stroke();
+        c.fillStyle=KC('--k-tick'); c.font='700 11px "Zen Kaku Gothic New",sans-serif'; c.textAlign='center'; c.textBaseline='top';
+        [[0,'0'],[0.5,'1/2'],[1,'1'],[1.5,'3/2'],[2,'2']].forEach(function(tk){
+          c.strokeStyle=KC('--k-line2'); c.beginPath(); c.moveTo(X(tk[0]),axis); c.lineTo(X(tk[0]),axis+4); c.stroke();
+          c.fillText(tk[1], X(tk[0]), axis+7); });
+        c.strokeStyle=KC('--k-warn'); c.lineWidth=2; c.setLineDash([5,4]); c.beginPath(); c.moveTo(X(1),30); c.lineTo(X(1),axis); c.stroke(); c.setLineDash([]);
+        A.plate(c,'1次の壁',X(1),22,KC('--k-warn'),11.5);
+        c.fillStyle=KC('--k-main'); c.fillRect(X(0),66,X(1)-X(0),15);
+        c.fillStyle=KC('--k-second'); c.fillRect(X(1),66,X(1.5)-X(1),15);
+        A.plate(c,'Δt：1次',X(0.5),52,KC('--k-deep'),11.5);
+        A.plate(c,'ΔW：1/2次',X(1.32),96,KC('--k-pinkdeep'),11.5);
+        c.fillStyle=KC('--k-accent'); c.fillRect(X(0),136,X(1.5)-X(0),15);
+        A.plate(c,'ΔtΔW：1+1/2=3/2次 → 壁の右',X(0.75),122,KC('--k-accent'),11.5);
+        A.arrow(c,X(1.55),76,X(1.51),131,KC('--k-gray'),1.6); } },
+
+    sumvanish:{ k:'補足 ・ 検算', title:'3/2 次はなぜ消えるか — 和にしても √Δt',
+      html:'<p>項が小さくても、項数 n=T/Δt は際限なく増える。だから判定は<b>和</b>で行う。3/2 次の項は n 個足しても n·(Δt)<sup>3/2</sup>=T·(Δt)<sup>1/2</sup> で、Δt→0 とともに 0 へ沈む。1 次の項だけが n·Δt=T で<b>ちょうど有限</b>に残る。</p>'
+        +'<div class="hk-ctl"><label>刻み幅 Δt=10⁻ᵏ</label><input class="hk-a" type="range" min="1" max="6" step="1" value="2" aria-label="刻み幅の指数k"><span class="hk-out">10⁻²</span></div>'
+        +FW('1次の項の和は1のままだが、3/2次の項の和はΔtを細かくすると0へ沈むことを比べる棒グラフ')
+        +'<div class="hk-num">T=1、Δt=10⁻⁴：n=10⁴ 個。1次の和 = 10⁴×10⁻⁴ = 1。3/2次の和 = 10⁴×10⁻⁶ = 10⁻²。Δt=10⁻⁶ なら 10⁻³。刻むほど 0 へ。</div>'
+        +'<div class="hk-key">'+BULB+'<div>壁が<b>ちょうど 1 次</b>に立つのは、項数が 1/Δt で増えるから。「1 個の大きさ × 個数」が相殺する境目が r=1 である。</div></div>',
+      fig:function(cv,A){ var d=A.fit(cv),c=d.ctx,W=d.W,H=d.H; var root=cv.closest('.hk-card'), sl=root.querySelector('.hk-a'), out=root.querySelector('.hk-out');
+        var SUPD='⁰¹²³⁴⁵⁶⁷⁸⁹';
+        function draw(){ var k=parseInt(sl.value,10); out.textContent='10⁻'+SUPD.charAt(k);
+          c.clearRect(0,0,W,H); var base=H-40, hmax=H-102;
+          var v2=Math.pow(10,-k/2), h2=Math.max(2,hmax*v2);
+          c.strokeStyle=KC('--k-line2'); c.lineWidth=1.3; c.beginPath(); c.moveTo(16,base); c.lineTo(W-16,base); c.stroke();
+          var x1=W*0.3, x2=W*0.7, bw=64;
+          c.fillStyle=KC('--k-main'); c.fillRect(x1-bw/2, base-hmax, bw, hmax);
+          c.fillStyle=KC('--k-accent'); c.fillRect(x2-bw/2, base-h2, bw, h2);
+          A.plate(c,'1次の和 = 1', x1, base-hmax-14, KC('--k-deep'), 11.5);
+          A.plate(c,'3/2次の和 = '+parseFloat(v2.toPrecision(2)), x2, base-h2-14, KC('--k-accent'), 11.5);
+          c.fillStyle=KC('--k-inksoft'); c.font='700 11.5px "Zen Kaku Gothic New",sans-serif'; c.textAlign='center'; c.textBaseline='top';
+          c.fillText('n·Δt', x1, base+8); c.fillText('n·(Δt)^(3/2)', x2, base+8);
+          c.fillStyle=KC('--k-inkfaint'); c.font='500 11px "Zen Kaku Gothic New",sans-serif'; c.textAlign='left';
+          c.fillText('T=1。n=T/Δt 個の項を足した合計', 16, 6); }
         sl.addEventListener('input',draw); draw(); } },
 
-    same_order:{ k:'補足 ・ 同じ位数', title:'なぜ (ΔW)² は dt と同じ位数なのか',
-      html:'<p>ΔW〜√Δt だから、その二乗 (ΔW)² は Δt の大きさをもつ。実際 <b>E[(ΔW)²]=Var(ΔW)=Δt</b>。個々の (ΔW)² は χ² のように 0 から数倍まで散らばるが、たくさん集めた平均はちょうど Δt に近づく。だから (ΔW)² と dt は<b>同じ位数 1</b>で、これが掛け算表の dW·dW=dt になる。</p>'
-        +'<div class="hk-ctl"><label>区間の数 n</label><input class="hk-st" type="range" min="20" max="400" step="20" value="120" aria-label="区間の数 n"><span class="hk-out">120</span></div>'
-        +FW('各区間の (ΔW)²/Δt を点で打つと χ² のように散らばり、左から順の累積平均（紺）が 1 に近づく図')
-        +'<div class="hk-num">E[(ΔW)²]=Var(ΔW)=Δt（厳密）。(ΔW)²/Δt=Z²∼χ²₁（平均 1・分散 2）。個々は暴れても、n 個の平均は 1 に集中。</div>'
-        +'<div class="hk-key">'+BULB+'<div>「同位数」とは<b>大きさが同じ桁</b>ということ。個々は χ² で暴れても平均が Δt なので、和の中で (dW)² を dt に置きかえてよい。</div></div>',
-      fig:function(cv,A){ var d=A.fit(cv),c=d.ctx,W=d.W,H=d.H; var root=cv.closest('.hk-card'), sl=root.querySelector('.hk-st'), out=root.querySelector('.hk-out');
-        var M=400, chi=[], s=(600014145)>>>0;
-        function rnd(){ s=(Math.imul(s,1103515245)+12345)>>>0; return ((s>>>8)&0xffff)/0x10000; }
-        for(var i=0;i<M;i++){ var u1=Math.max(rnd(),1e-6),u2=rnd(); var z=Math.sqrt(-2*Math.log(u1))*Math.cos(6.28318530718*u2); chi.push(z*z); }
-        var run=[],cs=0; for(i=0;i<M;i++){ cs+=chi[i]; run[i]=cs/(i+1); }
-        function draw(){ var n=parseInt(sl.value,10); out.textContent=n; c.clearRect(0,0,W,H);
-          var pad=30, x0=pad+6, x1=W-pad, y0=H-pad-4, y1=pad+6, ymax=4.5;
-          function X(k){ return x0+(k/n)*(x1-x0); } function Y(v){ return y0-(Math.min(ymax,v)/ymax)*(y0-y1); }
-          c.strokeStyle='#c9c7c1'; c.lineWidth=1.2; c.beginPath(); c.moveTo(x0,y0); c.lineTo(x1,y0); c.moveTo(x0,y1); c.lineTo(x0,y0); c.stroke();
-          c.strokeStyle=A.TAN; c.lineWidth=1.8; c.setLineDash([6,4]); c.beginPath(); c.moveTo(x0,Y(1)); c.lineTo(x1,Y(1)); c.stroke(); c.setLineDash([]);
-          for(var k=0;k<n;k++){ c.fillStyle=chi[k]>2?'rgba(194,100,31,0.6)':'rgba(141,140,135,0.6)'; c.beginPath(); c.arc(X(k+0.5),Y(chi[k]),2.2,0,7); c.fill(); }
-          var f=true; c.strokeStyle=A.NAVY; c.lineWidth=2.6; c.beginPath(); for(k=0;k<n;k++){ if(f){c.moveTo(X(k+0.5),Y(run[k]));f=false;} else c.lineTo(X(k+0.5),Y(run[k])); } c.stroke();
-          A.plate(c,'平均 → 1（＝(ΔW)²/Δt）',x0+96,Y(1)-13,A.NAVY,11.5);
-          A.plate(c,'個々は χ² で暴れる',W*0.7,y1+8,'#8a7c63',11);
-          A.plate(c,'(ΔW)²/Δt の各区間と累積平均',W/2,H-9,'#5b6675',11.5); }
-        sl.addEventListener('input',draw); draw(); } },
-
-    dtdw_vanish:{ k:'補足 ・ 消える項', title:'なぜ dt·dW は消えるのか',
-      html:'<p>dt·dW の大きさは Δt·√Δt（＝Δt の 3/2 乗）、位数は 3/2。dt（位数 1）で割ると <b>√Δt</b> となり、Δt→0 で 0 へ落ちる。(Δt)² は位数 2 で、割ると Δt となりさらに速く消える。一方 (ΔW)²/dt は 1 のまま。<b>位数が 1 を超える項は、dt に対して必ず 0 に消える</b>。</p>'
-        +'<div class="hk-ctl"><label>刻み Δt</label><input class="hk-st" type="range" min="0" max="6" step="1" value="3" aria-label="刻み Δt"><span class="hk-out">0.1</span></div>'
-        +FW('刻み Δt を左へ小さくすると、(ΔW)²/dt=1 は水平のまま、Δt·dW/dt=√Δt と (Δt)²/dt=Δt の点が 0 へ落ちる図')
-        +'<div class="hk-num">Δt=0.01 → dt·dW/dt=√0.01=0.1、(Δt)²/dt=0.01。Δt=0.0001 → 0.01、0.0001。ともに 0 へ。(ΔW)²/dt は位数 1 で平均 1（個々は Z² でばらつくが、消えも増えもしない）。</div>'
-        +'<div class="hk-key">'+BULB+'<div>残るのは<b>位数 1 までの項</b>だけ。dt·dW（3/2）も (Δt)²（2）も高位で消え、生き残る積は (dW)²=dt に限られる。</div></div>',
-      fig:function(cv,A){ var d=A.fit(cv),c=d.ctx,W=d.W,H=d.H; var root=cv.closest('.hk-card'), sl=root.querySelector('.hk-st'), out=root.querySelector('.hk-out');
-        var DTS=[0.5,0.3,0.2,0.1,0.05,0.02,0.01], LAB=['0.5','0.3','0.2','0.1','0.05','0.02','0.01'];
-        function draw(){ var idx=parseInt(sl.value,10), dt=DTS[idx]; out.textContent=LAB[idx]; c.clearRect(0,0,W,H);
-          var pad=32, x0=pad+4, x1=W-pad, y0=H-pad-2, y1=pad+10, XMAX=0.5, YM=1.08;
-          function X(v){ return x0+(v/XMAX)*(x1-x0); } function Y(v){ return y0-(v/YM)*(y0-y1); }
-          c.strokeStyle='#c9c7c1'; c.lineWidth=1.2; c.beginPath(); c.moveTo(x0,y0); c.lineTo(x1,y0); c.moveTo(x0,y1); c.lineTo(x0,y0); c.stroke();
-          c.strokeStyle=A.NAVY; c.lineWidth=2.6; c.beginPath(); c.moveTo(x0,Y(1)); c.lineTo(x1,Y(1)); c.stroke();
-          var f=true; c.strokeStyle=A.GRAY; c.lineWidth=1; c.setLineDash([2,3]);
-          c.strokeStyle='#c2641f'; c.lineWidth=2.4; c.setLineDash([]); c.beginPath(); f=true; for(var v=0;v<=XMAX+1e-9;v+=0.01){ if(f){c.moveTo(X(v),Y(Math.sqrt(v)));f=false;} else c.lineTo(X(v),Y(Math.sqrt(v))); } c.stroke();
-          c.strokeStyle='#b45309'; c.lineWidth=2; c.setLineDash([6,4]); c.beginPath(); f=true; for(v=0;v<=XMAX+1e-9;v+=0.01){ if(f){c.moveTo(X(v),Y(v));f=false;} else c.lineTo(X(v),Y(v)); } c.stroke(); c.setLineDash([]);
-          var mx=X(dt); c.strokeStyle='#8d8c87'; c.lineWidth=1; c.setLineDash([3,3]); c.beginPath(); c.moveTo(mx,y1); c.lineTo(mx,y0); c.stroke(); c.setLineDash([]);
-          function dot(v,col){ c.fillStyle=col; c.beginPath(); c.arc(mx,Y(v),4.5,0,7); c.fill(); }
-          dot(1,A.NAVY); dot(Math.sqrt(dt),'#c2641f'); dot(dt,'#b45309');
-          A.plate(c,'(ΔW)²/dt=1（残る）',x0+92,Y(1)-13,A.NAVY,11.5);
-          A.plate(c,'√Δt='+ (Math.sqrt(dt)).toFixed(2),Math.min(mx,x1-40),Y(Math.sqrt(dt))-13,'#c2641f',11);
-          A.plate(c,'Δt='+dt,Math.min(mx,x1-40),Y(dt)+14,'#b45309',11);
-          A.plate(c,'刻み Δ​t を小さくすると高位の項が 0 へ',W/2,pad-2,'#5b6675',11.5); }
-        sl.addEventListener('input',draw); draw(); } },
-
-    quad_var_link:{ k:'補足 ・ 二次変分', title:'第1回の Σ(ΔW)²=T との関係',
-      html:'<p>第1回で、二乗の増分の和 <b>Σ(ΔW)² が時間 T に収束</b>することを見た（二次変分 [W]_T=T）。各区間で (ΔW)²≈Δt だから、和は Σ Δt=T になる。この和の等式を微小の形で書いたのが <b>(dW)²=dt</b>。だから今回の掛け算表は、第1回の二次変分の言いかえにすぎない。</p>'
-        +'<div class="hk-ctl"><label>区間の数 n</label><input class="hk-st" type="range" min="10" max="400" step="10" value="100" aria-label="区間の数 n"><span class="hk-out">100</span></div>'
-        +FW('区間を n 個に分け、Σ(ΔW)² を左から積み上げると、対角線 y=t に沿って T=1 まで届く階段の図')
-        +'<div class="hk-num">T=1、Δt=1/n。Σ(ΔW)²=Δt·ΣZ²≈1=T（n によらない）。個々の (ΔW)² は χ² で暴れるが、和はいつも T へ。n=100 で Σ≈1.0。</div>'
-        +'<div class="hk-key">'+BULB+'<div>(dW)²=dt は点ごとの等式ではなく、<b>和（積分）の中で成り立つ</b>等式。第1回の Σ(ΔW)²=T がその正体で、掛け算表はそれを 1 行にまとめたもの。</div></div>',
-      fig:function(cv,A){ var d=A.fit(cv),c=d.ctx,W=d.W,H=d.H; var root=cv.closest('.hk-card'), sl=root.querySelector('.hk-st'), out=root.querySelector('.hk-out');
-        var M=400, chi=[], s=(20260718)>>>0;
-        function rnd(){ s=(Math.imul(s,1103515245)+12345)>>>0; return ((s>>>8)&0xffff)/0x10000; }
-        for(var i=0;i<M;i++){ var u1=Math.max(rnd(),1e-6),u2=rnd(); var z=Math.sqrt(-2*Math.log(u1))*Math.cos(6.28318530718*u2); chi.push(z*z); }
-        function draw(){ var n=parseInt(sl.value,10); out.textContent=n; c.clearRect(0,0,W,H);
-          var pad=32, x0=pad+2, x1=W-pad, y0=H-pad-2, y1=pad+8, YM=1.35, dt=1/n;
-          function X(tv){ return x0+tv*(x1-x0); } function Y(v){ return y0-(v/YM)*(y0-y1); }
-          c.strokeStyle='#c9c7c1'; c.lineWidth=1.2; c.beginPath(); c.moveTo(x0,y0); c.lineTo(x1,y0); c.moveTo(x0,y1); c.lineTo(x0,y0); c.stroke();
-          c.strokeStyle=A.TAN; c.lineWidth=1.8; c.setLineDash([6,4]); c.beginPath(); c.moveTo(X(0),Y(0)); c.lineTo(X(1),Y(1)); c.stroke(); c.setLineDash([]);
-          c.strokeStyle=A.TAN; c.lineWidth=1.4; c.setLineDash([4,4]); c.beginPath(); c.moveTo(x0,Y(1)); c.lineTo(x1,Y(1)); c.stroke(); c.setLineDash([]);
-          var sum=0, f=true; c.strokeStyle=A.NAVY; c.lineWidth=2.4; c.beginPath(); c.moveTo(X(0),Y(0));
-          for(var k=0;k<n;k++){ sum+=chi[k]*dt; var tv=(k+1)/n; c.lineTo(X(tv),Y(Math.min(YM,sum))); } c.stroke();
-          c.fillStyle=A.NAVY; c.beginPath(); c.arc(X(1),Y(Math.min(YM,sum)),4.5,0,7); c.fill();
-          A.plate(c,'Σ(ΔW)² → T=1',X(1)-4,Y(Math.min(YM,sum))-15,A.NAVY,12);
-          A.plate(c,'対角線 y=t（＝∫dt）',X(0.42),Y(0.42)+16,'#8a7c63',11);
-          A.plate(c,'二乗の和は時間 T に届く',W/2,pad-2,'#5b6675',11.5);
-          c.fillStyle='#74726b'; c.font='700 11px "Zen Kaku Gothic New",sans-serif'; c.textAlign='center'; c.textBaseline='top'; c.fillText('0',x0,y0+5); c.fillText('T',x1,y0+5); }
-        sl.addEventListener('input',draw); draw(); } }
+    taylor2:{ k:'補足 ・ 接続', title:'2 次までのテイラー展開 — ふるいにかける相手',
+      html:'<p>次のページで使う道具を先に見る。滑らかな関数は、小さな変化 h に対して <b>2 次まで</b>の多項式でよく近似できる。</p>'
+        +'<div class="mf" style="margin:10px 0"><span class="mf-math">f(x+h) ≈ f(x) + f′(x)h + ½f″(x)h<sup>2</sup></span></div>'
+        +'<div class="mf" style="margin:10px 0"><span class="mf-math">f(t+Δt, x+Δx) ≈ f + f<sub>t</sub>Δt + f<sub>x</sub>Δx + ½f<sub>xx</sub>(Δx)<sup>2</sup> + …</span></div>'
+        +'<p>普通の微分では h<sup>2</sup> は「2 次だから捨てる」で済む。しかし確率の世界では h の席に ΔW が座り、(ΔW)² は<b>1 次</b>に化ける。だから 2 次の項が消えない。</p>'
+        +'<div class="hk-num">検算：f(x)=x²、x=1、h=0.1 → f(1.1)=1.21=1+0.2+0.01。末尾の 0.01 が ½f″h²。h が ΔW（Δt=0.01 の典型 0.1）なら、この 0.01 は Δt と同格で捨てられない。(Δt)²=0.0001 は二桁下で捨ててよい。</div>'
+        +'<div class="hk-key">'+BULB+'<div>テイラー展開の項をこのページのふるいに通すと、<b>残るのは Δt・ΔW・(ΔW)² の 3 種類</b>。それが伊藤の公式の形を決める。</div></div>' }
   };
 
   function open(key){ var e=HK[key]; if(!e) return; running=false;
@@ -799,6 +1468,194 @@
   document.querySelectorAll('.hk-chip').forEach(function(c){ c.addEventListener('click',function(){ open(c.getAttribute('data-hk')); }); });
 })();
 
+</script>
+<script>
+/* テーマ切替(ライト既定)。storage 禁止のためページ内のみで保持。JS 側の色は THEME_SYNC で追従。 */
+(function(){
+  var b=document.getElementById('theme-toggle'), l=document.getElementById('theme-label');
+  if(!b) return;
+  b.addEventListener('click',function(){
+    var dark=document.documentElement.getAttribute('data-theme')==='dark';
+    document.documentElement.setAttribute('data-theme', dark?'light':'dark');
+    l.textContent = dark?'ダーク':'ライト';
+    if(window.THEME_SYNC) window.THEME_SYNC();
+  });
+})();
+</script>
+<script>
+/* ============ PRESENT MODE — 1画面1ブロックの投影・収録モード ============
+   ページ内の既存ブロック(タイトル/例題/図/ステッパー/答え/ポイント)を DOM から集め、
+   スライドに割り付ける。図は元の位置から借りて、閉じるときに返す。
+   キー: → / ← / Space / PageUp / PageDown / Home / End / Esc / f(全画面)
+   ======================================================================== */
+(function(){
+  var page=document.querySelector('main.page'); if(!page) return;
+  var stage=null, bar=null, slides=[], idx=0, borrowed=[];
+
+  function h1txt(){ var h=page.querySelector('h1'); return h?h.textContent.trim():''; }
+  function kicker(){
+    var k=page.querySelector('.kicker'); if(!k) return '';
+    return Array.prototype.map.call(k.querySelectorAll('.badge'),function(b){return b.textContent.trim();}).join(' ・ ');
+  }
+  var PRES_PALS=[{k:'shiro',n:'白磁',a:'#276173',b:'#b3721a',c:'#faf7f0'},{k:'aizumi',n:'藍墨',a:'#2f5bc4',b:'#a8790a',c:'#f7f4ee'},{k:'mori',n:'森',a:'#0b8a63',b:'#a8790a',c:'#f6f5ef'},{k:'yoru',n:'夜',a:'#4ea8de',b:'#e0a52e',c:'#141821'}];
+  var PRES_ICONS={"title": "<svg class='pres-ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path class='pi-dash' d='M2 17c3-6 5 4 8-3s5 6 12-5'/><circle class='pi-pulse' cx='20' cy='6' r='2.4' fill='currentColor' stroke='none'/></svg>", "ex": "<svg class='pres-ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='3' width='18' height='18' rx='3'/><path class='pi-dash' d='M7 9h10M7 13h7'/><circle class='pi-pulse' cx='17.5' cy='16.5' r='2' fill='currentColor' stroke='none'/></svg>", "fig": "<svg class='pres-ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 21V3M3 21h18'/><rect class='pi-rise' x='6' y='11' width='3.2' height='8' rx='1' fill='currentColor' stroke='none'/><rect class='pi-rise2' x='11' y='7' width='3.2' height='12' rx='1' fill='currentColor' stroke='none'/><rect class='pi-rise3' x='16' y='13' width='3.2' height='6' rx='1' fill='currentColor' stroke='none'/></svg>", "steps": "<svg class='pres-ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path class='pi-rise' d='M3 20h4v-5H3zM10 20h4v-9h-4zM17 20h4V6h-4z'/><circle class='pi-walk' cx='5' cy='10' r='1.8' fill='currentColor' stroke='none'/></svg>", "ans": "<svg class='pres-ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><circle class='pi-pulse' cx='12' cy='12' r='9'/><path d='M8 12.5l2.6 2.6L16 9.5'/></svg>", "point": "<svg class='pres-ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1h6c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z'/><circle class='pi-pulse' cx='12' cy='9' r='2.6' fill='currentColor' stroke='none'/></svg>", "foot": "<svg class='pres-ico' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path class='pi-spin' d='M12 3a9 9 0 1 1-6.4 2.6'/><path d='M3 3v5h5'/><circle class='pi-pulse' cx='12' cy='12' r='2.2' fill='currentColor' stroke='none'/></svg>"};
+  function mk(cls,html){ var d=document.createElement('div'); d.className=cls; if(html!=null) d.innerHTML=html; return d; }
+
+  /* --- スライドの組み立て（存在するものだけ） --- */
+  function build(){
+    var out=[];
+    var kick=kicker(), title=h1txt();
+
+    // 0) 表紙: タイトル + リード
+    var lead=page.querySelector('.lead');
+    out.push({kick:kick, head:title, nodes: lead?[lead.cloneNode(true)]:[], key:'title'});
+
+    // 1) 例題（あれば）
+    var ex=page.querySelector('.exbox');
+    if(ex) out.push({kick:'例題', head:title, nodes:[ex.cloneNode(true)], key:'ex'});
+
+    // 2) 図（本体を借りる）
+    var fig=page.querySelector('.figbox');
+    if(fig){
+      var lg=fig.previousElementSibling && fig.previousElementSibling.classList &&
+             fig.previousElementSibling.classList.contains('legend') ? fig.previousElementSibling : null;
+      var h2=null, p=fig.previousElementSibling;
+      while(p){ if(p.tagName==='H2'){ h2=p; break; } p=p.previousElementSibling; }
+      out.push({kick:'動かして見る', head: h2?h2.textContent.trim():'インタラクティブ図',
+                borrow:fig, key:'fig'});
+      // 図の直後の metrics（別要素のとき）
+      var mt=fig.nextElementSibling;
+      if(mt && mt.classList && mt.classList.contains('metrics')) out[out.length-1].extra=mt;
+    }
+
+    // 3) ステッパー（板書）: 1手ずつ 1画面
+    var steps=page.querySelector('.steps');
+    if(steps){
+      var items=steps.querySelectorAll('.step');
+      out.push({kick:'解説', head:'板書を一手ずつ', nodes:[steps.cloneNode(true)], key:'steps'});
+    }
+
+    // 4) 答え
+    var ans=page.querySelector('.ansbar');
+    if(ans) out.push({kick:'答え', head:title, nodes:[ans.cloneNode(true)], key:'ans'});
+
+    // 5) ポイント（callout navy を1枚に。intro は除く）
+    var cos=page.querySelectorAll('.callout.navy:not(.intro)');
+    if(cos.length){
+      var ns=[]; Array.prototype.forEach.call(cos,function(c){ ns.push(c.cloneNode(true)); });
+      out.push({kick:'ポイント', head:'ここだけは持ち帰る', nodes:ns, key:'point'});
+    }
+
+    // 6) 結び（foot）
+    var ft=page.querySelector('.foot');
+    if(ft) out.push({kick:'まとめ', head:ft.textContent.trim(), nodes:[], key:'foot'});
+
+    return out;
+  }
+
+  function render(){
+    var defs=build();
+    stage=mk('pres-stage'); slides=[];
+    defs.forEach(function(d,i){
+      var s=mk('pres-slide'+(d.borrow?' has-fig':''));
+      var head=mk('pres-head');
+      if(d.kick) head.appendChild(mk('pres-kick', (PRES_ICONS[d.key]||'')+'<span>'+d.kick+'</span>'));
+      var h=document.createElement('h2'); h.className='pres-h'; h.textContent=d.head||''; head.appendChild(h);
+      var body=mk('pres-body');
+      (d.nodes||[]).forEach(function(n){ body.appendChild(n); });
+      if(d.borrow){
+        var ph=document.createElement('div'); ph.className='pres-ph';
+        d.borrow.parentNode.insertBefore(ph, d.borrow);
+        borrowed.push({node:d.borrow, ph:ph});
+        body.appendChild(d.borrow);
+        if(d.extra){ var ph2=document.createElement('div');
+          d.extra.parentNode.insertBefore(ph2,d.extra); borrowed.push({node:d.extra, ph:ph2});
+          d.borrow.appendChild(d.extra); }
+      }
+      s.appendChild(head); s.appendChild(body);
+      stage.appendChild(s); slides.push(s);
+    });
+    document.body.appendChild(stage);
+
+    bar=mk('pres-bar');
+    var dots=mk('pres-dots');
+    slides.forEach(function(){ dots.appendChild(mk('pres-dot')); });
+    var cnt=mk('pres-count'); cnt.id='pres-count';
+    var nav=mk('pres-nav');
+    nav.innerHTML='<button id="pres-prev">← 戻る</button><button id="pres-next">進む →</button><button id="pres-exit">終了 (Esc)</button>';
+    var hint=mk('pres-hint','← → / Space で送る ・ f で全画面');
+    bar.appendChild(cnt); bar.appendChild(dots); bar.appendChild(hint); bar.appendChild(nav);
+
+    // --- 配色ピッカー ---
+    var pal=mk('pres-pal'); pal.appendChild(mk('pl','配色'));
+    var cur=document.body.getAttribute('data-ptheme')||'shiro';
+    PRES_PALS.forEach(function(t){
+      var b=document.createElement('button');
+      b.className='pres-swatch'+(t.k===cur?' on':''); b.title=t.n; b.setAttribute('aria-label','配色：'+t.n);
+      b.style.background='linear-gradient(135deg,'+t.a+' 0 50%,'+t.b+' 50% 100%)';
+      b.innerHTML='<i style="background:'+t.c+'; inset:9px"></i>';
+      b.onclick=function(){
+        document.body.setAttribute('data-ptheme',t.k);
+        bar.querySelectorAll('.pres-swatch').forEach(function(x){ x.classList.remove('on'); });
+        b.classList.add('on');
+        setTimeout(function(){ if(window.THEME_SYNC) window.THEME_SYNC(); },20);
+      };
+      pal.appendChild(b);
+    });
+    bar.appendChild(pal);
+    document.body.appendChild(bar);
+
+    document.getElementById('pres-prev').onclick=function(){ go(idx-1); };
+    document.getElementById('pres-next').onclick=function(){ go(idx+1); };
+    document.getElementById('pres-exit').onclick=leave;
+  }
+
+  function go(i){
+    if(!slides.length) return;
+    idx=Math.max(0,Math.min(slides.length-1,i));
+    slides.forEach(function(s,k){ s.classList.toggle('on',k===idx); });
+    var dots=bar.querySelectorAll('.pres-dot');
+    dots.forEach(function(d,k){ d.classList.toggle('on',k===idx); d.classList.toggle('done',k<idx); });
+    document.getElementById('pres-count').textContent=(idx+1)+' / '+slides.length;
+    // 図のあるスライドに来たら再描画(canvas はサイズが変わる)
+    setTimeout(function(){ if(window.THEME_SYNC) window.THEME_SYNC();
+      window.dispatchEvent(new Event('resize')); },60);
+  }
+
+  function enter(){
+    if(stage) return;
+    render(); document.body.classList.add('present'); go(0);
+  }
+  function leave(){
+    if(!stage) return;
+    borrowed.forEach(function(b){ b.ph.parentNode.insertBefore(b.node,b.ph); b.ph.remove(); });
+    borrowed=[]; stage.remove(); bar.remove(); stage=null; bar=null; slides=[];
+    document.body.classList.remove('present');
+    setTimeout(function(){ if(window.THEME_SYNC) window.THEME_SYNC();
+      window.dispatchEvent(new Event('resize')); },60);
+  }
+
+  var t=document.getElementById('pres-toggle');
+  if(t) t.addEventListener('click',function(){ stage?leave():enter(); });
+
+  document.addEventListener('keydown',function(e){
+    if(!stage){
+      if(e.key==='p'&&!e.metaKey&&!e.ctrlKey&&document.activeElement===document.body){ e.preventDefault(); enter(); }
+      return;
+    }
+    // モーダルが開いているときは触らない
+    var ov=document.querySelector('.overlay.open,.hk-ov.open,.zoom-ov.open');
+    if(ov) return;
+    if(e.key==='Escape'){ e.preventDefault(); leave(); }
+    else if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){ e.preventDefault(); go(idx+1); }
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); go(idx-1); }
+    else if(e.key==='Home'){ e.preventDefault(); go(0); }
+    else if(e.key==='End'){ e.preventDefault(); go(slides.length-1); }
+    else if(e.key==='f'||e.key==='F'){ e.preventDefault();
+      if(document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen(); }
+  });
+})();
 </script>
 </body>
 </html>

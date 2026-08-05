@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>確率微分方程式への道 ― ランダムウォークからブラック=ショールズへ</title>
+<title>ランダムウォークからブラック–ショールズ公式へ ― 東進 夏期講習 2日目 解説ツール</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
@@ -44,34 +44,34 @@
 </head>
 <body>
 <main class="page">
-  <div class="kicker"><span class="badge">東進 夏期講習</span></div>
-  <h1>確率微分方程式への道 ― ランダムウォークからブラック=ショールズへ</h1>
-  <p class="lead">コイン投げの単純な足し算から出発し、ブラウン運動・伊藤の公式を経て、オプションの値段（ブラック=ショールズ）まで。動く図と数式でたどる、高校数学と大学数学のブリッジ教材。</p>
-  <p class="arc"><b>第1回</b> √n → √Δt → ブラウン運動 → 二次変分 → (dW)²=dt<br><b>第2回</b> 伊藤の公式 → 幾何ブラウン運動を解く → 対数正規 → 複製 → ブラック=ショールズ</p>
+  <div class="kicker"><span class="badge">東進 夏期講習 2日目</span></div>
+  <h1>ランダムウォークからブラック–ショールズ公式へ</h1>
+  <p class="lead">講義で使った最終版スライドに沿った、復習用の解説ツール集。コイン投げの単純な足し算から出発し、ブラウン運動・伊藤の公式を経て、オプションの値段（ブラック–ショールズ）まで。例題はすべて講義の〔例〕と同じものを載せている。</p>
+  <p class="arc"><b>2日目前半</b> √n → √Δt → ブラウン運動 → 二次変分 → (dW)²=dt<br><b>2日目後半</b> 伊藤の公式 → 株価の方程式を解く → 対数正規 → 権利の値段 → ブラック–ショールズ</p>
 
   <div class="list">
     <a class="card" href="l1/index.html">
-      <div class="num">第1回</div>
+      <div class="num">前半</div>
       <div class="body">
-        <div class="ct">ランダムウォークとブラウン運動</div>
-        <p class="cd">コイン投げが描く道の √n から、連続時間の揺れ（ブラウン運動）、道の粗さ（二次変分）、そして (dW)²=dt までを 10 のツールでたどる。</p>
-        <div class="topics"><span>√n の登場</span><span>√Δt の必然</span><span>ブラウン運動</span><span>二次変分</span><span>(dW)²=dt</span></div>
+        <div class="ct">ランダムウォークからブラウン運動へ</div>
+        <p class="cd">コイン投げが描く道の √n から、揺れが残るスケール √Δt、連続時間の揺れ（ブラウン運動）、連続なのに微分できないこと、道の粗さ（二次変分）、そして (dW)²=dt まで。10 のツール。</p>
+        <div class="topics"><span>√n の登場</span><span>√Δt の必然</span><span>ブラウン運動の4性質</span><span>確率は面積</span><span>微分できない道</span><span>二次変分</span><span>(dW)²=dt</span></div>
       </div>
       <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </a>
     <a class="card" href="l2/index.html">
-      <div class="num">第2回</div>
+      <div class="num">後半</div>
       <div class="body">
-        <div class="ct">伊藤の公式とブラック=ショールズ</div>
-        <p class="cd">(dW)²=dt から伊藤の公式を立て、株価の方程式（幾何ブラウン運動）を解き、複製の考えでオプションの値段（ブラック=ショールズ）までを 10 のツールでたどる。</p>
-        <div class="topics"><span>伊藤の公式</span><span>GBM を解く</span><span>対数正規</span><span>複製で μ が消える</span><span>C=SΦ(d₁)−Ke⁻ʳᵗΦ(d₂)</span></div>
+        <div class="ct">確率微分方程式 ― 二次の項が未来を変える</div>
+        <p class="cd">(dW)²=dt から伊藤の公式を立て、株価の方程式 dS=μS dt+σS dW を解き、対数正規で確率を測り、コール・オプションの値段（ブラック–ショールズ）まで。11 のツール。</p>
+        <div class="topics"><span>次数のふるい</span><span>伊藤の公式</span><span>d(W²) の補正</span><span>GBM を解く</span><span>対数正規</span><span>権利の値段</span><span>C=SΦ(d₁)−Ke⁻ʳᵗΦ(d₂)</span></div>
       </div>
       <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </a>
   </div>
 
   <hr class="div">
-  <p class="foot">高校数学（確率・数列・微積分・正規分布）と大学数学（確率過程・確率解析・数理ファイナンス）のブリッジとして作成。各ページは自己完結の単一 HTML で、右上の LaTeX トグルを押すと数式のコピーボタンが出る。URL を知っていれば誰でも閲覧できます（認証なし）。</p>
+  <p class="foot">高校数学（確率・数列・微積分・正規分布）と大学数学（確率過程・確率解析・数理ファイナンス）のブリッジとして作成。各ページは自己完結の単一 HTML で、スマートフォンでも動く。右上の LaTeX トグルを押すと数式のコピーボタンが出る。URL を知っていれば誰でも閲覧できます（認証なし）。</p>
 </main>
 </body>
 </html>
