@@ -787,6 +787,163 @@
   body.present[data-ptheme="yoru"] .pres-body .qbtn{ background:#232a38; color:#dfe6f2; border-color:#3a4257; }
   body.present[data-ptheme="yoru"] .pres-body .qbtn.active{ background:var(--p-teal); border-color:var(--p-teal); }
   body.present[data-ptheme="yoru"] .pres-body .sw .track{ background:#3a4257; }
+
+/* ===== MOBILE READING (通常表示のスマホ調整) ここから ===== */
+@media (max-width:600px){
+  /* 横一列前提の帯は、スマホだと丸バッジが縦に潰れて読めなくなる
+     (「例題」が“例/題”、「5分」が“5/分”に割れる)。折り返しを許し、
+     バッジ側は縮ませない。 */
+  .exbox .exhead{ flex-wrap:wrap; row-gap:6px; }
+  .exbox .expill, .exbox .extime{ flex:none; white-space:nowrap; }
+  .ansbar{ flex-wrap:wrap; row-gap:6px; }
+  .ansbar .anspill{ flex:none; white-space:nowrap; }
+  /* 幅の広い数式は、その要素だけ横スクロール */
+  .katex-display, .fmath, .mf-math{ overflow-x:auto; overflow-y:hidden;
+    -webkit-overflow-scrolling:touch; max-width:100%; }
+}
+/* ===== MOBILE READING ここまで ===== */
+
+/* ===== MOBILE PRESENT (スマホの説明モード) ここから ===== */
+/* 投影は「1画面1スライド」だが、スマホの縦幅では入り切らない。
+   ここでは切り落とし(overflow:hidden)をやめ、縦スクロールで読む形に読み替える。 */
+/* 発火条件は「幅が狭い」だけでは足りない。横持ちスマホ(844x390)は幅 844px なので
+   max-width を素通りし、縦 390px で盛大に切り落とされる。カンマ(=OR)で高さも見る。 */
+@media (max-width:820px), (max-height:600px){
+  /* 下余白は固定値だと足りない。バーは幅により1〜2段に折り返し高さが変わるので、
+     JS が実測した --pbar を使う(取れないときだけ 96px にフォールバック)。 */
+  body.present .pres-stage{ padding:8px 12px calc(var(--pbar,96px) + 14px); }
+  body.present .page{ padding:0 !important; }
+  body.present .pres-slide.on{ gap:10px; grid-template-rows:auto minmax(0,1fr); }
+  body.present .pres-body{ overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; }
+  /* 図は「残り全部」ではなく自然な高さにして、容器のほうをスクロールさせる */
+  body.present .pres-body > .figbox{ flex:none !important; }
+
+  /* 説明モード中の常設ボタンは隠す(終了は下部バーにある) */
+  body.present .pres-toggle,
+  body.present .theme-toggle,
+  body.present .admin-toggle{ display:none !important; }
+
+  /* 見出し・本文 — 投影用の下限(見出し30px/本文19px)を端末寸法へ落とす */
+  body.present .pres-h{ font-size:clamp(20px,5.4vw,28px); line-height:1.35; }
+  body.present .pres-kick{ font-size:13px; padding:4px 12px; }
+  body.present .pres-head{ gap:10px; }
+  body.present .pres-body{ font-size:16px; line-height:1.75; }
+  body.present .pres-body p{ margin:10px 0; }
+  body.present .pres-body .katex{ font-size:1em; }
+  body.present .pres-body .fmath,
+  body.present .pres-body .mf-math{ font-size:1em; }
+  body.present .pres-slide:first-child .lead{ font-size:clamp(17px,4.4vw,22px); line-height:1.7; }
+
+  /* 例題・手順・答え・ポイント */
+  body.present .pres-body .exbox{ border-radius:14px; border-width:1.5px; }
+  body.present .pres-body .exbox .exhead{ padding:9px 14px; }
+  body.present .pres-body .expill{ font-size:14px; padding:3px 12px; }
+  body.present .pres-body .extime{ font-size:13px; padding:3px 10px; }
+  body.present .pres-body .exbody{ padding:12px 14px 14px; }
+  body.present .pres-body .steps{ gap:8px; }
+  body.present .pres-body .step{ padding:9px 11px; }
+  body.present .pres-body .step .sno{ width:28px; height:28px; font-size:15px; }
+  body.present .pres-body .step .smath{ font-size:1em; }
+  body.present .pres-body .step .snote{ font-size:.8em; }
+  body.present .pres-body .ansbar{ padding:12px 14px; font-size:1.05em;
+    border-radius:12px; border-width:1.5px; }
+  body.present .pres-body .anspill{ font-size:14px; padding:3px 12px; }
+  body.present .pres-body .callout{ padding:13px 15px; border-radius:12px; }
+  body.present .pres-body .callout .ttl{ font-size:1em; }
+  body.present .pres-body .hk-chip{ font-size:.82em; padding:2px 10px 3px; }
+
+  /* 指標カード */
+  body.present .pres-body .metrics{
+    grid-template-columns:repeat(auto-fit,minmax(140px,1fr)) !important; gap:10px; }
+  body.present .pres-body .mcard{ padding:10px 12px; border-top-width:4px; border-radius:11px; }
+  body.present .pres-body .mlab{ font-size:13px; margin-bottom:4px; }
+  body.present .pres-body .mval{ font-size:clamp(23px,6.4vw,32px) !important; line-height:1.15; }
+
+  /* 図まわり — スクロール容器の中では height:100% が潰れるので実寸を与える。
+     さらに DOM 順(操作 → 凡例 → 図)のままだと、開いた瞬間に操作パネルだけで画面が埋まり
+     図が1枚も見えない。スマホでは「図 → 凡例 → 操作 → 指標 → 説明」の順に並べ替え、
+     図と主要スライダーが同時に見えるようにする。 */
+  body.present .pres-body .figbox{ display:flex !important; flex-direction:column;
+    height:auto !important; }
+  body.present .pres-body .figbox > .chart-wrap{ order:1; }
+  body.present .pres-body .figbox > .legend{ order:2; }
+  body.present .pres-body .figbox > .panel{ order:3; }
+  body.present .pres-body .figbox > .metrics{ order:4; }
+  body.present .pres-body .figbox > .cap{ order:5; }
+  body.present .pres-body .chart-wrap{ height:clamp(180px,42vh,320px) !important;
+    max-width:none !important; margin:0 0 8px; }
+  body.present .pres-body .panel{ padding:11px 13px; border-radius:12px; margin-bottom:10px; }
+  body.present .pres-body .panel .qbtn{ font-size:14px; padding:6px 13px; }
+  body.present .pres-body .panel .qcap,
+  body.present .pres-body .ctl-row label.sl{ font-size:14px; }
+  body.present .pres-body .sl-out{ font-size:18px; min-width:46px; }
+  body.present .pres-body .sw{ font-size:14px; }
+  body.present .pres-body .legend{ font-size:14px; gap:14px; }
+  body.present .pres-body .cap{ font-size:13.5px; line-height:1.6; }
+  body.present .pres-body input[type=range]{ height:26px; }
+
+  /* 幅の広い数式は、本文ごと切り落とさずに その要素だけ横スクロールさせる。
+     (ページ本体は絶対に横スクロールさせない) */
+  /* display:block を付けないと効かない。overflow は inline ボックスには適用されない。 */
+  body.present .pres-body .katex-display,
+  body.present .pres-body .step .smath,
+  body.present .pres-body .fmath,
+  body.present .pres-body .mf-math{ display:block; overflow-x:auto; overflow-y:hidden;
+    -webkit-overflow-scrolling:touch; max-width:100%; }
+  /* grid/flex の子は既定で min-width:auto = 中身より小さくなれない。0 にして
+     「箱は器に収まり、中身だけがスクロールする」形にする。 */
+  body.present .pres-body .steps, body.present .pres-body .step{ min-width:0; }
+  body.present .pres-body .step > *{ min-width:0; }
+
+  /* 下部バー — 縦書き化と画面外へのはみ出しを止める */
+  body.present .pres-bar{ flex-wrap:wrap; gap:8px 10px; font-size:14px;
+    padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px)); }
+  body.present .pres-count{ font-size:15px; white-space:nowrap; order:1; }
+  body.present .pres-dots{ order:2; flex:1 1 50px; gap:5px; }
+  body.present .pres-nav{ order:3; gap:6px; }
+  body.present .pres-nav button{ font-size:14px; padding:6px 12px; white-space:nowrap; }
+  body.present .pres-hint{ display:none !important; }
+  body.present .pres-pal{ order:4; flex:1 0 100%; justify-content:center; gap:7px; margin:0; }
+  body.present .pres-pal .pl{ font-size:12px; white-space:nowrap; }
+  body.present .pres-swatch{ width:24px; height:24px; }
+  body.present .pres-swatch i{ inset:7px !important; }
+}
+
+/* 画面の大きさによらず、入り切らない内容を切り落とさない。
+   投影(1440x900)でも order_sieve の解説が 31px 失われていたのを実測した。
+   読めないより、スクロールできるほうが害が小さい。
+   ※ 収まりの良し悪しは別途 検査(pres_mobile_probe2)で見る。 */
+body.present .pres-body{ overflow-y:auto; }
+
+/* 横長のスマホ・小型タブレットに、投影用の3列(図+操作+指標)を出さない。
+   min-aspect-ratio だけで効かせると 844x390 の横持ちスマホが3列になって潰れる。 */
+@media (max-width:900px), (max-height:600px){
+  body.present .pres-slide.has-fig .pres-body .figbox{
+    grid-template-columns:1fr !important; grid-template-rows:auto !important; }
+  body.present .pres-slide.has-fig .pres-body .chart-wrap,
+  body.present .pres-slide.has-fig .pres-body .panel,
+  body.present .pres-slide.has-fig .pres-body .metrics,
+  body.present .pres-slide.has-fig .pres-body .legend,
+  body.present .pres-slide.has-fig .pres-body .cap{
+    grid-column:1 !important; grid-row:auto !important; overflow:visible !important; }
+}
+/* ===== MOBILE PRESENT ここまで ===== */
+
+/* ===== MOBILE READING (通常表示のスマホ調整) ここから ===== */
+@media (max-width:600px){
+  /* 横一列前提の帯は、スマホだと丸バッジが縦に潰れて読めなくなる
+     (「例題」が“例/題”、「5分」が“5/分”に割れる)。折り返しを許し、
+     バッジ側は縮ませない。 */
+  .exbox .exhead{ flex-wrap:wrap; row-gap:6px; }
+  .exbox .expill, .exbox .extime{ flex:none; white-space:nowrap; }
+  .ansbar{ flex-wrap:wrap; row-gap:6px; }
+  .ansbar .anspill{ flex:none; white-space:nowrap; }
+  /* 幅の広い数式は、その要素だけ横スクロール */
+  .katex-display, .fmath, .mf-math{ overflow-x:auto; overflow-y:hidden;
+    -webkit-overflow-scrolling:touch; max-width:100%; }
+}
+/* ===== MOBILE READING ここまで ===== */
+
 </style>
 
 </head>
@@ -938,7 +1095,39 @@
     return (cache[n]=v||'#000'); };
   window.__redraws=[];
 /* 説明モード: canvas 内の文字と線を投影用に拡大する係数 */
-window.PRES_Z=function(){ return document.body.classList.contains('present')?1.75:1; };
+/* --- PRES_Z: 投影倍率は画面幅で決める ここから --- */
+window.PRES_Z=function(){
+  if(!document.body.classList.contains('present')) return 1;
+  var w=window.innerWidth||1280, h=window.innerHeight||800;
+  /* スマホは縦持ち(幅が狭い)でも横持ち(画面が低い)でも canvas が小さい。
+     CSS 側の発火条件と揃えて、投影倍率を当てない。 */
+  if(w<=480 || h<=600) return 1.08;
+  if(w>=1100) return 1.75;   /* 投影・PC */
+  return 1.08+(w-480)*(1.75-1.08)/(1100-480);
+};
+/* 下部バーの実測高さを --pbar に入れる。折り返し段数が変わっても内容が隠れない。 */
+(function(){
+  function sync(){
+    var b=document.querySelector('.pres-bar');
+    var h=(b && getComputedStyle(b).display!=='none')
+          ? Math.ceil(b.getBoundingClientRect().height) : 0;
+    document.documentElement.style.setProperty('--pbar', h+'px');
+  }
+  window.addEventListener('resize', sync);
+  window.addEventListener('orientationchange', function(){ setTimeout(sync,150); });
+  /* body の class(present) 切替と、バーの生成・寸法変化を拾う */
+  new MutationObserver(function(){ sync(); })
+    .observe(document.body,{attributes:true,attributeFilter:['class'],childList:true});
+  if(window.ResizeObserver){
+    var ro=new ResizeObserver(sync);
+    new MutationObserver(function(){
+      var b=document.querySelector('.pres-bar');
+      if(b && !b.__pbarRO){ b.__pbarRO=1; ro.observe(b); sync(); }
+    }).observe(document.body,{childList:true});
+  }
+  [0,300,900].forEach(function(t){ setTimeout(sync,t); });
+})();
+/* --- PRES_Z ここまで --- */
 
   window.THEME_SYNC=function(){ cache={};
     (window.__redraws||[]).forEach(function(f){ try{ f(); }catch(e){} }); };
