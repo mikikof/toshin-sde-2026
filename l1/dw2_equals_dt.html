@@ -1032,7 +1032,7 @@ body.present .pres-body{ overflow-y:auto; }
   <div class="callout">
     <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span>
     <div><p class="ttl">読み方の急所</p>
-    <p>・各区間の (ΔW)² は、Δt の周りで大きく揺れる。T に収束するのは n 個を足した和そのもの — 二乗平均の意味で、である。</p>
+    <p>・各区間の (ΔW)² は、Δt の周りで大きく揺れる。T に収束するのは n 個を足した和であり、収束は二乗平均の意味である。</p>
     <p>・この極限を二次変分とよび、[W]<sub>T</sub> と書く。ブラウン運動では [W]<sub>T</sub>=T。</p>
     <p>・だから (dW)²=dt は、各区間で成り立つ等式ではなく、二乗和の極限（二次変分）を表す計算規則である。</p>
     </div>
@@ -1082,7 +1082,7 @@ body.present .pres-body{ overflow-y:auto; }
       <div class="mnote">Var(W<sub>t</sub>)=t — 分散が時間に比例する。√Δt の設計が、そのまま極限に受け継がれている。</div>
 
       <h3>3. 二次変分 — 二乗の和は T へ</h3>
-      <p>区間 [0, T] を n 等分して増分を二乗して足すと、平均はちょうど T、ばらつき（平均二乗誤差）は 2T·Δt。刻むほど誤差だけが消えて、和は T に固まっていく。下のスライダで n を動かすと、1 本の路の二乗和が T=1 に吸い付いていく。</p>
+      <p>区間 [0, T] を n 等分して増分を二乗して足すと、平均はちょうど T、ばらつき（平均二乗誤差）は 2T·Δt。刻むほど誤差だけが消えて、和は T に固まっていく。下のスライダで n を動かすと、1 本の路の二乗和が T=1 に近づく。</p>
       <div class="mf"><span class="mf-math" id="fm-c" data-latex=""></span><button class="cpy" data-from="fm-c" aria-label="LaTeXをコピー"></button></div>
       <div class="ctl-row" style="margin-top:8px">
         <label class="sl">分割数 n</label>
@@ -1556,7 +1556,7 @@ window.PRES_Z=function(){
         A.plate(c,'Σξ は ±√n 止まり',X(62),Y(-22),KC('--k-inksoft'),11.5); } },
 
     rule:{ k:'補足 ・ 使い方の予告', title:'(dW)²=dt は「代入して使う」計算規則',
-      html:'<p>次回、f(W) の変化をテイラー展開すると <b>½f″·(ΔW)²</b> という 2 次の項が現れる。そこに (ΔW)²→Δt を代入する — これが (dW)²=dt の使い方である。1 次の項は √Δt 級の揺れとして残り、<b>3 次以上は和をとっても消える</b>。</p>'
+      html:'<p>次回、f(W) の変化をテイラー展開すると <b>½f″·(ΔW)²</b> という 2 次の項が現れる。そこに (ΔW)²→Δt を代入する。これが (dW)²=dt の使い方である。1 次の項は √Δt 級の揺れとして残り、<b>3 次以上は和をとっても消える</b>。</p>'
         +FW('テイラー展開の各次数について、n個の和の大きさを比べた棒の図。2次の項だけが確定値Tの級で残る')
         +'<div class="hk-num">Δt=10⁻⁴（n=10⁴・T=1）：1項の大きさは 1次 ～√Δt=10⁻²、2次 ～Δt=10⁻⁴、3次 ～(Δt)<sup>3/2</sup>=10⁻⁶。n 個の和では 1次 ～√T=1（0中心の揺れ）、2次 ～T=1（確定）、3次 ～T·√Δt=10⁻² → 0。</div>'
         +'<div class="hk-key">'+BULB+'<div>2 次の項が dt と<b>同じ資格で生き残る</b>。ここが普通の微積分との分かれ目で、伊藤の公式に現れる ½f″ の項はここから来る。</div></div>',

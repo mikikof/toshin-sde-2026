@@ -979,7 +979,7 @@ body.present .pres-body{ overflow-y:auto; }
 
   <div class="callout navy intro">
     <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></span>
-    <div style="flex:1; min-width:200px"><p class="ttl">指数関数のマクローリン展開 — 今日の道具</p><p>e<sup>h</sup> は 1+h+h²/2+… に展開できる。h が小さいほど少ない項で足りる。誤差の縮み方を一から確かめる。</p></div>
+    <div style="flex:1; min-width:200px"><p class="ttl">指数関数のマクローリン展開 — 今日の道具</p><p>e<sup>h</sup> は 1+h+h²/2+… に展開できる。h が小さいほど少ない項で足りる。誤差がどう縮むかを確かめる。</p></div>
     <button class="btn-primary" id="open-basics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>基礎解説をひらく</button>
   </div>
 
@@ -998,7 +998,7 @@ body.present .pres-body{ overflow-y:auto; }
   <p>求めるのは増分 ΔS そのものではなく、率 ΔS/S である。 <button class="hk-chip" data-hk="relchange"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>なぜ率で見るか</button> 分母の S で割っておくと、答えは株価の水準によらない形になる。</p>
 
   <h2><span class="bar"></span>動かして見る — 五つの項の棒レース</h2>
-  <p>ΔX+½(ΔX)² を展開すると、大きさの違う五つの項が出る。その典型の大きさを、対数目盛の横棒で並べた。Δt を細かくすると全部の棒が縮む — 問題は縮む速さである。「Δt で割った寄与」に切り替えると、壁の下の二本だけが 0 へ沈む。</p>
+  <p>ΔX+½(ΔX)² を展開すると、大きさの違う五つの項が出る。その典型の大きさを、対数目盛の横棒で並べた。Δt を細かくすると全部の棒が縮む。問題は縮む速さである。「Δt で割った寄与」に切り替えると、壁の下の二本だけが 0 へ沈む。</p>
   <div class="figbox" id="fig-main">
   <div class="zoomrow"><button class="fig-zoom" data-fig="fig-main"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>拡大して見る</button></div>
   <div class="panel">
@@ -1024,7 +1024,7 @@ body.present .pres-body{ overflow-y:auto; }
     <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><rect x="1" y="3" width="20" height="6" fill="#8a9aa2"/></svg>消える2本（3/2次・2次）</span>
   </div>
   <div class="chart-wrap" style="height:330px"><canvas id="chart" role="img" aria-label="ΔS/S に現れる五つの項の典型の大きさを対数目盛で並べた横棒グラフ。上から aΔt、σΔW、2分の1σ²(ΔW)²、aσΔtΔW、2分の1a²(Δt)²。1次の壁の下の2本は Δt で割ると 0 へ沈み、上の3本は寄与として残る。スライダで Δt を細かくすると、棒の縮む速さの違いが見える。">五つの項の大きさ比べの図。</canvas></div>
-  <p class="cap" id="cap-main">棒は各項の典型の大きさ（ΔW を √Δt、(ΔW)² を Δt と読み替えた値）。「Δt で割った寄与」では、壁の下の2本だけが Δt→0 で 0 へ沈む。aΔt と ½σ²(ΔW)² は割っても一定にとどまり、σΔW は σ/√Δt とむしろ育つ — 揺れが主役である。沈む項だけを捨てるのが「1次まで拾う」の意味になる。</p>
+  <p class="cap" id="cap-main">棒は各項の典型の大きさ（ΔW を √Δt、(ΔW)² を Δt と読み替えた値）。「Δt で割った寄与」では、壁の下の2本だけが Δt→0 で 0 へ沈む。aΔt と ½σ²(ΔW)² は割っても一定にとどまるが、σΔW は σ/√Δt と大きくなる。揺れのほうが効く。沈む項だけを捨てるのが「1次まで拾う」の意味になる。</p>
   <div class="metrics">
     <div class="mcard pk"><p class="mlab">Δt の係数 a+σ²/2</p><p class="mval" id="m-drift">0.07</p></div>
     <div class="mcard"><p class="mlab">消える項の合計（3/2次＋2次）</p><p class="mval" id="m-van">1.0×10⁻⁵</p></div>
@@ -1033,12 +1033,12 @@ body.present .pres-body{ overflow-y:auto; }
   </div>
 
   <h2><span class="bar"></span>解説 — 板書を一手ずつ</h2>
-  <p>道具は二つ — 指数関数の展開と、(ΔW)²=Δt という計算規則である。ステップを進めると、図の棒に判定が書き込まれていく。</p>
+  <p>使うのは二つ。指数関数の展開と、(ΔW)²=Δt という計算規則である。読み進めると、図の棒に判定が書き込まれていく。</p>
   <div class="steps" id="steps">
     <div class="step"><span class="sno">1</span><div class="sbody"><div class="smath"><span id="sm1" data-latex=""></span><button class="cpy" data-from="sm1" aria-label="LaTeXをコピー"></button></div><div class="snote">S+ΔS=S·e<sup>ΔX</sup>。率の変化は、指数の増分 ΔX だけで書ける。</div></div></div>
     <div class="step"><span class="sno">2</span><div class="sbody"><div class="smath"><span id="sm2" data-latex=""></span><button class="cpy" data-from="sm2" aria-label="LaTeXをコピー"></button></div><div class="snote">e<sup>h</sup>=1+h+h²/2+… に h=ΔX を代入した（基礎解説）。</div></div></div>
     <div class="step"><span class="sno">3</span><div class="sbody"><div class="smath"><span id="sm3" data-latex=""></span><button class="cpy" data-from="sm3" aria-label="LaTeXをコピー"></button></div><div class="snote">二乗を展開しただけ。出てきた三つが、図の下の三本にあたる。</div></div></div>
-    <div class="step"><span class="sno">4</span><div class="sbody"><div class="smath"><span id="sm4" data-latex=""></span><button class="cpy" data-from="sm4" aria-label="LaTeXをコピー"></button></div><div class="snote">ΔW の典型の大きさは √Δt。だから (ΔW)² は Δt の1次に上がる。 <button class="hk-chip" data-hk="opsqrt"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>O<sub>p</sub>(√Δt) という書き方</button></div></div></div>
+    <div class="step"><span class="sno">4</span><div class="sbody"><div class="smath"><span id="sm4" data-latex=""></span><button class="cpy" data-from="sm4" aria-label="LaTeXをコピー"></button></div><div class="snote">ΔW の典型の大きさは √Δt。(ΔW)² は Δt の1次に上がる。 <button class="hk-chip" data-hk="opsqrt"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>O<sub>p</sub>(√Δt) という書き方</button></div></div></div>
     <div class="step"><span class="sno">5</span><div class="sbody"><div class="smath"><span id="sm5" data-latex=""></span><button class="cpy" data-from="sm5" aria-label="LaTeXをコピー"></button></div><div class="snote">Δt で割って 0 に沈む二本を捨て、残った (ΔW)² を計算規則で Δt に置き換えた。</div></div></div>
   </div>
   <div class="stepctl">
@@ -1046,7 +1046,7 @@ body.present .pres-body{ overflow-y:auto; }
     <button class="qbtn active" id="st-next">進む →</button>
     <button class="qbtn" id="st-reset">最初から</button>
   </div>
-  <div class="ansbar"><span class="anspill">答え</span><div>ΔS/S ≈ (a+½σ²)Δt+σΔW。通常なら消えるはずの二次の項が、Δt の1次として残る — これが伊藤の補正である。</div></div>
+  <div class="ansbar"><span class="anspill">答え</span><div>ΔS/S ≈ (a+½σ²)Δt+σΔW。通常なら消えるはずの二次の項が、Δt の1次として残る。これが伊藤の補正である。</div></div>
 
   <details>
     <summary>考え方（式のまとめ）</summary>
@@ -1107,7 +1107,7 @@ body.present .pres-body{ overflow-y:auto; }
       <div class="mnote" id="m-note">h=0.50：e^h=1.6487、1次近似 1.50（誤差 0.149）、2次近似 1.6250（誤差 0.024）。h を半分にすると誤差は約 1/4 と 1/8 になる。</div>
 
       <h3>3. この例題では h=ΔX — 典型の大きさは √Δt</h3>
-      <p>だから h² は Δt の1次で捨てられず、h³ は (Δt)<sup>3/2</sup> で沈んで捨てられる。展開を2次で止める理由は、この大きさ勘定にある。</p>
+      <p>h² は Δt の1次で捨てられない。h³ は (Δt)<sup>3/2</sup> まで小さくなるので捨てられる。展開を2次で止める理由は、この大きさ勘定にある。</p>
       <div class="mf"><span class="mf-math" id="fm-link" data-latex=""></span><button class="cpy" data-from="fm-link" aria-label="LaTeXをコピー"></button></div>
     </div>
   </div>
@@ -1549,10 +1549,10 @@ window.PRES_Z=function(){
         c.font='500 11.5px "Zen Kaku Gothic New",sans-serif'; c.fillText('ΔS/S = 0.01', W/2, by+41); } },
 
     opsqrt:{ k:'補足 ・ 記号', title:'O_p(√Δt) という書き方',
-      html:'<p>ΔW=O<sub>p</sub>(√Δt) と書く。意味は三つ — <b>値は毎回変わる</b>、<b>目安の大きさが √Δt</b>、p は<b>確率的</b>（probabilistic）の印。等式ではなく、「大きさ」を運ぶ記号である。</p>'
+      html:'<p>ΔW=O<sub>p</sub>(√Δt) と書く。意味は三つある。<b>値は毎回変わる</b>こと、<b>目安の大きさが √Δt</b> であること、p は<b>確率的</b>（probabilistic）の印であること。等式ではなく、「大きさ」を運ぶ記号である。</p>'
         +FW('平均0分散Δtの正規乱数40個を数直線に並べ、プラスマイナスルートΔtの帯におよそ7割が入ることを示す図')
         +'<div class="hk-num">Δt=0.01 のとき √Δt=0.1。正規分布 N(0,Δt) では |ΔW|≤√Δt が確率 68.3%、|ΔW|≤2√Δt が 95.4%。</div>'
-        +'<div class="hk-key">'+BULB+'<div>次数の勘定では、値ではなく大きさだけを追う。<b>σΔW は 1/2次、(ΔW)² は 1次</b> — この勘定が伊藤の補正を生む。</div></div>',
+        +'<div class="hk-key">'+BULB+'<div>次数の勘定では、値ではなく大きさだけを追う。<b>σΔW は 1/2 次、(ΔW)² は 1 次</b>。この勘定から伊藤の補正が出る。</div></div>',
       fig:function(cv,A){ var d=A.fit(cv),c=d.ctx,W=d.W,H=d.H; c.clearRect(0,0,W,H);
         var XR=0.32, axY=H-42;
         function X(v){ return 18+(v+XR)/(2*XR)*(W-36); }

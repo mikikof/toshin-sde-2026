@@ -979,12 +979,12 @@ body.present .pres-body{ overflow-y:auto; }
 
   <div class="callout navy intro">
     <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></span>
-    <div style="flex:1; min-width:200px"><p class="ttl">次数（オーダー） — 今日いちばん使う発想</p><p>Δt→0 では、どの量も 0 に向かう。行き先ではなく、消える速さを比べる。その測り方を一から積む。</p></div>
+    <div style="flex:1; min-width:200px"><p class="ttl">次数（オーダー） — 消える速さを比べる</p><p>Δt→0 では、どの量も 0 に向かう。行き先ではなく、消える速さを比べる。その測り方をここで決める。</p></div>
     <button class="btn-primary" id="open-basics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>基礎解説をひらく</button>
   </div>
 
   <h2><span class="bar"></span>何をふるい分けるのか — テイラー展開に並ぶ六つの量</h2>
-  <p>次のページでは、関数の変化を 2 次までのテイラー展開で追う。 <button class="hk-chip" data-hk="taylor2"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>2次までのテイラー展開</button> そこに現れるのが、増分 Δt と ΔW の積と累乗 — Δt、ΔW、(ΔW)²、ΔtΔW、(Δt)²、(ΔW)³ である。Δt→0 の極限で効く量だけを拾いたい。判定の基準はただ一つ、Δt の次数である。</p>
+  <p>次のページでは、関数の変化を 2 次までのテイラー展開で追う。 <button class="hk-chip" data-hk="taylor2"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>2次までのテイラー展開</button> そこに現れるのは、増分 Δt と ΔW の積と累乗である。Δt、ΔW、(ΔW)²、ΔtΔW、(Δt)²、(ΔW)³ の六つを調べる。Δt→0 の極限で効く量だけを拾いたい。判定の基準はただ一つ、Δt の次数である。</p>
   <div class="callout">
     <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span>
     <div><p class="ttl">道具は二つだけ</p><p>ΔW の大きさは (Δt)<sup>1/2</sup>（前ページの結論）。積の次数は指数の足し算。 <button class="hk-chip" data-hk="mulorder"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>積の次数は足し算</button> この二つで、六つ全部の次数が決まる。</p></div>
@@ -1041,7 +1041,7 @@ body.present .pres-body{ overflow-y:auto; }
   <div class="steps" id="steps">
     <div class="step"><span class="sno">1</span><div class="sbody"><div class="smath"><span id="sm1" data-latex=""></span><button class="cpy" data-from="sm1" aria-label="LaTeXをコピー"></button></div><div class="snote">基準の量。和にすると n·Δt = T で、ちょうど有限に残る。</div></div></div>
     <div class="step"><span class="sno">2</span><div class="sbody"><div class="smath"><span id="sm2" data-latex=""></span><button class="cpy" data-from="sm2" aria-label="LaTeXをコピー"></button></div><div class="snote">前ページの結論。標準偏差が √Δt だから、1/2 次と数える。</div></div></div>
-    <div class="step"><span class="sno">3</span><div class="sbody"><div class="smath"><span id="sm3" data-latex=""></span><button class="cpy" data-from="sm3" aria-label="LaTeXをコピー"></button></div><div class="snote">二乗で次数は 2 倍。ちょうど 1 次 — 壁のぎりぎり内側に着地する。ここが要になる。</div></div></div>
+    <div class="step"><span class="sno">3</span><div class="sbody"><div class="smath"><span id="sm3" data-latex=""></span><button class="cpy" data-from="sm3" aria-label="LaTeXをコピー"></button></div><div class="snote">二乗で次数は 2 倍。ちょうど 1 次になり、壁のぎりぎり内側に収まる。ここが要になる。</div></div></div>
     <div class="step"><span class="sno">4</span><div class="sbody"><div class="smath"><span id="sm4" data-latex=""></span><button class="cpy" data-from="sm4" aria-label="LaTeXをコピー"></button></div><div class="snote">積の次数は指数の足し算。1 + 1/2 = 3/2 で、壁を越える。</div></div></div>
     <div class="step"><span class="sno">5</span><div class="sbody"><div class="smath"><span id="sm5" data-latex=""></span><button class="cpy" data-from="sm5" aria-label="LaTeXをコピー"></button></div><div class="snote">指数 2。六つの中でいちばん速く消える。</div></div></div>
     <div class="step"><span class="sno">6</span><div class="sbody"><div class="smath"><span id="sm6" data-latex=""></span><button class="cpy" data-from="sm6" aria-label="LaTeXをコピー"></button></div><div class="snote">1/2 × 3 = 3/2。これも壁の右に落ちる。</div></div></div>
@@ -1093,7 +1093,7 @@ body.present .pres-body{ overflow-y:auto; }
       <h3>1. 行き先はみな 0。区別は「消える速さ」にある</h3>
       <p>Δt→0 のとき、√Δt も Δt も (Δt)² も、すべて 0 に向かう。行き先だけを見ても区別できない。そこで比を取る。比が 0 に向かうなら、分子のほうが速く消える。(Δt)<sup>r</sup> の指数 r をその量の次数と呼び、r が大きいほど速く消える。</p>
       <div class="mf"><span class="mf-math" id="fm-ord" data-latex=""></span><button class="cpy" data-from="fm-ord" aria-label="LaTeXをコピー"></button></div>
-      <div class="mnote">(Δt)² は Δt より一段速く消える — 比を取れば Δt が残るからである。次数は、この比較を指数ひとつで済ませる記法になっている。</div>
+      <div class="mnote">(Δt)² は Δt より一段速く消える。比を取れば Δt が残るからである。次数は、この比較を指数ひとつで済ませる記法になっている。</div>
 
       <h3>2. 動かして見る — 四本の曲線が沈む速さ</h3>
       <p>スライダで Δt を 0 へ送る。(Δt)<sup>1/2</sup>、Δt、(Δt)<sup>3/2</sup>、(Δt)² は同じ 0 へ向かうが、沈む速さがまるで違う。</p>
@@ -1608,7 +1608,7 @@ window.PRES_Z=function(){
         A.arrow(c,X(1.55),76,X(1.51),131,KC('--k-gray'),1.6); } },
 
     sumvanish:{ k:'補足 ・ 検算', title:'3/2 次はなぜ消えるか — 和にしても √Δt',
-      html:'<p>項が小さくても、項数 n=T/Δt は際限なく増える。だから判定は<b>和</b>で行う。3/2 次の項は n 個足しても n·(Δt)<sup>3/2</sup>=T·(Δt)<sup>1/2</sup> で、Δt→0 とともに 0 へ沈む。1 次の項だけが n·Δt=T で<b>ちょうど有限</b>に残る。</p>'
+      html:'<p>項が小さくても、項数 n=T/Δt はいくらでも増える。だから判定は<b>和</b>で行う。3/2 次の項は n 個足しても n·(Δt)<sup>3/2</sup>=T·(Δt)<sup>1/2</sup> で、Δt→0 とともに 0 へ沈む。1 次の項だけが n·Δt=T で<b>ちょうど有限</b>に残る。</p>'
         +'<div class="hk-ctl"><label>刻み幅 Δt=10⁻ᵏ</label><input class="hk-a" type="range" min="1" max="6" step="1" value="2" aria-label="刻み幅の指数k"><span class="hk-out">10⁻²</span></div>'
         +FW('1次の項の和は1のままだが、3/2次の項の和はΔtを細かくすると0へ沈むことを比べる棒グラフ')
         +'<div class="hk-num">T=1、Δt=10⁻⁴：n=10⁴ 個。1次の和 = 10⁴×10⁻⁴ = 1。3/2次の和 = 10⁴×10⁻⁶ = 10⁻²。Δt=10⁻⁶ なら 10⁻³。刻むほど 0 へ。</div>'
@@ -1634,7 +1634,7 @@ window.PRES_Z=function(){
       html:'<p>次のページで使う道具を先に見る。滑らかな関数は、小さな変化 h に対して <b>2 次まで</b>の多項式でよく近似できる。</p>'
         +'<div class="mf" style="margin:10px 0"><span class="mf-math">f(x+h) ≈ f(x) + f′(x)h + ½f″(x)h<sup>2</sup></span></div>'
         +'<div class="mf" style="margin:10px 0"><span class="mf-math">f(t+Δt, x+Δx) ≈ f + f<sub>t</sub>Δt + f<sub>x</sub>Δx + ½f<sub>xx</sub>(Δx)<sup>2</sup> + …</span></div>'
-        +'<p>普通の微分では h<sup>2</sup> は「2 次だから捨てる」で済む。しかし確率の世界では h の席に ΔW が座り、(ΔW)² は<b>1 次</b>に化ける。だから 2 次の項が消えない。</p>'
+        +'<p>普通の微分では h<sup>2</sup> は「2 次だから捨てる」で済む。確率の世界では h のところに ΔW が入り、(ΔW)² は<b>1 次</b>になる。2 次の項は消えない。</p>'
         +'<div class="hk-num">検算：f(x)=x²、x=1、h=0.1 → f(1.1)=1.21=1+0.2+0.01。末尾の 0.01 が ½f″h²。h が ΔW（Δt=0.01 の典型 0.1）なら、この 0.01 は Δt と同格で捨てられない。(Δt)²=0.0001 は二桁下で捨ててよい。</div>'
         +'<div class="hk-key">'+BULB+'<div>テイラー展開の項をこのページのふるいに通すと、<b>残るのは Δt・ΔW・(ΔW)² の 3 種類</b>。それが伊藤の公式の形を決める。</div></div>' }
   };

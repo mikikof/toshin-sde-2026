@@ -979,7 +979,7 @@ body.present .pres-body{ overflow-y:auto; }
 
   <div class="callout navy intro">
     <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></span>
-    <div style="flex:1; min-width:200px"><p class="ttl">微分の定義 — 差分商の極限</p><p>平均変化率が h→0 で一つの値に落ち着くとき、その値が微分係数になる。「落ち着かない」とは何か、一から積む。</p></div>
+    <div style="flex:1; min-width:200px"><p class="ttl">微分の定義 — 差分商の極限</p><p>平均変化率が h→0 で一つの値に落ち着くとき、その値が微分係数になる。落ち着かないとはどういうことか、定義に戻って見る。</p></div>
     <button class="btn-primary" id="open-basics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>基礎解説をひらく</button>
   </div>
 
@@ -1056,7 +1056,7 @@ body.present .pres-body{ overflow-y:auto; }
   </div>
 
   <hr class="div">
-  <p class="foot">連続だが微分できない。ならば、この道の「粗さ」をどう測るか — 二乗の和で測る。</p>
+  <p class="foot">連続だが微分できない。では、この道の「粗さ」をどう測るか。二乗の和で測る。</p>
 
   <nav class="sernav" aria-label="ページ送り">
     <a class="sn-prev" href="covariance_min.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>前：共分散はmin・差分商は発散</a>
@@ -1076,7 +1076,7 @@ body.present .pres-body{ overflow-y:auto; }
       <h3>1. 微分係数は、平均変化率の極限</h3>
       <p>点 t のまわりに幅 h をとり、平均変化率（差分商）を作る。h を 0 に近づけたとき、この値が一つの数に落ち着くなら、その数を微分係数と呼ぶ。グラフの言葉では、2点を結ぶ直線が1本の接線に落ち着く、ということである。</p>
       <div class="mf"><span class="mf-math" id="fm-def" data-latex=""></span><button class="cpy" data-from="fm-def" aria-label="LaTeXをコピー"></button></div>
-      <div class="mnote">定義の主役は「極限が定まる」の部分。値が計算できることではなく、落ち着き先が一つに決まることが条件になる。</div>
+      <div class="mnote">定義の要は「極限が定まる」の部分である。値が計算できることではなく、落ち着き先が一つに決まることが条件になる。</div>
 
       <h3>2. 「定まらない」とは — 数列で見る</h3>
       <p>h を 1/2, 1/4, 1/8, … と半分にしていくと、差分商の値の列ができる。この列が一つの数に近づかないなら、極限は存在しない。たとえば次の数列は、どこまで進んでも 1 と −1 を往復し、落ち着き先を持たない。</p>
@@ -1559,7 +1559,7 @@ window.PRES_Z=function(){
           A.plate(c,'y=t²（青）と接線 y=2t−1（破線）', W/2, H-12, KC('--k-inksoft'), 11); }
         sl.addEventListener('input',draw); draw(); } },
 
-    divquot:{ k:'補足 ・ 前ページとの接続', title:'差分商の発散が「定まらない」の正体',
+    divquot:{ k:'補足 ・ 前ページとの接続', title:'差分商が発散すると、極限は定まらない',
       html:'<p>差分商 (W(t+h)−W(t))/h は平均 0、SD が <b>1/√h</b> の正規分布に従う。h を小さくするほど、傾きの候補はむしろ大きく暴れ、一つの値に落ち着く見込みが消える。</p>'
         +FW('hを小さくするほど差分商の標準偏差1/√hが育つ棒グラフ')
         +'<div class="hk-num">SD=1/√h：h=0.1 → 3.2。h=0.01 → 10。h=0.001 → 31.6。h を 100 分の 1 にするたび、暴れは 10 倍に育つ。</div>'

@@ -979,12 +979,12 @@ body.present .pres-body{ overflow-y:auto; }
 
   <div class="callout navy intro">
     <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></span>
-    <div style="flex:1; min-width:200px"><p class="ttl">連続型の期待値と部分積分 — 今日いちばん使う道具</p><p>期待値は「値 × 密度」の面積、部分積分は微分の移し替え。二つの道具を一から積む。</p></div>
+    <div style="flex:1; min-width:200px"><p class="ttl">連続型の期待値と部分積分 — この二つで足りる</p><p>期待値は「値 × 密度」の面積、部分積分は微分の移し替え。この二つを先に用意する。</p></div>
     <button class="btn-primary" id="open-basics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>基礎解説をひらく</button>
   </div>
 
   <h2><span class="bar"></span>密度を微分すると、自分自身が返ってくる</h2>
-  <p>平均 0・分散 v の正規密度 f(z) は、微分しても形が崩れない。返ってくるのは −z/v を掛けた自分自身である。移項すれば zf(z)=−vf′(z)。「z を掛ける」という操作が「微分して −v を掛ける」に化ける — この一行が、モーメント計算の入口のすべてになる。</p>
+  <p>平均 0・分散 v の正規密度 f(z) は、微分しても形が崩れない。返ってくるのは −z/v を掛けた自分自身である。移項すれば zf(z)=−vf′(z)。「z を掛ける」という操作が「微分して −v を掛ける」に変わる。この一行で、モーメントの計算は片づく。</p>
   <div class="mf"><span class="mf-math" id="rel-eq" data-latex=""></span><button class="cpy" data-from="rel-eq" aria-label="LaTeXをコピー"></button></div>
 
   <div class="exbox">
@@ -1036,10 +1036,10 @@ body.present .pres-body{ overflow-y:auto; }
     <div class="mcard pk"><p class="mlab">Var(Z²) = E[Z⁴]−(E[Z²])²</p><p class="mval" id="m-varsq">2.00</p></div>
   </div>
   </div>
-  <p>E[Z²]=v は「分散 v」の言い換えである <button class="hk-chip" data-hk="vardef"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>なぜ分散そのもの？</button>。そしてピンクのカード Var(Z²)=2v² が、次ページ「二次変分」で主役になる <button class="hk-chip" data-hk="var2"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>2v² の出どころ</button>。</p>
+  <p>E[Z²]=v は「分散 v」の言い換えである <button class="hk-chip" data-hk="vardef"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>なぜ分散そのもの？</button>。ピンクのカード Var(Z²)=2v² は、次ページ「二次変分」で使う <button class="hk-chip" data-hk="var2"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>2v² の出どころ</button>。</p>
 
   <h2><span class="bar"></span>解説 — 板書を一手ずつ</h2>
-  <p>手は二つだけ。関係式 zf(z)=−vf′(z) の代入と、部分積分である。ステップを進めると、上の図が対応する場面に切り替わる。</p>
+  <p>手は二つだけ。関係式 zf(z)=−vf′(z) の代入と、部分積分である。1手ごとに、上の図が対応する場面へ切り替わる。</p>
   <div class="steps" id="steps">
     <div class="step"><span class="sno">1</span><div class="sbody"><div class="smath"><span id="sm1" data-latex=""></span><button class="cpy" data-from="sm1" aria-label="LaTeXをコピー"></button></div><div class="snote">f を微分すると −z/v × f。移項すれば鍵の関係式。図では2曲線がぴったり重なる。</div></div></div>
     <div class="step"><span class="sno">2</span><div class="sbody"><div class="smath"><span id="sm2" data-latex=""></span><button class="cpy" data-from="sm2" aria-label="LaTeXをコピー"></button></div><div class="snote">E[Z²] は z²f の面積。z²f=z·(zf) と見て、z 1個ぶんを関係式で f′ に置き換える。</div></div></div>

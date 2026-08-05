@@ -1042,11 +1042,11 @@ body.present .pres-body{ overflow-y:auto; }
   </div>
 
   <h2><span class="bar"></span>解説 — 数値を入れて一手ずつ</h2>
-  <p>公式に例題の数値を入れる。ステップを進めると、図(a)に部品の棒と差が積み上がる。</p>
+  <p>公式に例題の数値を入れる。進めるたび、図(a)に部品の棒と差が現れる。</p>
   <div class="steps" id="steps">
     <div class="step"><span class="sno">1</span><div class="sbody"><div class="smath"><span id="sm1" data-latex=""></span><button class="cpy" data-from="sm1" aria-label="LaTeXをコピー"></button></div><div class="snote">d の定義式。材料は S, K, σ, r, τ の5つだけである。</div></div></div>
     <div class="step"><span class="sno">2</span><div class="sbody"><div class="smath"><span id="sm2" data-latex=""></span><button class="cpy" data-from="sm2" aria-label="LaTeXをコピー"></button></div><div class="snote">例題の数値を代入する。S=K だから log(S/K)=0 になり、分子が軽くなる。</div></div></div>
-    <div class="step"><span class="sno">3</span><div class="sbody"><div class="smath"><span id="sm3" data-latex=""></span><button class="cpy" data-from="sm3" aria-label="LaTeXをコピー"></button></div><div class="snote">d₂ は d₁ から σ√τ=0.200 を引くだけで出る。</div></div></div>
+    <div class="step"><span class="sno">3</span><div class="sbody"><div class="smath"><span id="sm3" data-latex=""></span><button class="cpy" data-from="sm3" aria-label="LaTeXをコピー"></button></div><div class="snote">d₂ は d₁ から σ√τ=0.200 を引けば得られる。</div></div></div>
     <div class="step"><span class="sno">4</span><div class="sbody"><div class="smath"><span id="sm4" data-latex=""></span><button class="cpy" data-from="sm4" aria-label="LaTeXをコピー"></button></div><div class="snote">標準正規分布関数の値を表で引く。図(a)の2本の棒の長さがここで決まる。</div></div></div>
     <div class="step"><span class="sno">5</span><div class="sbody"><div class="smath"><span id="sm5" data-latex=""></span><button class="cpy" data-from="sm5" aria-label="LaTeXをコピー"></button></div><div class="snote">63.68 円と 53.23 円の差。棒の差がそのまま答えになる。</div></div></div>
   </div>
@@ -1065,7 +1065,7 @@ body.present .pres-body{ overflow-y:auto; }
         <div class="frow"><span class="flab">数値</span><span class="fmath" id="f-sum2" data-latex=""></span><button class="cpy" data-from="f-sum2" aria-label="LaTeXをコピー"></button></div>
         <div class="frow"><span class="flab">答え</span><span class="fmath" id="f-sum3" data-latex=""></span><button class="cpy" data-from="f-sum3" aria-label="LaTeXをコピー"></button></div>
       </div>
-      <p style="margin-top:10px">受け取るものの今の値打ちから、払うものの今の値打ちを引く。公式が長く見えるのは、受け取るもの側に Φ(d₁)（デルタ — 今、何株もつか）、払うもの側に Φ(d₂)（リスク中立の世界での行使確率）が掛かっているからにすぎない。</p>
+      <p style="margin-top:10px">受け取るものの今の値打ちから、払うものの今の値打ちを引く。公式が長く見えるのは、二つの Φ が掛かっているからにすぎない。受け取るもの側の Φ(d₁) はデルタで、いま何株もつかを表す。払うもの側の Φ(d₂) は、リスク中立の世界での行使確率である。</p>
     </div>
   </details>
 
@@ -1079,7 +1079,7 @@ body.present .pres-body{ overflow-y:auto; }
   </div>
 
   <hr class="div">
-  <p class="foot">株価は、対数で見れば直線とブラウン運動の和である — 前半の (dW)²=dt から、権利の値段まで一本道でつながった。</p>
+  <p class="foot">株価は、対数で見れば直線とブラウン運動の和である。前半の (dW)²=dt から権利の値段まで、一本道でつながった。</p>
 
   <nav class="sernav" aria-label="ページ送り">
     <a class="sn-prev" href="option_payoff.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>前：オプションという権利</a>
@@ -1097,7 +1097,7 @@ body.present .pres-body{ overflow-y:auto; }
     </div>
     <div class="modal-body">
       <h3>1. τ 年後の K 円は、今は Ke<sup>−rτ</sup> 円</h3>
-      <p>権利を行使して K 円を払うのは τ 年後である。金利 r で増える預金を考えると、今 Ke<sup>−rτ</sup> 円だけ用意すれば τ 年後にちょうど K 円になる。だから「τ 年後の K 円」の今の値打ちは Ke<sup>−rτ</sup> 円 — これを現在価値と呼ぶ。</p>
+      <p>権利を行使して K 円を払うのは τ 年後である。金利 r で増える預金を考えると、今 Ke<sup>−rτ</sup> 円だけ用意すれば τ 年後にちょうど K 円になる。だから「τ 年後の K 円」の今の値打ちは Ke<sup>−rτ</sup> 円になる。これを現在価値と呼ぶ。</p>
       <div class="mf"><span class="mf-math" id="fm-disc" data-latex=""></span><button class="cpy" data-from="fm-disc" aria-label="LaTeXをコピー"></button></div>
       <div class="ctl-row" style="margin-top:8px">
         <label class="sl">満期まで τ（年）</label>
@@ -1114,7 +1114,7 @@ body.present .pres-body{ overflow-y:auto; }
       <h3>3. 部品2：Ke<sup>−rτ</sup>Φ(d₂) = 支払いの現在価値</h3>
       <p>払う側は K 円。ただし払うのは行使したときだけだから、行使確率 Φ(d₂) の分だけ背負えばよい。しかも払うのは τ 年後なので、節 1 の割引 e<sup>−rτ</sup> がかかる。受け取るものから払うものを引けば、権利の値段になる。</p>
       <div class="mf"><span class="mf-math" id="fm-part2" data-latex=""></span><button class="cpy" data-from="fm-part2" aria-label="LaTeXをコピー"></button></div>
-      <div class="mnote">例題の数値では 63.68 − 53.23 = 10.45 円。長い公式の正体は、この引き算である。</div>
+      <div class="mnote">例題の数値では 63.68 − 53.23 = 10.45 円。長い公式も、中身はこの引き算である。</div>
     </div>
   </div>
 </div>
@@ -1592,10 +1592,10 @@ window.PRES_Z=function(){
 
   var HK={
     riskneutral:{ k:'補足 ・ 値付けの流儀', title:'リスク中立の世界 — 値付けのための仮想世界',
-      html:'<p>Φ(d₂) は「行使される確率」だが、<b>現実の世界の確率ではない</b>。複製で揺れを打ち消すと、値付けの計算はちょうど「成長率が r になった仮想の世界」での平均と同じ形になる（μ を手で付け替えたのではない — 複製の帰結として μ が消える）。この世界での行使確率が Φ(d₂) である。前のページで求めた物理の確率 P(S<sub>T</sub>&gt;K) とは<b>別物</b>で、混ぜてはいけない。</p>'
+      html:'<p>Φ(d₂) は「行使される確率」だが、<b>現実の世界の確率ではない</b>。複製で揺れを打ち消すと、値付けの計算はちょうど「成長率が r になった仮想の世界」での平均と同じ形になる（μ を手で付け替えたのではない。複製の帰結として μ が消える）。この世界での行使確率が Φ(d₂) である。前のページで求めた物理の確率 P(S<sub>T</sub>&gt;K) とは<b>別物</b>で、混ぜてはいけない。</p>'
         +FW('リスク中立の世界と物理の世界で、満期の対数収益率の分布の中心がずれることを示す2つの山')
         +'<div class="hk-num">物理の世界（μ=0.10）: P(S<sub>T</sub>&gt;K)=Φ(0.400)=0.655。リスク中立（μ→r=0.05）: Φ(d₂)=Φ(0.150)=0.560。同じ問いでも、世界が違えば確率も違う。</div>'
-        +'<div class="hk-key">'+BULB+'<div>なぜ μ を消せるのか — 株を Φ(d₁) 株持てば権利の動きを写せるからで、<b>写せるものの値段に賭けの見立て μ は入らない</b>。これが値付けの流儀である。</div></div>',
+        +'<div class="hk-key">'+BULB+'<div>なぜ μ を消せるのか。株を Φ(d₁) 株持てば、権利の動きを写せるからである。<b>写せるものの値段に、賭けの見立て μ は入らない</b>。これが値付けの流儀である。</div></div>',
       fig:function(cv,A){ var d=A.fit(cv),c=d.ctx,W=d.W,H=d.H; c.clearRect(0,0,W,H);
         var XR0=-0.62,XR1=0.78,base=H-38,sd=0.2;
         function X(v){ return 18+(v-XR0)/(XR1-XR0)*(W-36); }
@@ -1614,7 +1614,7 @@ window.PRES_Z=function(){
         c.fillText('満期の対数収益率 log(S_T/S)（σ=0.2, τ=1）', W/2, base+8); } },
 
     dgap:{ k:'補足 ・ 検算', title:'d₂ = d₁ − σ√τ — 引き算1回の関係',
-      html:'<p>d₁ と d₂ の定義は分子の <b>±½σ²τ</b> の1か所しか違わない。差を取ると分子は σ²τ、それを分母 σ√τ で割って <b>σ√τ</b> が残る。だから d を2回計算する必要はなく、d₁ から σ√τ を引くだけでよい。</p>'
+      html:'<p>d₁ と d₂ の定義は分子の <b>±½σ²τ</b> の1か所しか違わない。差を取ると分子は σ²τ、それを分母 σ√τ で割って <b>σ√τ</b> が残る。d を2回計算する必要はない。d₁ から σ√τ を引けばよい。</p>'
         +FW('数直線上に d2 と d1 の点を置き、間の距離がσルートτであることを示す図')
         +'<div class="hk-num">例題では σ√τ=0.2×√1=0.200。d₁=0.350 → d₂=0.350−0.200=0.150。別の例: σ=0.3, τ=4 年なら σ√τ=0.3×2=0.600 も即座に出る。</div>'
         +'<div class="hk-key">'+BULB+'<div>覚えるのは d₁ だけでよい。d₂ はいつでも <b>σ√τ だけ左</b>にいる。</div></div>',
@@ -1638,7 +1638,7 @@ window.PRES_Z=function(){
     limits:{ k:'補足 ・ S4-42', title:'公式の限界 — 3つの仮定の上に立つ',
       html:'<p>この公式は、<b>σ は満期まで一定</b>・<b>株はいつでも連続に取引できる</b>・<b>株価は飛ばない</b>という3つの仮定の上に立っている。現実の市場では、σ は日々動き、急落の場面では取引が薄くなり、株価は段差を作って跳ぶ。仮定が破れる場面では、公式の値段も現実からずれる。</p>'
         +FW('公式が仮定する連続な株価の道と、現実に起こりうる跳びのある道を並べた図')
-        +'<div class="hk-key">'+BULB+'<div>公式は<b>仮定の上の答え</b>である。答えを使うときは、いま仮定が成り立つ場面かを先に確かめる — これは物理の近似と同じ作法である。</div></div>',
+        +'<div class="hk-key">'+BULB+'<div>公式は<b>仮定の上の答え</b>である。答えを使うときは、いま仮定が成り立つ場面かを先に確かめる。物理で近似を使うときと同じである。</div></div>',
       fig:function(cv,A){ var d=A.fit(cv),c=d.ctx,W=d.W,H=d.H; c.clearRect(0,0,W,H);
         var padL=16,padR=16,top=30,base=H-30;
         function X(t){ return padL+t*(W-padL-padR); }
@@ -1661,8 +1661,8 @@ window.PRES_Z=function(){
     beyond:{ k:'補足 ・ 進路', title:'導出の先 — 複製の連立から熱方程式へ',
       html:'<p>導出の筋はこうである。株と預金を組み合わせて権利の動きを<b>複製</b>する連立を立てると、C(S,t) が満たす<b>偏微分方程式</b>が出る。変数を取り替えると、それは物理で熱の伝わりを表す<b>熱方程式</b>そのものになり、解けば今日の公式が現れる。</p>'
         +FW('複製ポートフォリオからブラック–ショールズ方程式、熱方程式、公式へと進む導出の流れ図')
-        +'<div class="hk-num">続きの入口: 大学の確率解析・数理ファイナンス。キーワードは「伊藤の公式」「自己資金再構成」「ファインマン–カッツの公式」。</div>'
-        +'<div class="hk-key">'+BULB+'<div>権利の値段の方程式が<b>熱の方程式と同じ形</b>になる — 今日の (dW)²=dt が、その橋を架けている。</div></div>',
+        +'<div class="hk-num">この先: 大学の確率解析・数理ファイナンス。キーワードは「伊藤の公式」「自己資金再構成」「ファインマン–カッツの公式」。</div>'
+        +'<div class="hk-key">'+BULB+'<div>権利の値段の方程式は、<b>熱の方程式と同じ形</b>になる。そこをつないでいるのが、今日の (dW)²=dt である。</div></div>',
       fig:function(cv,A){ var d=A.fit(cv),c=d.ctx,W=d.W,H=d.H; c.clearRect(0,0,W,H);
         var names=['複製の連立','ブラック–ショールズ方程式（PDE）','熱方程式','公式'], cols=[KC('--k-main'),KC('--k-accent'),KC('--k-warn'),KC('--k-ok')];
         var steps=['株と預金で権利を写す','変数を取り替える','解く'];

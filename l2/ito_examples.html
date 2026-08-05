@@ -979,7 +979,7 @@ body.present .pres-body{ overflow-y:auto; }
 
   <div class="callout navy intro">
     <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></span>
-    <div style="flex:1; min-width:200px"><p class="ttl">積分は微小変化の足し合わせ — dt の項と dW の項</p><p>d(W²) の式は、積分してはじめて使える形になる。dt 項は普通の積分、dW 項は伊藤積分。ここを一から積む。</p></div>
+    <div style="flex:1; min-width:200px"><p class="ttl">積分は微小変化の足し合わせ — dt の項と dW の項</p><p>d(W²) の式は、積分してはじめて使える形になる。dt の項は普通の積分、dW の項は伊藤積分になる。</p></div>
     <button class="btn-primary" id="open-basics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>基礎解説をひらく</button>
   </div>
 
@@ -994,7 +994,7 @@ body.present .pres-body{ overflow-y:auto; }
   </div>
 
   <h2><span class="bar"></span>答えを先に図で見る — W² の標本路と、その平均</h2>
-  <p>結論は E[W<sub>t</sub>²]=t になる。まず図で確かめる。W<sub>t</sub>² の標本路は 1 本 1 本ばらばらに暴れるが、本数 m を増やして平均を取ると、平均線は直線 y=t に吸い付いていく。 <button class="hk-chip" data-hk="hk3"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>前半との整合</button></p>
+  <p>結論は E[W<sub>t</sub>²]=t になる。まず図で確かめる。W<sub>t</sub>² の標本路は 1 本 1 本ばらばらに暴れるが、本数 m を増やして平均を取ると、平均線は直線 y=t に寄っていく。 <button class="hk-chip" data-hk="hk3"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>前半との整合</button></p>
   <div class="figbox" id="fig-main">
   <div class="zoomrow"><button class="fig-zoom" data-fig="fig-main"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>拡大して見る</button></div>
   <div class="panel">
@@ -1027,7 +1027,7 @@ body.present .pres-body{ overflow-y:auto; }
   </div>
 
   <h2><span class="bar"></span>解説 — 板書を一手ずつ</h2>
-  <p>手は 5 つ。②の第 2 項には、前のページの計算規則 (dW)²=dt が入っている。ステップを進めると、上の図に理論線と平均線が順に現れる。</p>
+  <p>手は 5 つ。②の第 2 項には、前のページの計算規則 (dW)²=dt が入っている。先へ進むと、上の図に理論線と平均線が順に現れる。</p>
   <div class="steps" id="steps">
     <div class="step"><span class="sno">1</span><div class="sbody"><div class="smath"><span id="sm1" data-latex=""></span><button class="cpy" data-from="sm1" aria-label="LaTeXをコピー"></button></div><div class="snote">微分を 2 つ用意する。f″ が定数 2 で残ることが、あとで効く。</div></div></div>
     <div class="step"><span class="sno">2</span><div class="sbody"><div class="smath"><span id="sm2" data-latex=""></span><button class="cpy" data-from="sm2" aria-label="LaTeXをコピー"></button></div><div class="snote">公式に代入する。第 2 項の dt は、二乗和の極限を表す計算規則 (dW)²=dt から来る。</div></div></div>
@@ -1050,7 +1050,7 @@ body.present .pres-body{ overflow-y:auto; }
         <div class="frow"><span class="flab">積分形</span><span class="fmath" id="f-int" data-latex=""></span><button class="cpy" data-from="f-int" aria-label="LaTeXをコピー"></button></div>
         <div class="frow"><span class="flab">期待値</span><span class="fmath" id="f-exp" data-latex="\mathbb{E}[W_t^2]=t"></span><button class="cpy" data-from="f-exp" aria-label="LaTeXをコピー"></button></div>
       </div>
-      <p style="margin-top:10px">補正 dt は、積分すると t という確定の増加になる。揺れの部分（伊藤積分）は平均 0。だから W² の平均はまっすぐ t で育つ。前半で W<sub>t</sub> の分布 N(0,t) から出した E[W<sub>t</sub>²]=t と、同じ結論である。</p>
+      <p style="margin-top:10px">補正 dt は、積分すると t という確定の増加になる。揺れの部分（伊藤積分）は平均 0。W² の平均は、まっすぐ t で増える。前半で W<sub>t</sub> の分布 N(0,t) から出した E[W<sub>t</sub>²]=t と、同じ結論である。</p>
     </div>
   </details>
 
@@ -1062,7 +1062,7 @@ body.present .pres-body{ overflow-y:auto; }
   </div>
 
   <hr class="div">
-  <p class="foot">伊藤の公式は前半の結論と噛み合っている。道具はそろった — 次は株価の方程式。</p>
+  <p class="foot">伊藤の公式は前半の結論と噛み合っている。これで準備はそろった。次は株価の方程式に進む。</p>
 
   <nav class="sernav" aria-label="ページ送り">
     <a class="sn-prev" href="ito_formula.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>前：伊藤の公式</a>
@@ -1080,7 +1080,7 @@ body.present .pres-body{ overflow-y:auto; }
     </div>
     <div class="modal-body">
       <h3>1. d の式は、積分してはじめて等式として使える</h3>
-      <p>d(W²)=2W dW+dt は「微小変化どうしの関係」を書いた式である。0 から t まで足し合わせる — つまり積分すると、左辺は途中の値が打ち消し合い、両端の差だけが残る。</p>
+      <p>d(W²)=2W dW+dt は「微小変化どうしの関係」を書いた式である。0 から t まで足し合わせる。つまり積分すると、左辺は途中の値が打ち消し合い、両端の差だけが残る。</p>
       <div class="mf"><span class="mf-math" id="fm-sum" data-latex=""></span><button class="cpy" data-from="fm-sum" aria-label="LaTeXをコピー"></button></div>
       <div class="mnote">右辺は 2 種類の項の足し合わせになる。dt の項と dW の項では、足し方の意味が違う。</div>
 
@@ -1375,7 +1375,7 @@ window.PRES_Z=function(){
       plate(c,'標本路 W² の1本', X(0.55), Y(Math.min(2.7,a0m))-fs(15), TH.main, 11.5); }
     if(showTheory){ plate(c,'理論線 y=t', X(0.82), Y(0.82)+fs(15), TH.deep, 11.5); }
     if(showAvg){ plate(c,'平均（m本）', X(0.32), Y(Math.min(2.7,av[Math.round(NT*0.32)]))-fs(14), TH.second, 11.5); }
-    if(st>=5){ plate(c,'平均が y=t に吸い付く', X(0.42), padT+fs(10), TH.ok, 12); }
+    if(st>=5){ plate(c,'平均が y=t に寄る', X(0.42), padT+fs(10), TH.ok, 12); }
   }
 
   /* ---- metrics ---- */

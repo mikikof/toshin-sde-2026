@@ -975,11 +975,11 @@ body.present .pres-body{ overflow-y:auto; }
 <main class="page">
   <div class="kicker"><span class="badge">2日目前半 ・ S3-34〜38</span><span class="badge pk">例題 6分</span> ブラウン運動の二次変分</div>
   <h1>二次変分 — 二乗の和は T に落ちつく</h1>
-  <p class="lead">区間 [0,T] を n 等分し、増分の二乗を全部足す。平均は常に T、分散は 2T²/n。刻むほど、和は T に吸い付く。</p>
+  <p class="lead">区間 [0,T] を n 等分し、増分の二乗を全部足す。平均は常に T、分散は 2T²/n。刻むほど、和は T に収束する。</p>
 
   <div class="callout navy intro">
     <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></span>
-    <div style="flex:1; min-width:200px"><p class="ttl">「二乗の和」で粗さを測る — 今日の発想の出どころ</p><p>増分の二乗和は、滑らかな曲線では消え、ブラウン運動では残る。この非対称を一から積む。</p></div>
+    <div style="flex:1; min-width:200px"><p class="ttl">「二乗の和」で粗さを測る — 発想の出どころ</p><p>増分の二乗和は、滑らかな曲線では消え、ブラウン運動では残る。この違いがどこから来るのかを見る。</p></div>
     <button class="btn-primary" id="open-basics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>基礎解説をひらく</button>
   </div>
 
@@ -1001,7 +1001,7 @@ body.present .pres-body{ overflow-y:auto; }
   </div>
 
   <h2><span class="bar"></span>動かして確かめる — 1本の道と、たくさんの試行</h2>
-  <p>まず「1本の道で見る」。分割数 n を増やすと、1 個 1 個の (ΔW<sub>k</sub>)² は低く細かくなるのに、緑の階段の到達点はいつも T=1 の破線の近くに着く。「試行を重ねる」に切り替えると、道を 20 本ずつ引き直したときの Q<sub>n</sub> が、n を増やすほど T の一本線に吸い付いていくのが見える。</p>
+  <p>まず「1本の道で見る」。分割数 n を増やすと、1 個 1 個の (ΔW<sub>k</sub>)² は低く細かくなるのに、緑の階段の到達点はいつも T=1 の破線の近くに着く。「試行を重ねる」に切り替えると、道を 20 本ずつ引き直したときの Q<sub>n</sub> が、n を増やすほど T の一本線に寄っていくのが見える。</p>
   <div class="figbox" id="fig-main">
   <div class="zoomrow"><button class="fig-zoom" data-fig="fig-main"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>拡大して見る</button></div>
   <div class="panel">
@@ -1049,7 +1049,7 @@ body.present .pres-body{ overflow-y:auto; }
   </div>
 
   <h2><span class="bar"></span>解説 — 板書を一手ずつ</h2>
-  <p>ヒントの三つの事実だけで最後まで行ける。まず <button class="hk-chip" data-hk="n2"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>n=2 でやってみる</button> と、足し算の形が見える。ステップを進めると、上の図に答えが積み上がる。</p>
+  <p>ヒントの三つの事実だけで最後まで行ける。まず <button class="hk-chip" data-hk="n2"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>n=2 でやってみる</button> と、足し算の形が見える。順に追っていくと、上の図がひとつずつ埋まる。</p>
   <div class="steps" id="steps">
     <div class="step"><span class="sno">1</span><div class="sbody"><div class="smath"><span id="sm1" data-latex=""></span><button class="cpy" data-from="sm1" aria-label="LaTeXをコピー"></button></div><div class="snote">1区間の長さは T/n。増分の分散が、そのまま v になる。</div></div></div>
     <div class="step"><span class="sno">2</span><div class="sbody"><div class="smath"><span id="sm2" data-latex=""></span><button class="cpy" data-from="sm2" aria-label="LaTeXをコピー"></button></div><div class="snote">平均は n 個の和。n によらず T で、ここで答えの半分が出る。</div></div></div>
@@ -1085,7 +1085,7 @@ body.present .pres-body{ overflow-y:auto; }
   </div>
 
   <hr class="div">
-  <p class="foot">平均は T、分散は 2T²/n。刻むほど和は T に吸い付く — これが確率微分積分の出発点になる。</p>
+  <p class="foot">平均は T、分散は 2T²/n。刻むほど和は T に近づく。ここから確率の微分積分が始まる。</p>
 
   <nav class="sernav" aria-label="ページ送り">
     <a class="sn-prev" href="normal_moments.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>前：正規分布のモーメント</a>
@@ -1103,7 +1103,7 @@ body.present .pres-body{ overflow-y:auto; }
     </div>
     <div class="modal-body">
       <h3>1. そのまま足すと、震えの情報が消える</h3>
-      <p>増分を足すだけなら、途中の項は打ち消し合い、端の値しか残らない。激しく上下する道も、まっすぐな道も、同じ答えになってしまう。道の「震え」を測るには、符号を消してから足す — 増分を二乗して足すのが、いちばん素直な道具である。</p>
+      <p>増分を足すだけなら、途中の項は打ち消し合い、端の値しか残らない。激しく上下する道も、まっすぐな道も、同じ答えになってしまう。道の「震え」を測るには、符号を消してから足す。増分を二乗して足すのが、いちばん素直なやり方である。</p>
       <div class="mf"><span class="mf-math" id="fm-tel" data-latex=""></span><button class="cpy" data-from="fm-tel" aria-label="LaTeXをコピー"></button></div>
       <div class="mnote">和は端点だけで決まる。震え（粗さ）は、二乗の和にだけ残る。</div>
 
@@ -1669,7 +1669,7 @@ window.PRES_Z=function(){
 
   var HK={
     n2:{ k:'補足 ・ 検算', title:'n=2 でやってみる — E[Q₂]=T、Var(Q₂)=T²',
-      html:'<p>区間を二つに割る。増分 ΔW₁、ΔW₂ はどちらも <b>N(0, T/2)</b> に従い、互いに独立である。だから Q₂ の平均は 2 個ぶんの和、分散も 2 個ぶんの和になる。</p>'
+      html:'<p>区間を二つに割る。増分 ΔW₁、ΔW₂ はどちらも <b>N(0, T/2)</b> に従い、互いに独立である。Q₂ の平均は 2 個ぶんの和、分散も 2 個ぶんの和になる。</p>'
         +FW('区間0からTを2等分し、各区間の増分の二乗の平均T/2を足すとTになることを示す図')
         +'<div class="hk-num">E[Q₂]=E[(ΔW₁)²]+E[(ΔW₂)²]=T/2+T/2=T。Var(Q₂)=2(T/2)²+2(T/2)²=T²/2+T²/2=T²。</div>'
         +'<div class="hk-key">'+BULB+'<div>一般の n も同じ足し算である。平均は <b>n×(T/n)=T</b>、分散は <b>n×2(T/n)²=2T²/n</b>。n=2 なら公式どおり 2T²/2=T² に戻る。</div></div>',
@@ -1686,7 +1686,7 @@ window.PRES_Z=function(){
         A.plate(c,'Var(Q₂) = T²/2 + T²/2 = T²', Math.round(W/2), y+80, KC('--k-ok'), 12); } },
 
     var2v:{ k:'補足 ・ 前ページ', title:'Var(Z²)=2v² はどこから',
-      html:'<p>前ページ「正規分布のモーメント」で出した <b>E[Z⁴]=3v²</b> を使う。分散は「二乗の平均 − 平均の二乗」だから、Z² の分散は E[Z⁴] から (E[Z²])² を引くだけで出る。</p>'
+      html:'<p>前ページ「正規分布のモーメント」で出した <b>E[Z⁴]=3v²</b> を使う。分散は「二乗の平均 − 平均の二乗」だから、Z² の分散は E[Z⁴] から (E[Z²])² を引けばよい。</p>'
         +FW('E[Z⁴]=3v²の棒から(E[Z²])²=v²の棒を引くとVar(Z²)=2v²の棒になる図')
         +'<div class="hk-num">Var(Z²)=E[Z⁴]−(E[Z²])²=3v²−v²=2v²。v=T/n を入れると 2(T/n)²。板書 3 手目はこの引き算だけである。</div>'
         +'<div class="hk-key">'+BULB+'<div>4次モーメントの「3倍」が、二乗の散らばり <b>2v²</b> の出どころである。ここが 2T²/n の「2」になる。</div></div>',

@@ -1066,7 +1066,7 @@ body.present .pres-body{ overflow-y:auto; }
       <div class="mnote">期待値 0 は「動かない」ではない。上への揺れと下への揺れが打ち消し合っているだけである。</div>
 
       <h3>2. 分散 — 揺れの大きさ</h3>
-      <p>期待値からのずれを二乗して平均したものが分散である。二乗するので、上下どちらの揺れも正の量として数えられる。分散の平方根を標準偏差（SD）といい、揺れの幅をもとの単位で測る物差しになる。</p>
+      <p>期待値からのずれを二乗して平均したものが分散である。二乗するので、上下どちらの揺れも正の量として数えられる。分散の平方根を標準偏差（SD）といい、揺れの幅をもとの単位で表せる。</p>
       <div class="mf"><span class="mf-math" id="fm-var" data-latex=""></span><button class="cpy" data-from="fm-var" aria-label="LaTeXをコピー"></button></div>
       <div class="mf"><span class="mf-math" id="fm-sd" data-latex="\operatorname{SD}(\xi)=\sqrt{\operatorname{Var}(\xi)}=1"></span><button class="cpy" data-from="fm-sd" aria-label="LaTeXをコピー"></button></div>
 
@@ -1077,7 +1077,7 @@ body.present .pres-body{ overflow-y:auto; }
         <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><line x1="11" y1="1" x2="11" y2="11" stroke="#12876e" stroke-width="2.4"/></svg>±1SD の位置</span>
       </div>
       <div class="chart-wrap" style="height:280px"><canvas id="m-chart" role="img" aria-label="標準正規分布の鐘型曲線。中心から±1標準偏差の範囲が塗られ、そこに入る確率が約68%であることを示す。">鐘型の分布と±1標準偏差の図。</canvas></div>
-      <div class="mnote">今日はこの二つ — 期待値と分散 — だけで、(dW)²=dt まで歩き切る。</div>
+      <div class="mnote">今日はこの二つ、期待値と分散だけで (dW)²=dt までたどり着く。</div>
     </div>
   </div>
 </div>
@@ -1447,7 +1447,7 @@ window.PRES_Z=function(){
 
   var HK={
     sqrtdt:{ k:'補足 ・ 先取り', title:'なぜ1歩の幅を √Δt にするのか',
-      html:'<p>幅を縮めずに ±1 のまま刻みだけ細かくすると、揺れは際限なく育つ。1分ごとに ±1 動く量なら、1時間（60歩）の揺れの目安は <b>±√60 ≈ ±7.75</b>。1秒刻み（3600歩）で ±60、0.01秒刻み（36万歩）で ±600 になる。</p>'
+      html:'<p>幅を縮めずに ±1 のまま刻みだけ細かくすると、揺れはいくらでも大きくなる。1分ごとに ±1 動く量なら、1時間（60歩）の揺れの目安は <b>±√60 ≈ ±7.75</b>。1秒刻み（3600歩）で ±60、0.01秒刻み（36万歩）で ±600 になる。</p>'
         +FW('幅を変えずに刻みを細かくすると揺れの目安が7.75、60、600と育つことを示す棒グラフ')
         +'<div class="hk-num">幅 ±1 のまま: n=60 → √60=7.745…。n=3600 → √3600=60。n=360000 → √360000=600。揺れの目安は √n で育つ。</div>'
         +'<div class="hk-key">'+BULB+'<div>細かい刻みに耐える縮め方は <b>√Δt ただ一つ</b>である。次の章の「株価は毎秒動く」のページで、分散の足し算から導く。</div></div>',
@@ -1490,8 +1490,8 @@ window.PRES_Z=function(){
     map:{ k:'補足 ・ 地図', title:'この講義の地図 — 三つの章',
       html:'<p>今日の90分は三つの章で進む。いま見た「刻むほど細かくなる道」を、章ごとに別の角度から測り直していく。</p>'
         +FW('第1章ランダムウォークと単位根、第2章ブラウン運動、第3章二次変分を矢印でつないだ図')
-        +'<div class="hk-num">第1章 ランダムウォークと単位根 — 離散の歩みを測る。<br>第2章 ブラウン運動 — 連続の揺れを定義する。<br>第3章 二次変分 — 二乗の和だけが残ることを確かめる。</div>'
-        +'<div class="hk-key">'+BULB+'<div>終点は <b>(dW)²=dt</b>。明日の伊藤の公式、そしてブラック–ショールズ公式への入口である。</div></div>',
+        +'<div class="hk-num">第1章 ランダムウォークと単位根では、離散の歩みを測る。<br>第2章 ブラウン運動では、連続の揺れを定義する。<br>第3章 二次変分では、二乗の和だけが残ることを確かめる。</div>'
+        +'<div class="hk-key">'+BULB+'<div>終点は <b>(dW)²=dt</b>。明日の伊藤の公式、そしてブラック–ショールズ公式へつながる。</div></div>',
       fig:function(cv,A){ var d=A.fit(cv),c=d.ctx,W=d.W,H=d.H; c.clearRect(0,0,W,H);
         var rows=['第1章　ランダムウォークと単位根','第2章　ブラウン運動','第3章　二次変分'];
         var bw=Math.min(W-40,268), bx=(W-bw)/2, gap=16;

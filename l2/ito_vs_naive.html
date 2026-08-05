@@ -979,7 +979,7 @@ body.present .pres-body{ overflow-y:auto; }
 
   <div class="callout navy intro">
     <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></span>
-    <div style="flex:1; min-width:200px"><p class="ttl">凸関数と平均 — 帳尻の出どころ</p><p>下に凸な関数に対称な揺れを通すと、出力の平均は持ち上がる。e<sup>x</sup> で一から確かめる。</p></div>
+    <div style="flex:1; min-width:200px"><p class="ttl">凸関数と平均 — 帳尻の出どころ</p><p>下に凸な関数に対称な揺れを通すと、出力の平均は持ち上がる。e<sup>x</sup> で実際に確かめる。</p></div>
     <button class="btn-primary" id="open-basics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>基礎解説をひらく</button>
   </div>
 
@@ -1065,7 +1065,7 @@ body.present .pres-body{ overflow-y:auto; }
   </div>
 
   <hr class="div">
-  <p class="foot">差の正体は e<sup>σ²t/2</sup>。補正はごまかしではなく、凸性の帳尻である。</p>
+  <p class="foot">差は e<sup>σ²t/2</sup>。補正はごまかしではなく、凸性の帳尻である。</p>
 
   <nav class="sernav" aria-label="ページ送り">
     <a class="sn-prev" href="solve_gbm.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>前:株価の方程式を解く</a>
@@ -1572,11 +1572,11 @@ window.PRES_Z=function(){
 
   var HK={
     expmean:{ k:'補足 ・ 検算', title:'揺れを指数に通すと、平均は 1 より大きくなる',
-      html:'<p>W<sub>t</sub> の平均は 0。だから e<sup>σW<sub>t</sub></sup> の平均も 1 — と思うと外れる。まず、確率 ½ ずつで ±σ√t を取る<b>2点の揺れ</b>で確かめる。出力は e<sup>−σ√t</sup> と e<sup>+σ√t</sup> の2通りで、平均は cosh(σ√t)。<b>上振れ側が強く効く</b>ので、必ず 1 以上になる。</p>'
+      html:'<p>W<sub>t</sub> の平均は 0。e<sup>σW<sub>t</sub></sup> の平均も 1 だと思うと、外れる。まず、確率 ½ ずつで ±σ√t を取る<b>2点の揺れ</b>で確かめる。出力は e<sup>−σ√t</sup> と e<sup>+σ√t</sup> の2通りで、平均は cosh(σ√t)。<b>上振れ側が強く効く</b>ので、必ず 1 以上になる。</p>'
         +'<div class="hk-ctl"><label>σ√t</label><input class="hk-a" type="range" min="0.2" max="1" step="0.05" value="0.2" aria-label="シグマルートt"><span class="hk-out">0.20</span></div>'
         +FW('確率2分の1ずつの2つの出力と、その平均が1より右に来ることを示す数直線')
         +'<div class="hk-num">σ=0.2, t=1：2点近似 ½e<sup>0.2</sup>+½e<sup>−0.2</sup>=cosh 0.2=1.0201。厳密には正規の揺れで計算して E[e<sup>σW<sub>t</sub></sup>]=e<sup>σ²t/2</sup>=e<sup>0.02</sup>=1.0202。</div>'
-        +'<div class="hk-key">'+BULB+'<div>2点でも正規でも答えはほぼ同じ — 持ち上がりの正体は<b>凸性</b>で、正規で厳密にやると e<sup>σ²t/2</sup> になる。</div></div>',
+        +'<div class="hk-key">'+BULB+'<div>2点でも正規でも答えはほぼ同じである。持ち上がりは<b>凸性</b>から来る。正規で厳密にやると e<sup>σ²t/2</sup> になる。</div></div>',
       fig:function(cv,A){ var d=A.fit(cv),c=d.ctx,W=d.W,H=d.H;
         var root=cv.closest('.hk-card'), sl=root.querySelector('.hk-a'), out=root.querySelector('.hk-out');
         function draw(){ var s=parseFloat(sl.value); out.textContent=s.toFixed(2);
@@ -1604,9 +1604,9 @@ window.PRES_Z=function(){
     gokai:{ k:'補足 ・ 急所', title:'「補正が成長率を下げる」は誤読',
       html:'<p>正しい解 S<sub>t</sub>=S<sub>0</sub>e<sup>(μ−σ²/2)t+σW<sub>t</sub></sup> を見て、「補正のせいで成長率が下がった」と読みたくなる。下がったのは <b>log S<sub>t</sub> のドリフト</b>であって、平均 E[S<sub>t</sub>] の成長率ではない。</p>'
         +FW('対数のドリフトは下がるが、平均の成長率は変わらないことを並べた図')
-        +'<p>E[S<sub>t</sub>]=S<sub>0</sub>e<sup>μt</sup> は補正を入れても変わらない。変わるのは分布の<b>真ん中 — 中央値</b>で、S<sub>0</sub>e<sup>(μ−σ²/2)t</sup> に下がる。</p>'
+        +'<p>E[S<sub>t</sub>]=S<sub>0</sub>e<sup>μt</sup> は補正を入れても変わらない。変わるのは分布の<b>真ん中（中央値）</b>で、S<sub>0</sub>e<sup>(μ−σ²/2)t</sup> に下がる。</p>'
         +'<div class="hk-num">μ=0.10, σ=0.2 のとき：log S<sub>t</sub> のドリフトは 0.10 → 0.08 に下がる。平均は E[S<sub>t</sub>]=100e<sup>0.10t</sup> 円のまま（t=1 で 110.52円）。</div>'
-        +'<div class="hk-key">'+BULB+'<div><b>下がるのは対数のドリフト</b>。平均の成長率 μ はそのまま — 凸性の持ち上げ +σ²/2 と補正 −σ²/2 が打ち消し合うからである。</div></div>',
+        +'<div class="hk-key">'+BULB+'<div><b>下がるのは対数のドリフト</b>。平均の成長率 μ は変わらない。凸性の持ち上げ +σ²/2 と補正 −σ²/2 が打ち消し合うからである。</div></div>',
       fig:function(cv,A){ var d=A.fit(cv),c=d.ctx,W=d.W,H=d.H; c.clearRect(0,0,W,H);
         var L=54, R=W-24, y1=Math.round(H*0.38), y2=Math.round(H*0.82);
         function X(v){ return L+v/0.12*(R-L); }

@@ -979,12 +979,12 @@ body.present .pres-body{ overflow-y:auto; }
 
   <div class="callout navy intro">
     <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></span>
-    <div style="flex:1; min-width:200px"><p class="ttl">「モデルを立てる」とは — 現象・仮定・式</p><p>株価という現象から、どうやって一本の式に落とすのか。今日の型を、一から確かめる。</p></div>
+    <div style="flex:1; min-width:200px"><p class="ttl">「モデルを立てる」とは — 現象・仮定・式</p><p>株価という現象を、どうやって一本の式に落とすのか。その手順をここで確かめる。</p></div>
     <button class="btn-primary" id="open-basics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>基礎解説をひらく</button>
   </div>
 
   <h2><span class="bar"></span>収益率を二つに分ける</h2>
-  <p>株価 S<sub>t</sub> そのものではなく、短い時間 Δt のあいだの収益率 ΔS<sub>t</sub>/S<sub>t</sub>（何%動いたか）を主役にする。この収益率が、平均的な変化 μΔt と偶然の揺れ σΔW<sub>t</sub> の和で書けると仮定する <button class="hk-chip" data-hk="jikkan"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>μ と σ の実感</button>。</p>
+  <p>株価 S<sub>t</sub> そのものではなく、短い時間 Δt のあいだの収益率 ΔS<sub>t</sub>/S<sub>t</sub>（何%動いたか）で考える。この収益率が、平均的な変化 μΔt と偶然の揺れ σΔW<sub>t</sub> の和で書けると仮定する <button class="hk-chip" data-hk="jikkan"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>μ と σ の実感</button>。</p>
   <div class="fbox">
     <div class="frow"><span class="flab">収益率</span><span class="fmath" id="f-ret" data-latex=""></span><button class="cpy" data-from="f-ret" aria-label="LaTeXをコピー"></button></div>
     <div class="frow"><span class="flab">連続時間</span><span class="fmath" id="f-sde" data-latex=""></span><button class="cpy" data-from="f-sde" aria-label="LaTeXをコピー"></button></div>
@@ -1016,9 +1016,9 @@ body.present .pres-body{ overflow-y:auto; }
   <div class="legend">
     <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><polyline points="1,9 6,4 11,8 16,3 21,6" fill="none" stroke="#0072a0" stroke-width="2.4"/></svg>標本路（同じ乱数・4本）</span>
     <span id="leg-drift"><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><line x1="1" y1="9" x2="21" y2="3" stroke="#7546b5" stroke-width="2.4" stroke-dasharray="5 4"/></svg><span style="display:inline">ドリフトのみ S<sub>0</sub>e<sup>μt</sup></span></span>
-    <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><circle cx="11" cy="6" r="4" fill="#d03a22"/></svg>主役の路の終端</span>
+    <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><circle cx="11" cy="6" r="4" fill="#d03a22"/></svg>注目する路の終端</span>
   </div>
-  <div class="chart-wrap" style="height:340px"><canvas id="chart" role="img" aria-label="1営業日ごとに収益率ミューデルタtプラスシグマデルタWを積み上げて生やした株価の標本路4本。0年から4年まで、初期値100から描く。バイオレットの破線はドリフトのみの滑らかな指数成長で、シグマを0にするとすべての路がこの線に重なる。主役の路の終端にはピンクの点と終端値のラベルを示す。">収益率を積み上げて株価の路を生やす図。</canvas></div>
+  <div class="chart-wrap" style="height:340px"><canvas id="chart" role="img" aria-label="1営業日ごとに収益率ミューデルタtプラスシグマデルタWを積み上げて生やした株価の標本路4本。0年から4年まで、初期値100から描く。バイオレットの破線はドリフトのみの滑らかな指数成長で、シグマを0にするとすべての路がこの線に重なる。注目する路の終端にはピンクの点と終端値のラベルを示す。">収益率を積み上げて株価の路を生やす図。</canvas></div>
   <p class="cap" id="cap-main">同じ乱数のまま、μ と σ だけを変えている。σ=0 にすると4本の路はすべてドリフトのみ線 S<sub>0</sub>e<sup>μt</sup> に重なり、σ を上げるとその滑らかな成長のまわりに揺れが乗る。μ=0.1 なら1日の平均はわずか 0.040% だが、4年で ×e<sup>0.4</sup>≈×1.49 まで積み上がる。</p>
 
   <div class="metrics">
@@ -1059,12 +1059,12 @@ body.present .pres-body{ overflow-y:auto; }
     </div>
     <div class="modal-body">
       <h3>1. 現象を観る — 効いているものを選ぶ</h3>
-      <p>実際の株価チャートには、業績もニュースも金利も、売り買いの心理までも写り込んでいる。その全部は式にできない。長い目で見た平均的な成長と、そのまわりの不規則な揺れ — この二つだけを主役に選び、残りをいったん脇に置く。モデルを立てる作業は、この取捨選択から始まる。</p>
+      <p>実際の株価チャートには、業績もニュースも金利も、売り買いの心理までも写り込んでいる。その全部は式にできない。長い目で見た平均的な成長と、そのまわりの不規則な揺れ。この二つだけを残し、ほかはいったん脇に置く。モデルを立てる作業は、この取捨選択から始まる。</p>
 
       <h3>2. 仮定を式に写す</h3>
-      <p>選んだ主役に、はっきりした仮定を置く。①平均的な変化率は一定の μ。②揺れの大きさは一定の σ で、揺れの源は前半で作ったブラウン運動。③動く絶対額は、いまの値段に比例する。この三つを記号に置き換えると、短い時間の収益率の式になる。</p>
+      <p>選んだ二つに、はっきりした仮定を置く。①平均的な変化率は一定の μ。②揺れの大きさは一定の σ で、揺れの源は前半で作ったブラウン運動。③動く絶対額は、いまの値段に比例する。この三つを記号に置き換えると、短い時間の収益率の式になる。</p>
       <div class="mf"><span class="mf-math" id="fm-model" data-latex=""></span><button class="cpy" data-from="fm-model" aria-label="LaTeXをコピー"></button></div>
-      <p>Δt→0 の記法で書けば、本文の確率微分方程式そのものである。</p>
+      <p>Δt→0 の記法で書けば、本文の確率微分方程式になる。</p>
       <div class="mf"><span class="mf-math" id="fm-sde" data-latex=""></span><button class="cpy" data-from="fm-sde" aria-label="LaTeXをコピー"></button></div>
       <p>式が一つに決まっても、未来が1本に決まるわけではない。同じ式から、サイコロの出目しだいで違う路が生える。式が定めているのは、路の散らばり方である。下のスライダで本数を増やして、帯の形を見る。</p>
       <div class="ctl-row" style="margin-top:8px">
@@ -1487,7 +1487,7 @@ window.PRES_Z=function(){
       html:'<p>μ=0.1 は「1年で平均 10% 成長」、σ=0.2 は「1年で ±20% 程度の揺れ」の目安である。1営業日 Δt=1/252 に直すと、平均は <b>μΔt≈0.040%</b>、揺れは <b>σ√Δt≈1.26%</b>。1日の動きは、ほぼ偶然の揺れである。</p>'
         +FW('1日・1年・4年のそれぞれで、平均ミューtと揺れシグマルートtの大きさを比べた横棒グラフ')
         +'<div class="hk-num">√(1/252)=0.0630。1日: 平均 0.1/252≈0.040%、揺れ 0.2×0.063≈1.26%（約32倍）。1年: 10% と 20%。4年: 40% と 40% — ここで並ぶ。</div>'
-        +'<div class="hk-key">'+BULB+'<div>平均は t に、揺れは √t に比例して育つ。μT=σ√T となるのは T=(σ/μ)²=<b>4年</b> — 主役図の横軸を4年にした理由である。</div></div>',
+        +'<div class="hk-key">'+BULB+'<div>平均は t に、揺れは √t に比例して育つ。μT=σ√T となるのは T=(σ/μ)²=<b>4年</b>。上の図の横軸が4年なのは、この計算による。</div></div>',
       fig:function(cv,A){ var d=A.fit(cv),c=d.ctx,W=d.W,H=d.H; c.clearRect(0,0,W,H);
         var rows=[['1日',0.0397,1.26],['1年',10,20],['4年',40,40]];
         var x0=58, maxW=W-x0-96, lgMin=-1.7, lgMax=Math.log10(40);
@@ -1505,7 +1505,7 @@ window.PRES_Z=function(){
         c.fillText('μ=0.1・σ=0.2。横棒の長さは対数目盛', 12, H-12); } },
 
     hirei:{ k:'補足 ・ 仮定の吟味', title:'なぜ変化は S に比例するのか',
-      html:'<p>「+2% の好材料」というニュースは、100円の株も 10,000円の株も、同じ<b>率</b>で動かす。動く<b>絶対額</b>は値段に比例する — 100円株なら +2円、10,000円株なら +200円。だから、モデル化すべきは差 ΔS ではなく、比 ΔS/S である。</p>'
+      html:'<p>「+2% の好材料」というニュースは、100円の株も 10,000円の株も、同じ<b>率</b>で動かす。動く<b>絶対額</b>は値段に比例する — 100円株なら +2円、10,000円株なら +200円。モデル化すべきは差 ΔS ではなく、比 ΔS/S である。</p>'
         +'<div class="hk-ctl"><label>ニュースの強さ</label><input class="hk-p" type="range" min="0.5" max="5" step="0.5" value="2" aria-label="ニュースの強さパーセント"><span class="hk-out">2.0%</span></div>'
         +FW('同じ率のニュースを受けたとき、値段の違う二つの株が動く絶対額を矢印の長さで比べた図')
         +'<div class="hk-num">同じ +2%: S=100円 → +2円。S=10,000円 → +200円。絶対額は100倍違うが、率なら一つの数で書ける。</div>'
@@ -1530,7 +1530,7 @@ window.PRES_Z=function(){
         sl.addEventListener('input',draw); draw(); } },
 
     kika:{ k:'補足 ・ ことば', title:'「幾何」の意味 — 掛け算で積み上がる',
-      html:'<p>毎日の収益率が r₁, r₂, … のとき、株価は S₀×(1+r₁)×(1+r₂)×… と<b>掛け算</b>で積み上がる。足し算（算術）ではなく掛け算（幾何）で育つ過程 — それが「幾何」ブラウン運動の名前の由来である。log を取ると、掛け算は<b>足し算</b>に変わる。</p>'
+      html:'<p>毎日の収益率が r₁, r₂, … のとき、株価は S₀×(1+r₁)×(1+r₂)×… と<b>掛け算</b>で積み上がる。足し算（算術）ではなく、掛け算（幾何）で増える過程である。「幾何」ブラウン運動という名前は、ここから来ている。log を取ると、掛け算は<b>足し算</b>に変わる。</p>'
         +FW('値段の世界の掛け算の列と、logを取った足し算の列の対応を上下に並べた図')
         +'<div class="hk-num">×1.02 → ×0.99 → ×1.01 と3日動くと 1.02×0.99×1.01=1.0199（+1.99%）。log 側では 0.0198−0.0101+0.0100=0.0197=log 1.0199 の足し算になる。</div>'
         +'<div class="hk-key">'+BULB+'<div>足し算の世界には、前半のランダムウォークの道具が全部そろっている。次ページで <b>log S</b> に持ち込むのは、この一手のためである。</div></div>',

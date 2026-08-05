@@ -979,12 +979,12 @@ body.present .pres-body{ overflow-y:auto; }
 
   <div class="callout navy intro">
     <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></span>
-    <div style="flex:1; min-width:200px"><p class="ttl">権利の値段とは — 複製という決め方</p><p>満期に受け取るものの式から、「同じ動きは同じ値段」まで、一から積む。</p></div>
+    <div style="flex:1; min-width:200px"><p class="ttl">権利の値段とは — 複製という決め方</p><p>満期に受け取るものを式にし、「同じ動きは同じ値段」という決め方までをたどる。</p></div>
     <button class="btn-primary" id="open-basics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>基礎解説をひらく</button>
   </div>
 
   <h2><span class="bar"></span>言葉を四つ — 権利の中身</h2>
-  <p>主役は「株を買う権利」である。いまの株価は100円、買える値段も100円、期限は1年後とする。まず言葉をそろえる。</p>
+  <p>扱うのは「株を買う権利」である。いまの株価は100円、買える値段も100円、期限は1年後とする。まず言葉をそろえる。</p>
   <div class="metrics" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
     <div class="mcard hl"><p class="mval" style="font-size:17px">コール</p><p class="mlab" style="margin:5px 0 0">株を「買う」ことができる権利。買う義務ではない。</p></div>
     <div class="mcard"><p class="mval" style="font-size:17px">行使価格 K</p><p class="mlab" style="margin:5px 0 0">権利を使うときに払う値段。今回は K=100円。</p></div>
@@ -995,7 +995,7 @@ body.present .pres-body{ overflow-y:auto; }
   <h2><span class="bar"></span>動かして見る — 満期の価値と、μ が消える仕組み</h2>
   <p>モード「満期の価値」では、行使価格 K の縦線をドラッグする。満期の受け取りは、K より左では 0 のまま、K より右でだけ 45 度に折れて伸びる。損はしない代わりに、得だけが片側に残る形である。 <button class="hk-chip" data-hk="noloss"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>損はしない、のからくり</button></p>
   <div class="mf"><span class="mf-math" id="f-payoff" data-latex="\text{満期の価値}=\max(S_T-K,\ 0)"></span><button class="cpy" data-from="f-payoff" aria-label="LaTeXをコピー"></button></div>
-  <p>モード「株を混ぜると μ が消える」に切り替えると、権利のいまの価値 C(S) の曲線が出る（τ=1年・σ=0.2・r=0.05・K=100円で内部計算している。式は次のページで読む）。いまの株価 S₀ の点をドラッグすると接線がついてくる。接線の傾きが Δ で、株価が少し動いたときの「C の変化」と「Δ株の損益」は、下の数字のとおりほぼ一致する。この二つを逆向きに持てば、揺れが打ち消える。</p>
+  <p>モード「株を混ぜると μ が消える」に切り替えると、権利のいまの価値 C(S) の曲線が出る。内部では τ=1年・σ=0.2・r=0.05・K=100円で計算している（式は次のページで読む）。いまの株価 S₀ の点をドラッグすると接線がついてくる。接線の傾きが Δ で、株価が少し動いたときの「C の変化」と「Δ株の損益」は、下の数字のとおりほぼ一致する。この二つを逆向きに持てば、揺れが打ち消える。</p>
   <div class="figbox" id="fig-main">
   <div class="zoomrow"><button class="fig-zoom" data-fig="fig-main"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>拡大して見る</button></div>
   <div class="panel">
@@ -1033,7 +1033,7 @@ body.present .pres-body{ overflow-y:auto; }
     <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><circle cx="11" cy="6" r="4" fill="#fff" stroke="#0072a0" stroke-width="2.4"/></svg>いまの株価 S₀（ドラッグ）</span>
   </div>
   <div class="chart-wrap" style="height:340px"><canvas id="chart" role="img" aria-label="満期の価値モードでは、満期の株価に対する受け取り max(S_T−K,0) の折れ線と、ドラッグできる行使価格 K の縦線、トグルで満期の株価の対数正規分布。株を混ぜると μ が消えるモードでは、いまの株価に対する権利の価値 C(S) の曲線と、ドラッグできる点 S₀ とその接線（複製）。">コール・オプションの満期の価値と、複製の接線を切り替えて見る図。</canvas></div>
-  <p class="cap" id="cap-main">満期の価値：K より左では権利を使わず 0、右では S<sub>T</sub>−K。分布を重ねると、どのあたりが起こりやすいかも見える。株を混ぜると μ が消える：接線の傾き Δ の分だけ株を逆向きに持つと、小さな揺れの損益が打ち消し合う。打ち消しに μ は要らない — これが次のページで μ が式から落ちる理由である。</p>
+  <p class="cap" id="cap-main">満期の価値：K より左では権利を使わず 0、右では S<sub>T</sub>−K。分布を重ねると、どのあたりが起こりやすいかも見える。株を混ぜると μ が消える：接線の傾き Δ の分だけ株を逆向きに持つと、小さな揺れの損益が打ち消し合う。打ち消しに μ は要らない。次のページで μ が式から落ちるのは、この打ち消しによる。</p>
   <div class="metrics" id="mx-a">
     <div class="mcard hl"><p class="mlab">行使価格 K</p><p class="mval" id="ma-k">100円</p></div>
     <div class="mcard"><p class="mlab">満期の価値（S<sub>T</sub>=120円のとき）</p><p class="mval" id="ma-p120">20円</p></div>
@@ -1125,9 +1125,9 @@ body.present .pres-body{ overflow-y:auto; }
       <div class="mf"><span class="mf-math" id="fm-naive" data-latex="\text{素朴な案：}\ C\overset{?}{=}\mathbb{E}[\max(S_T-K,\ 0)]\quad(\mu\ \text{の見立てに依存する})"></span><button class="cpy" data-from="fm-naive" aria-label="LaTeXをコピー"></button></div>
 
       <h3>3. 複製 — 同じ動きをするものは、同じ値段</h3>
-      <p>本文の図のモード「株を混ぜると μ が消える」で見たとおり、株を Δ株と現金（足りなければ借入）で組むと、株価の小さな揺れに対して権利とほぼ同じだけ動く組が作れる。これが複製である。複製が権利と同じ動きをするなら、二つの値段は一致するしかない。違えば、安い方を買って高い方を売るだけで確実な差額が残り（裁定）、その注文が値段を一致させる。</p>
+      <p>本文の図のモード「株を混ぜると μ が消える」で見たとおりである。株を Δ株と現金（足りなければ借入）で組むと、株価の小さな揺れに対して、権利とほぼ同じだけ動く組が作れる。これが複製である。複製が権利と同じ動きをするなら、二つの値段は一致するしかない。違えば、安い方を買って高い方を売るだけで確実な差額が残り（裁定）、その注文が値段を一致させる。</p>
       <div class="mf"><span class="mf-math" id="fm-rep" data-latex="C=\underbrace{\Delta\times S_0}_{\text{株の分}}+\underbrace{B}_{\text{現金の分（負なら借入）}}"></span><button class="cpy" data-from="fm-rep" aria-label="LaTeXをコピー"></button></div>
-      <div class="mnote">複製の考え方だけで値段が決まる。見立て μ はどこにも入っていない — 次のページの公式に μ が出てこないのは、この決め方の帰結である。</div>
+      <div class="mnote">複製の考え方だけで値段が決まる。見立て μ はどこにも入っていない。次のページの公式に μ が出てこないのは、この決め方の帰結である。</div>
     </div>
   </div>
 </div>
@@ -1583,7 +1583,7 @@ window.PRES_Z=function(){
         +'<div class="hk-ctl"><label>金利 r</label><input class="hk-r" type="range" min="0" max="10" step="1" value="5" aria-label="金利r"><span class="hk-out">5%</span></div>'
         +FW('満期の100円といまの価値を2本の棒で並べ、掛け算 e のマイナスrタウ乗で割り引くことを矢印で示す図')
         +'<div class="hk-num">r=5%・τ=1年：e<sup>−0.05</sup>=0.9512…。満期の100円 = いまの95.12円。行使価格 K=100円 も、いまの値段の計算では 95.12円 の重さで現れる。</div>'
-        +'<div class="hk-key">'+BULB+'<div>満期のお金は<b>割り引いてから</b>いまのお金と比べる。次のページの公式にある Ke<sup>−rτ</sup> は、この操作そのものである。</div></div>',
+        +'<div class="hk-key">'+BULB+'<div>満期のお金は<b>割り引いてから</b>いまのお金と比べる。次のページの公式にある Ke<sup>−rτ</sup> が、この操作にあたる。</div></div>',
       fig:function(cv,A){ var d=A.fit(cv),c=d.ctx,W=d.W,H=d.H;
         var root=cv.closest('.hk-card'), sl=root.querySelector('.hk-r'), out=root.querySelector('.hk-out');
         function draw(){ var r=parseInt(sl.value,10)/100; out.textContent=(r*100).toFixed(0)+'%';
@@ -1625,7 +1625,7 @@ window.PRES_Z=function(){
     mudrop:{ k:'補足 ・ S4-36', title:'μ が消える、の意味',
       html:'<p>μ を r に付け替えたのではない。複製の値付けには最初から μ が現れず、<b>結果として式から落ちる</b>。満期の受け取りの平均をそのまま値段にする素朴な案と並べると、差がはっきり見える。</p>'
         +FW('見立ての成長率が2%の場合と10%の場合について、平均で付けた値段と複製で付けた値段を棒グラフで並べた図。平均は見立てで動くが複製は動かない')
-        +'<div class="hk-num">S₀=K=100円・σ=0.2・r=0.05・τ=1年。満期の受け取りの平均：μ=2% で 9.10円、μ=10% で 14.67円 — 見立てで値段が動く。複製の値段：どちらの見立てでも 10.45円。</div>'
+        +'<div class="hk-num">S₀=K=100円・σ=0.2・r=0.05・τ=1年。満期の受け取りの平均は、μ=2% で 9.10円、μ=10% で 14.67円。見立てしだいで値段が動く。複製の値段：どちらの見立てでも 10.45円。</div>'
         +'<div class="hk-key">'+BULB+'<div>平均は μ に揺さぶられるが、複製の手続きは μ に一度も触れない。だから<b>式に μ が残らない</b>。</div></div>',
       fig:function(cv,A){ var d=A.fit(cv),c=d.ctx,W=d.W,H=d.H; c.clearRect(0,0,W,H);
         var base=H-44, maxh=H-118, maxv=16, bw=42, gap=10;

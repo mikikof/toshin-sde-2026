@@ -979,12 +979,12 @@ body.present .pres-body{ overflow-y:auto; }
 
   <div class="callout navy intro">
     <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></span>
-    <div style="flex:1; min-width:200px"><p class="ttl">分散の加法性 — 今日いちばん使う性質</p><p>独立なら、分散は足せる。有限回のばらつきが √n で測れる理由から、一から積む。</p></div>
+    <div style="flex:1; min-width:200px"><p class="ttl">分散の加法性 — 独立なら足せる</p><p>独立なら、分散は足せる。n 歩のばらつきが √n で測れるのも、この性質から出る。</p></div>
     <button class="btn-primary" id="open-basics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>基礎解説をひらく</button>
   </div>
 
   <h2><span class="bar"></span>幅を変えずに刻むと、モデルは破綻する</h2>
-  <p>1分ごとに ±1 円なら、1時間（60歩）の揺れの目安は ±√60 ≈ ±8 円。同じ ±1 円のまま刻みだけ細かくすると、1秒刻み（3600歩）で ±60 円、0.01秒刻み（36万歩）で ±600 円 — 観測を細かくしただけで揺れが際限なく育つ。 <button class="hk-chip" data-hk="sqrt60"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>±8円の出どころ</button></p>
+  <p>1分ごとに ±1 円なら、1時間（60歩）の揺れの目安は ±√60 ≈ ±8 円。同じ ±1 円のまま刻みだけ細かくすると、1秒刻み（3600歩）で ±60 円、0.01秒刻み（36万歩）で ±600 円。観測を細かくしただけで、揺れがいくらでも大きくなってしまう。 <button class="hk-chip" data-hk="sqrt60"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>±8円の出どころ</button></p>
   <div class="metrics">
     <div class="mcard"><p class="mlab">1分刻み（60歩）</p><p class="mval">±7.75円</p></div>
     <div class="mcard"><p class="mlab">1秒刻み（3600歩）</p><p class="mval">±60円</p></div>
@@ -1003,8 +1003,8 @@ body.present .pres-body{ overflow-y:auto; }
     </div>
   </div>
 
-  <h2><span class="bar"></span>動かして探す — α で運命が三つに分かれる</h2>
-  <p>まず標本路で体感する。α を 1/2 からずらすと、道は爆発するか、凍りつくかのどちらかに向かう。次に「分散のグラフ」に切り替えると、その理由が両対数の直線として見える。</p>
+  <h2><span class="bar"></span>動かして探す — α で振る舞いが三つに分かれる</h2>
+  <p>まず標本路で見る。α を 1/2 からずらすと、道は発散するか、動かなくなるかのどちらかに向かう。次に「分散のグラフ」に切り替えると、その理由が両対数の直線として見える。</p>
   <div class="figbox" id="fig-main">
   <div class="zoomrow"><button class="fig-zoom" data-fig="fig-main"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>拡大して見る</button></div>
   <div class="panel">
@@ -1043,8 +1043,8 @@ body.present .pres-body{ overflow-y:auto; }
     <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><line x1="1" y1="2" x2="21" y2="10" stroke="#7546b5" stroke-width="2.4"/></svg>α&gt;1/2：消える</span>
     <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><line x1="1" y1="8" x2="21" y2="4" stroke="#0072a0" stroke-width="3"/></svg>いまの α</span>
   </div>
-  <div class="chart-wrap" style="height:340px"><canvas id="chart" role="img" aria-label="標本路モードでは、1歩の幅 c Δt の α 乗で歩くランダムウォークの標本路6本と理論のばらつき±標準偏差の帯。分散のグラフモードでは、両対数軸で刻み幅 Δt に対する時刻 T での分散。α が 1/2 より小さいと発散、1/2 でちょうど1、1/2 より大きいと 0 に消える3本の直線と、いまの α の直線。">αを変えると標本路の運命が分かれる図。</canvas></div>
-  <p class="cap" id="cap-main">標本路: 同じサイコロの出目で α だけを変えている。α&lt;1/2 では刻むほど暴れ、α&gt;1/2 では凍りつく。分散のグラフ: 両対数で見ると Var は直線になり、傾きは 2α−1。水平（傾き0）になるのは α=1/2 だけ。</p>
+  <div class="chart-wrap" style="height:340px"><canvas id="chart" role="img" aria-label="標本路モードでは、1歩の幅 c Δt の α 乗で歩くランダムウォークの標本路6本と理論のばらつき±標準偏差の帯。分散のグラフモードでは、両対数軸で刻み幅 Δt に対する時刻 T での分散。α が 1/2 より小さいと発散、1/2 でちょうど1、1/2 より大きいと 0 に消える3本の直線と、いまの α の直線。">αを変えると標本路の振る舞いが分かれる図。</canvas></div>
+  <p class="cap" id="cap-main">標本路: 同じサイコロの出目で α だけを変えている。α&lt;1/2 では刻むほど揺れが大きくなり、α&gt;1/2 では揺れが消える。分散のグラフ: 両対数で見ると Var は直線になり、傾きは 2α−1。水平（傾き0）になるのは α=1/2 だけ。</p>
 
   <div class="metrics">
     <div class="mcard"><p class="mlab">歩数 N=T/Δt</p><p class="mval" id="m-n">100</p></div>
@@ -1054,12 +1054,12 @@ body.present .pres-body{ overflow-y:auto; }
   </div>
 
   <h2><span class="bar"></span>解説 — 板書を一手ずつ</h2>
-  <p>分散の加法性 <button class="hk-chip" data-hk="varscale"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>Var(aX)=a²Var(X)？</button> だけで最後まで行ける。ステップを進めると、右の分散のグラフに答えが積み上がる。</p>
+  <p>分散の加法性 <button class="hk-chip" data-hk="varscale"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>Var(aX)=a²Var(X)？</button> だけで最後まで行ける。一手ごとに、右の分散のグラフへ結果が入る。</p>
   <div class="steps" id="steps">
     <div class="step"><span class="sno">1</span><div class="sbody"><div class="smath"><span id="sm1" data-latex=""></span><button class="cpy" data-from="sm1" aria-label="LaTeXをコピー"></button></div><div class="snote">歩数。Δt を半分にすると倍になる。</div></div></div>
     <div class="step"><span class="sno">2</span><div class="sbody"><div class="smath"><span id="sm2" data-latex=""></span><button class="cpy" data-from="sm2" aria-label="LaTeXをコピー"></button></div><div class="snote">1歩分の分散。定数は二乗で外に出る。</div></div></div>
     <div class="step"><span class="sno">3</span><div class="sbody"><div class="smath"><span id="sm3" data-latex=""></span><button class="cpy" data-from="sm3" aria-label="LaTeXをコピー"></button></div><div class="snote">各回の移動は独立なので、分散は足し算できる。歩数 × 1歩の分散。</div></div></div>
-    <div class="step"><span class="sno">4</span><div class="sbody"><div class="smath"><span id="sm4" data-latex=""></span><button class="cpy" data-from="sm4" aria-label="LaTeXをコピー"></button></div><div class="snote">指数の符号で運命が分かれる。 <button class="hk-chip" data-hk="three"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>三つの運命を数字で</button></div></div></div>
+    <div class="step"><span class="sno">4</span><div class="sbody"><div class="smath"><span id="sm4" data-latex=""></span><button class="cpy" data-from="sm4" aria-label="LaTeXをコピー"></button></div><div class="snote">指数の符号で振る舞いが決まる。 <button class="hk-chip" data-hk="three"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>三つの場合を数字で</button></div></div></div>
     <div class="step"><span class="sno">5</span><div class="sbody"><div class="smath"><span id="sm5" data-latex=""></span><button class="cpy" data-from="sm5" aria-label="LaTeXをコピー"></button></div><div class="snote">有限に残るのは、指数がちょうど 0 のときだけ。</div></div></div>
   </div>
   <div class="stepctl">
@@ -1077,7 +1077,7 @@ body.present .pres-body{ overflow-y:auto; }
         <div class="frow"><span class="flab">分散</span><span class="fmath" id="f-var" data-latex=""></span><button class="cpy" data-from="f-var" aria-label="LaTeXをコピー"></button></div>
         <div class="frow"><span class="flab">条件</span><span class="fmath" id="f-cond" data-latex="2\alpha-1=0 \iff \alpha=\tfrac{1}{2}"></span><button class="cpy" data-from="f-cond" aria-label="LaTeXをコピー"></button></div>
       </div>
-      <p style="margin-top:10px">歩数は Δt<sup>−1</sup> に比例して増える。だから 1 歩の幅を √Δt に比例させたときだけ、全体の分散が一定に保たれる。この √Δt の揺れを、次のページで「ブラウン運動」として定義する。</p>
+      <p style="margin-top:10px">歩数は Δt<sup>−1</sup> に比例して増える。1 歩の幅を √Δt に比例させたときだけ、全体の分散が一定に保たれる。この √Δt の揺れを、次のページで「ブラウン運動」として定義する。</p>
     </div>
   </details>
 
@@ -1577,7 +1577,7 @@ window.PRES_Z=function(){
   var HK={
     sqrt60:{ k:'補足 ・ 検算', title:'±8円はどこから来るか',
       html:'<p>1歩 ±1円の独立な動きを n 歩重ねると、分散は n、幅（標準偏差）は <b>√n</b> になる。1時間を1分刻みで歩けば n=60。だから揺れの目安は √60 円である。</p>'
-        +FW('刻みを細かくするほど歩数nが増え、幅√nが際限なく育つことを示す棒グラフ')
+        +FW('刻みを細かくするほど歩数nが増え、幅 √n が大きくなり続けることを示す棒グラフ')
         +'<div class="hk-num">√60=7.745…≈8円。1秒刻み: n=3600 → √3600=60円。0.01秒刻み: n=360000 → √360000=600円。</div>'
         +'<div class="hk-key">'+BULB+'<div>幅を変えずに刻みだけ細かくすると、<b>√n が勝手に育つ</b>。細かい観測に耐えるモデルには、1歩の幅を縮める規則が要る。</div></div>',
       fig:function(cv,A){ var d=A.fit(cv),c=d.ctx,W=d.W,H=d.H; c.clearRect(0,0,W,H);
@@ -1595,7 +1595,7 @@ window.PRES_Z=function(){
         +'<div class="hk-ctl"><label>倍率 a</label><input class="hk-a" type="range" min="0.5" max="3" step="0.1" value="2" aria-label="倍率a"><span class="hk-out">2.0</span></div>'
         +FW('Xの分布をa倍すると幅がa倍・分散がa²倍になる図')
         +'<div class="hk-num">Var(ξ)=1（±1の公平なコイン）。a=c(Δt)^α とおくと Var(aξ)=a²=c²(Δt)^{2α}。</div>'
-        +'<div class="hk-key">'+BULB+'<div>板書2手目はこの1行。<b>「二乗で外に出る」</b>があとで指数 2α を作り、運命を分ける。</div></div>',
+        +'<div class="hk-key">'+BULB+'<div>板書2手目はこの1行。<b>「二乗で外に出る」</b>があとで指数 2α を作る。ここが分かれ目になる。</div></div>',
       fig:function(cv,A){ var d=A.fit(cv),c=d.ctx,W=d.W,H=d.H; var root=cv.closest('.hk-card'), sl=root.querySelector('.hk-a'), out=root.querySelector('.hk-out');
         function draw(){ var a=parseFloat(sl.value); out.textContent=a.toFixed(1);
           c.clearRect(0,0,W,H); var base=H-34, XR=8;
@@ -1608,11 +1608,11 @@ window.PRES_Z=function(){
           A.plate(c,'幅 ×'+a.toFixed(1)+'、分散 ×'+(a*a).toFixed(2), W/2, 18, KC('--k-deep'), 12); }
         sl.addEventListener('input',draw); draw(); } },
 
-    three:{ k:'補足 ・ 三分岐', title:'2α−1 の符号が、三つの運命を分ける',
+    three:{ k:'補足 ・ 三分岐', title:'2α−1 の符号が、三つの場合を分ける',
       html:'<p>Var(X<sub>T</sub>)=c²T(Δt)<sup>2α−1</sup>。Δt→0 の極限は、指数 2α−1 の符号だけで決まる。Δt=10⁻³ を入れて数字で見る。</p>'
         +FW('αが1/2より小さい・等しい・大きいときの分散の値を並べた図')
         +'<div class="hk-num">Δt=10⁻³, c=T=1：α=0.3 → (10⁻³)<sup>−0.4</sup>=10<sup>1.2</sup>≈15.8（育つ）。α=0.5 → (10⁻³)<sup>0</sup>=1（不変）。α=0.7 → (10⁻³)<sup>0.4</sup>=10<sup>−1.2</sup>≈0.063（消える）。</div>'
-        +'<div class="hk-key">'+BULB+'<div>発散もせず消えもしない境目は <b>2α−1=0</b> の一点だけ。だから √Δt が「ただ一つ」のスケールになる。</div></div>',
+        +'<div class="hk-key">'+BULB+'<div>発散もせず消えもしない境目は <b>2α−1=0</b> の一点だけ。√Δt が「ただ一つ」のスケールになる。</div></div>',
       fig:function(cv,A){ var d=A.fit(cv),c=d.ctx,W=d.W,H=d.H; c.clearRect(0,0,W,H);
         var rows=[['α=0.3','15.8',KC('--k-warn'),'発散へ'],['α=0.5','1.00',KC('--k-ok'),'有限のまま'],['α=0.7','0.063',KC('--k-accent'),'0へ']];
         var maxw=W-150;

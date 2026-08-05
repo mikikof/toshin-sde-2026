@@ -979,7 +979,7 @@ body.present .pres-body{ overflow-y:auto; }
 
   <div class="callout navy intro">
     <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></span>
-    <div style="flex:1; min-width:200px"><p class="ttl">期待値と分散 — ばらつきを測る物差し</p><p>値に確率で重みを付けた平均が期待値、平均からのずれの二乗の平均が分散。独立の意味とあわせて、一から積む。</p></div>
+    <div style="flex:1; min-width:200px"><p class="ttl">期待値と分散 — ばらつきの測り方</p><p>値に確率で重みを付けた平均が期待値、平均からのずれの二乗の平均が分散。独立の意味もここで押さえる。</p></div>
     <button class="btn-primary" id="open-basics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>基礎解説をひらく</button>
   </div>
 
@@ -1032,7 +1032,7 @@ body.present .pres-body{ overflow-y:auto; }
   </div>
 
   <h2><span class="bar"></span>解説 — 板書を一手ずつ</h2>
-  <p>(1) は数え上げで片づく。(2) は分散の加法性 <button class="hk-chip" data-hk="addvar"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>独立なら分散は足せる</button> で一気に出る。ステップを進めると、図が板書に同期する。分散は n に比例して育つが、目に見える幅は √n にとどまる。 <button class="hk-chip" data-hk="sqrtk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>足せるのは分散。幅は√k倍</button></p>
+  <p>(1) は数え上げで片づく。(2) は分散の加法性 <button class="hk-chip" data-hk="addvar"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>独立なら分散は足せる</button> で一気に出る。板書が進むと、図もそれに合わせて変わる。分散は n に比例して育つが、目に見える幅は √n にとどまる。 <button class="hk-chip" data-hk="sqrtk"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>足せるのは分散。幅は√k倍</button></p>
   <div class="steps" id="steps">
     <div class="step"><span class="sno">1</span><div class="sbody"><div class="smath"><span id="sm1" data-latex=""></span><button class="cpy" data-from="sm1" aria-label="LaTeXをコピー"></button></div><div class="snote">2回の結果は4通り。X₂=0 になるのは「表裏」「裏表」の2通りある。</div></div></div>
     <div class="step"><span class="sno">2</span><div class="sbody"><div class="smath"><span id="sm2" data-latex=""></span><button class="cpy" data-from="sm2" aria-label="LaTeXをコピー"></button></div><div class="snote">0 だけ2通りぶんなので、確率が倍になる。</div></div></div>
@@ -1080,7 +1080,7 @@ body.present .pres-body{ overflow-y:auto; }
 <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
   <div class="modal">
     <div class="modal-head">
-      <div><p class="mh-k">基礎解説</p><h2 id="modal-title">期待値と分散 — ばらつきを測る物差し</h2></div>
+      <div><p class="mh-k">基礎解説</p><h2 id="modal-title">期待値と分散 — ばらつきの測り方</h2></div>
       <button class="modal-close" id="modal-close" aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     </div>
     <div class="modal-body">
@@ -1620,7 +1620,7 @@ window.PRES_Z=function(){
         A.plate(c,'±4（誤り）', X(-4), 20, KC('--k-warn'), 11.5); } },
 
     binom:{ k:'補足 ・ 場合の数', title:'二項係数が分布を決める',
-      html:'<p>コインを6回投げて表が j 回出る場合の数は<b>二項係数 C(6,j)</b>。1, 6, 15, 20, 15, 6, 1 — この数の並びが、そのまま確率の山形を決める。X<sub>n</sub> の分布の正体は<b>場合の数の山</b>である。</p>'
+      html:'<p>コインを6回投げて表が j 回出る場合の数は<b>二項係数 C(6,j)</b>。1, 6, 15, 20, 15, 6, 1 — この数の並びが、そのまま確率の山形を決める。X<sub>n</sub> の分布を決めているのは、<b>場合の数</b>である。</p>'
         +FW('コイン6回で表がj回出る場合の数1,6,15,20,15,6,1を並べた棒グラフ')
         +'<div class="hk-num">合計 1+6+15+20+15+6+1=64=2⁶。表3回の確率は 20/64≈0.313 でいちばん高い。</div>'
         +'<div class="hk-key">'+BULB+'<div>分布モードの棒の高さは C(n,j)/2ⁿ。真ん中が高いのは、<b>行き方の数がいちばん多い</b>からである。</div></div>',

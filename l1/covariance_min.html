@@ -975,11 +975,11 @@ body.present .pres-body{ overflow-y:auto; }
 <main class="page">
   <div class="kicker"><span class="badge">2日目前半 ・ S3-24〜26</span><span class="badge pk">例題 6分</span> ランダムウォークと単位根</div>
   <h1>共分散は min、差分商は発散する</h1>
-  <p class="lead">独立増分で分解すれば、二つの時刻の関わりは「重なっている時間」だけになる。同じ道具で、微分できないことの入口も見える。</p>
+  <p class="lead">独立増分で分解すれば、二つの時刻の関わりは「重なっている時間」だけになる。同じ道具で、微分できない理由も見えてくる。</p>
 
   <div class="callout navy intro">
     <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></span>
-    <div style="flex:1; min-width:200px"><p class="ttl">共分散 — 今日いちばん使う道具</p><p>定義（ずれの積の平均）から、和に配れる性質、独立なら 0 になる理由まで、一から積む。</p></div>
+    <div style="flex:1; min-width:200px"><p class="ttl">共分散 — ずれの積を平均する</p><p>共分散は、平均からのずれを掛けて平均したものである。和に配れること、独立なら 0 になることを順に見る。</p></div>
     <button class="btn-primary" id="open-basics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>基礎解説をひらく</button>
   </div>
 
@@ -1046,7 +1046,7 @@ body.present .pres-body{ overflow-y:auto; }
   </div>
 
   <h2><span class="bar"></span>解説 — 板書を一手ずつ</h2>
-  <p>使うのは、分解と、独立なら共分散が 0 になることだけ。ステップを進めると、上の図が手元の計算と同期して動く。</p>
+  <p>使うのは、分解と、独立なら共分散が 0 になることだけ。手を進めるたび、上の図が手元の計算に合わせて動く。</p>
   <div class="steps" id="steps">
     <div class="step"><span class="sno">1</span><div class="sbody"><div class="smath"><span id="sm1" data-latex=""></span><button class="cpy" data-from="sm1" aria-label="LaTeXをコピー"></button></div><div class="snote">時刻 1 までの動きと、その後の動きに分ける。二つは独立。</div></div></div>
     <div class="step"><span class="sno">2</span><div class="sbody"><div class="smath"><span id="sm2" data-latex=""></span><button class="cpy" data-from="sm2" aria-label="LaTeXをコピー"></button></div><div class="snote">自分自身との共分散は分散 <button class="hk-chip" data-hk="covvar"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>Cov(X,X)=Var(X)？</button>。独立な相手とは 0。</div></div></div>
@@ -1059,7 +1059,7 @@ body.present .pres-body{ overflow-y:auto; }
     <button class="qbtn active" id="st-next">進む →</button>
     <button class="qbtn" id="st-reset">最初から</button>
   </div>
-  <div class="ansbar"><span class="anspill">答え</span><div>Cov(W<sub>s</sub>,W<sub>t</sub>)=min{s,t}。差分商のばらつきは h→0 で発散する — 微分できないことの入口。</div></div>
+  <div class="ansbar"><span class="anspill">答え</span><div>Cov(W<sub>s</sub>,W<sub>t</sub>)=min{s,t}。差分商のばらつきは h→0 で発散する。これが微分できない理由になる。</div></div>
 
   <details>
     <summary>考え方（式のまとめ）</summary>
@@ -1069,7 +1069,7 @@ body.present .pres-body{ overflow-y:auto; }
         <div class="frow"><span class="flab">結論</span><span class="fmath" id="f-min" data-latex=""></span><button class="cpy" data-from="f-min" aria-label="LaTeXをコピー"></button></div>
         <div class="frow"><span class="flab">差分商</span><span class="fmath" id="f-dq" data-latex=""></span><button class="cpy" data-from="f-dq" aria-label="LaTeXをコピー"></button></div>
       </div>
-      <p style="margin-top:10px">共分散は「重なっている時間の長さ」そのものになる。一方、差分商のばらつきは 1/h で際限なく育つ。この発散が、次のページの主役 — ブラウン運動はどの時刻でも微分できない — につながる。</p>
+      <p style="margin-top:10px">共分散は「重なっている時間の長さ」そのものになる。一方、差分商のばらつきは 1/h で増え、上限がない。この発散が、次のページで扱う「ブラウン運動はどの時刻でも微分できない」につながる。</p>
     </div>
   </details>
 
@@ -1081,7 +1081,7 @@ body.present .pres-body{ overflow-y:auto; }
   </div>
 
   <hr class="div">
-  <p class="foot">重なる分だけが残る。そして差分商は発散する — 次のページで「微分できない」を見に行く。</p>
+  <p class="foot">重なる分だけが残る。差分商は発散する。次のページで「微分できない」を確かめる。</p>
 
   <nav class="sernav" aria-label="ページ送り">
     <a class="sn-prev" href="probability_area.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>前：確率=面積</a>
@@ -1642,7 +1642,7 @@ window.PRES_Z=function(){
         draw(); } },
 
     covvar:{ k:'補足 ・ 性質', title:'Cov(X,X)=Var(X) — 自分自身との共分散',
-      html:'<p>定義の Y に X 自身を入れると、ずれの積は<b>ずれの二乗</b>になる。その平均は分散そのものである。</p>'
+      html:'<p>定義の Y に X 自身を入れると、ずれの積は<b>ずれの二乗</b>になる。その平均は分散に等しい。</p>'
         +'<div class="hk-num">W<sub>1</sub> でいうと: Cov(W<sub>1</sub>,W<sub>1</sub>)=Var(W<sub>1</sub>)=1。板書 2 手目の第 1 項 Var(W<sub>1</sub>)=1 はこれ。第 2 項は独立だから 0。</div>'
         +'<div class="hk-key">'+BULB+'<div>共分散は分散の拡張で、<b>Var は Cov の対角線</b>にあたる。分解して配ったとき、自分と重なる項だけが分散として残る。</div></div>' },
 
@@ -1651,7 +1651,7 @@ window.PRES_Z=function(){
         +'<div class="hk-ctl"><label>s を動かす</label><input class="hk-s" type="range" min="0.2" max="4" step="0.1" value="1" aria-label="時刻s"><span class="hk-out">1.0</span></div>'
         +FW('期間バー2本の重なりがmin(s,t)になる図。sを動かすと重なりが伸び、t=3を超えると頭打ちになる')
         +'<div class="hk-num">t=3 に固定。s=1 → min=1。s=2.5 → min=2.5。s=3.5 → min=3（t を超えたら頭打ち）。</div>'
-        +'<div class="hk-key">'+BULB+'<div>公式 min{s,t} は暗記ではなく<b>重なりの長さ</b>。s が t を追い越すと、今度は t が答えになる — min の正体はこれだけ。</div></div>',
+        +'<div class="hk-key">'+BULB+'<div>公式 min{s,t} は暗記ではなく<b>重なりの長さ</b>。s が t を追い越すと、今度は t が答えになる。min とは、これだけのことである。</div></div>',
       fig:function(cv,A){ var d=A.fit(cv),c=d.ctx,W=d.W,H=d.H;
         var root=cv.closest('.hk-card'), sl=root.querySelector('.hk-s'), out=root.querySelector('.hk-out');
         var TT=3, XMAX=4.3, padL=64, padR=14;

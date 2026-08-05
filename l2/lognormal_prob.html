@@ -979,7 +979,7 @@ body.present .pres-body{ overflow-y:auto; }
 
   <div class="callout navy intro">
     <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></span>
-    <div style="flex:1; min-width:200px"><p class="ttl">対数収益率 — なぜ差でなく比の log で測るか</p><p>100円→110円 と 1000円→1010円 は同じ +10円 でも意味が違う。収益を比の log で測る理由を、一から積む。</p></div>
+    <div style="flex:1; min-width:200px"><p class="ttl">対数収益率 — なぜ差でなく比の log で測るか</p><p>100円から110円と、1000円から1010円。同じ +10円 でも意味が違う。収益は、比の log で測る。</p></div>
     <button class="btn-primary" id="open-basics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>基礎解説をひらく</button>
   </div>
 
@@ -1058,7 +1058,7 @@ body.present .pres-body{ overflow-y:auto; }
   </div>
 
   <h2><span class="bar"></span>解説 — 板書を一手ずつ</h2>
-  <p>使う道具は二つだけ。方程式の解と、ブラウン運動の増分が N(0, t−s) に従うことである。ステップを進めると、log の世界の図に対応する要素が積み上がる。</p>
+  <p>使う道具は二つだけ。方程式の解と、ブラウン運動の増分が N(0, t−s) に従うことである。順に進めると、log の世界の図へ対応する要素が加わる。</p>
   <div class="steps" id="steps">
     <div class="step"><span class="sno">1</span><div class="sbody"><div class="smath"><span id="sm1" data-latex=""></span><button class="cpy" data-from="sm1" aria-label="LaTeXをコピー"></button></div><div class="snote">「株価の方程式を解く」で得た解。対数は直線＋ブラウン運動になる。</div></div></div>
     <div class="step"><span class="sno">2</span><div class="sbody"><div class="smath"><span id="sm2" data-latex=""></span><button class="cpy" data-from="sm2" aria-label="LaTeXをコピー"></button></div><div class="snote">差を取ると log S₀ の項と s までのドリフトが消え、区間 (s, t] の増分だけが残る。</div></div></div>
@@ -1657,7 +1657,7 @@ window.PRES_Z=function(){
 
   var HK={
     lognorm:{ k:'補足 ・ 分布', title:'対数正規分布 — 歪みは目盛のせいである',
-      html:'<p>株価のように<b>正の値しか取らず、倍率で育つ</b>量に合う分布。値そのものの目盛では 0 の壁があるぶん右に裾を引き、log の目盛に替えると左右対称の正規分布に戻る。log を取ると正規 — これが対数正規という名前の由来である。</p>'
+      html:'<p>株価のように<b>正の値しか取らず、倍率で育つ</b>量に合う分布。値そのものの目盛では 0 の壁があるぶん右に裾を引き、log の目盛に替えると左右対称の正規分布に戻る。log を取ると正規になる。対数正規という名前は、ここから来ている。</p>'
         +'<div class="hk-qrow"><button class="hk-qbtn active" data-v="s">S の目盛</button><button class="hk-qbtn" data-v="log">log の目盛</button></div>'
         +FW('Sの目盛では右に裾を引いた対数正規密度と0の壁、logの目盛では左右対称の正規密度')
         +'<div class="hk-num">既定値（μ=0.1、σ=0.2、T=1）では平均 110.52円、中央値 108.33円。右の裾が平均を 2.19円 引き上げる。</div>'

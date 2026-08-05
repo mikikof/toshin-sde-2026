@@ -975,18 +975,18 @@ body.present .pres-body{ overflow-y:auto; }
 <main class="page">
   <div class="kicker"><span class="badge">2日目後半 ・ 導入</span><span class="badge pk">体験</span> 確率微分方程式</div>
   <h1>同じ乱数から作った、二つの株価</h1>
-  <p class="lead">まったく同じ偶然から作ったのに、二本の株価は開いていく。この差がどこから来るか — 二次の項が未来を変える。それが今日の90分である。</p>
+  <p class="lead">まったく同じ偶然から作ったのに、二本の株価は開いていく。この差がどこから来るのか。二次の項が未来を変える。それが今日の90分である。</p>
 
   <div class="callout navy intro">
     <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></span>
-    <div style="flex:1; min-width:200px"><p class="ttl">指数関数と対数 — 今日の足場</p><p>株価の式は e の肩に載って動く。e<sup>x</sup> の増え方と、掛け算を足し算に変える log を、一から確かめる。</p></div>
+    <div style="flex:1; min-width:200px"><p class="ttl">指数関数と対数 — 今日の足場</p><p>株価の式は e の肩に載って動く。e<sup>x</sup> の増え方と、掛け算を足し算に変える log を確認しておく。</p></div>
     <button class="btn-primary" id="open-basics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>基礎解説をひらく</button>
   </div>
 
   <h2><span class="bar"></span>同じ偶然から、二本の株価を描く</h2>
   <p>株価が1年あたり平均 μ の割合で成長し、そのまわりを大きさ σ の揺れが取り巻くとする <button class="hk-chip" data-hk="kigo"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>記号の確認</button>。素朴に考えれば、平均の成長 e<sup>μt</sup> に、前半で作ったブラウン運動の揺れ e<sup>σW<sub>t</sub></sup> を掛けた式になりそうである。</p>
   <div class="mf"><span class="mf-math" id="q-naive" data-latex=""></span><button class="cpy" data-from="q-naive" aria-label="LaTeXをコピー"></button></div>
-  <p>下の図は、この素朴な式と、今日の90分で導く式の二本である。二本とも同じ W<sub>t</sub> — 同じサイコロの出目 — から描いている。違いは式の形だけである。</p>
+  <p>下の図は、この素朴な式と、今日の90分で導く式の二本である。二本とも、同じ W<sub>t</sub>（同じサイコロの出目）から描いている。違いは式の形だけである。</p>
 
   <div class="figbox" id="fig-main">
   <div class="zoomrow"><button class="fig-zoom" data-fig="fig-main"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>拡大して見る</button></div>
@@ -1013,7 +1013,7 @@ body.present .pres-body{ overflow-y:auto; }
     <span><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><line x1="11" y1="1" x2="11" y2="11" stroke="#d03a22" stroke-width="2.4"/></svg>t=4 での差</span>
   </div>
   <div class="chart-wrap" style="height:340px"><canvas id="chart" role="img" aria-label="同じブラウン運動から作った二本の株価の標本路。薄い青が素朴な式、濃い青が今日導く式で、0年から4年まで描く。終端にはピンクの縦矢印とはてなのラベルで二本の差を示す。シグマを上げると差が開き、シグマを下げると二本はほとんど重なる。">同じ乱数から作った二本の株価が開いていく図。</canvas></div>
-  <p class="cap" id="cap-main">二本は同じ W<sub>t</sub>（同じ偶然）から描いている。σ を上げると差が開き、σ を小さくするとほとんど重なる。サイコロを振り直しても、終端の倍率は変わらない。この「?」の正体は、07 で種明かしする。</p>
+  <p class="cap" id="cap-main">二本は同じ W<sub>t</sub>（同じ偶然）から描いている。σ を上げると差が開き、σ を小さくするとほとんど重なる。サイコロを振り直しても、終端の倍率は変わらない。この「?」が何かは、07 で明かす。</p>
   <div class="metrics">
     <div class="mcard"><p class="mlab">素朴な式（t=4）</p><p class="mval" id="m-naive">—</p></div>
     <div class="mcard"><p class="mlab">今日導く式（t=4）</p><p class="mval" id="m-today">—</p></div>
@@ -1030,7 +1030,7 @@ body.present .pres-body{ overflow-y:auto; }
   <p>(dW)<sup>2</sup>=dt は、各区間で成り立つ等式ではなく、二乗和の極限（二次変分）を表す計算規則である <button class="hk-chip" data-hk="arasuji"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.4 2.4 0 1 1 3.3 2.2c-.6.3-.9.7-.9 1.3v.5M12 16.5v.01"/></svg>前半のあらすじ</button>。前半で実験として確かめたこの規則を、後半では計算の道具として使う。</p>
   <div class="callout navy">
     <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/></svg></span>
-    <div><p class="ttl">今日のゴール — 3ステップの地図</p><p>①二次の項を拾う計算規則（伊藤の公式）を作る。②その規則で株価の式を導く。③その式で、株を「あとで買う権利」の値段まで進む。上の図の「?」の正体も、この道の途中で明らかになる。</p></div>
+    <div><p class="ttl">今日のゴール — 3ステップの地図</p><p>①二次の項を拾う計算規則（伊藤の公式）を作る。②その規則で株価の式を導く。③その式で、株を「あとで買う権利」の値段まで進む。上の図の「?」も、進むうちに分かる。</p></div>
   </div>
 
   <div class="zoom-ov" id="zoom" role="dialog" aria-modal="true" aria-label="図の拡大表示">
@@ -1522,10 +1522,10 @@ window.PRES_Z=function(){
         c.fillText('緑の点線 = 目標 t=1', 12, 32); } },
 
     yokoku:{ k:'補足 ・ 予告', title:'なぜ差が開くのか — まだ答えは書かない',
-      html:'<p>図に戻って、三つの実験をしてほしい。<b>μ だけを動かす</b> — 終端の二つの値は変わるが、割り算した倍率は変わらない。<b>サイコロを振り直す</b> — 道の形は変わるのに、倍率はやはり変わらない。<b>σ を動かしたときだけ</b>、倍率が動く。</p>'
+      html:'<p>図に戻って、三つの実験をしてほしい。<b>μ だけを動かす</b>と、終端の二つの値は変わるが、割り算した倍率は変わらない。<b>サイコロを振り直す</b>と、道の形は変わるのに、倍率はやはり変わらない。<b>σ を動かしたときだけ</b>、倍率が動く。</p>'
         +FW('シグマが0.05、0.2、0.4のときの二本の株価の開き方を並べた図')
         +'<div class="hk-num">実験の手引き：① σ=0.2 のまま μ を 0→0.15 と動かす。② そのまま数回振り直す。③ 最後に σ を 0.05→0.4 と動かす。倍率が動くのは ③ だけである。</div>'
-        +'<div class="hk-key">'+BULB+'<div>差を作るのは偶然ではなく、<b>揺れの大きさ σ</b> である。σ がどんな式で効いているのか — 種明かしは 07 で行う。</div></div>',
+        +'<div class="hk-key">'+BULB+'<div>差を作るのは偶然ではなく、<b>揺れの大きさ σ</b> である。σ がどんな式で効いているのかは、07 で明かす。</div></div>',
       fig:function(cv,A){ var d=A.fit(cv),c=d.ctx,W=d.W,H=d.H; c.clearRect(0,0,W,H);
         var s=41>>>0; function r(){ s=(Math.imul(s,1664525)+1013904223)>>>0; return s/4294967296; }
         var NP=160, TT=4, dt=TT/NP, sq=Math.sqrt(dt), Wp=[0], i=1, u1, u2, m, k, p;

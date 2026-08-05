@@ -975,11 +975,11 @@ body.present .pres-body{ overflow-y:auto; }
 <main class="page">
   <div class="kicker"><span class="badge">2日目後半 ・ S4-11〜14</span><span class="badge pk">例題 3分</span> 確率微分方程式</div>
   <h1>伊藤の公式 — (dW)²=dt を組み込んだ連鎖律</h1>
-  <p class="lead">テイラー展開を2次で止め、二次変分の計算規則として (dW)²=dt を代入する。通常の連鎖律に ½f″dt が加わる — それが伊藤の公式である。</p>
+  <p class="lead">テイラー展開を2次で止め、二次変分の計算規則として (dW)²=dt を代入する。通常の連鎖律に ½f″dt が加わる。これが伊藤の公式である。</p>
 
   <div class="callout navy intro">
     <span class="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></span>
-    <div style="flex:1; min-width:200px"><p class="ttl">連鎖律 — 今日書き換わるのは1点だけ</p><p>滑らかな関数の合成なら df=f′dx で終わる。その導出のどこが崩れるのかを、一から積む。</p></div>
+    <div style="flex:1; min-width:200px"><p class="ttl">連鎖律 — 今日書き換わるのは1点だけ</p><p>滑らかな関数の合成なら df=f′dx で終わる。その導出のどこが崩れるのかを見る。</p></div>
     <button class="btn-primary" id="open-basics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>基礎解説をひらく</button>
   </div>
 
@@ -1023,7 +1023,7 @@ body.present .pres-body{ overflow-y:auto; }
   </div>
 
   <h2><span class="bar"></span>解説 — 板書を一手ずつ</h2>
-  <p>道具はテイラー展開だけである。ステップを進めると、上の図に対応する線が積み上がる。</p>
+  <p>道具はテイラー展開だけである。板書を追うと、上の図に対応する線が引かれる。</p>
   <div class="steps" id="steps">
     <div class="step"><span class="sno">1</span><div class="sbody"><div class="smath"><span id="sm1" data-latex=""></span><button class="cpy" data-from="sm1" aria-label="LaTeXをコピー"></button></div><div class="snote">増分をテイラー展開して、2次で止める。</div></div></div>
     <div class="step"><span class="sno">2</span><div class="sbody"><div class="smath"><span id="sm2" data-latex=""></span><button class="cpy" data-from="sm2" aria-label="LaTeXをコピー"></button></div><div class="snote">係数は現在の W<sub>t</sub> での値。確率的な量だが、Δt の次数には影響しない。</div></div></div>
@@ -1076,7 +1076,7 @@ body.present .pres-body{ overflow-y:auto; }
     </div>
     <div class="modal-body">
       <h3>1. 通常の連鎖律の復習</h3>
-      <p>滑らかな関数 x(t) に f を合成する。増分をテイラー展開すると、主役は f′(x)Δx で、2次の項 ½f″(x)(Δx)² は (Δx)²≈(x′Δt)² — Δt の2次 — なので効かない。だから df=f′dx で終わる。</p>
+      <p>滑らかな関数 x(t) に f を合成する。増分をテイラー展開すると、効くのは f′(x)Δx である。2次の項 ½f″(x)(Δx)² は (Δx)²≈(x′Δt)² と Δt の2次になるので効かない。これで df=f′dx となる。</p>
       <div class="mf"><span class="mf-math" id="fm-chain" data-latex=""></span><button class="cpy" data-from="fm-chain" aria-label="LaTeXをコピー"></button></div>
       <div class="mnote">2次の項を捨てられる理由は「(Δx)² が Δt の2次だから」。この理由が、ブラウン運動では崩れる。</div>
 
@@ -1591,7 +1591,7 @@ window.PRES_Z=function(){
         c.fillText('灰=(Δx)²（滑らか） 青=(ΔW)² の平均。高さは対数目盛', 10, 15); } },
 
     gap:{ k:'補足 ・ 検算（f=x²）', title:'②はなぜ −t ずれるか',
-      html:'<p>f=x² には恒等式 <b>W<sub>t</sub>²=2∫W dW+t</b> がある（第2項の t は二乗和 Σ(ΔW)² の極限）。補正なしの②が作れるのは 2∫W dW まで。だから ①−②=Σ(ΔW)²≈t — <b>t が丸ごと欠ける</b>。</p>'
+      html:'<p>f=x² には恒等式 <b>W<sub>t</sub>²=2∫W dW+t</b> がある（第2項の t は二乗和 Σ(ΔW)² の極限）。補正なしの②が作れるのは 2∫W dW まで。①−②=Σ(ΔW)²≈t となり、<b>t が丸ごと欠ける</b>。</p>'
         +FW('①−②の値を時間に対して描いた図。対角線tにほぼ重なる階段状の線')
         +'<div class="hk-num">t=1 で ①−②≈1.0（理論値 t=1。本文の図の初期 seed では 0.97）。③の誤差は 0.03 で、分割を細かくするほど 0 に近づく。</div>'
         +'<div class="hk-key">'+BULB+'<div>ずれは乱数のむらではない。<b>落とした ½f″dt=dt の積分</b>が、そのまま欠けている。</div></div>',
